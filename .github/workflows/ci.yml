@@ -1,0 +1,65 @@
+# CI: cada pull request y cada push a main corren los tests, el lint y el build (RNF-13, RNF-14).
+# Los nombres de los jobs (backend y frontend) son los checks que la #8 marca como obligatorios en main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Si llega un push nuevo a la misma rama, se cancela la corrida anterior: solo importa la última.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Clave de prueba: conftest.py ya fija la suya, esta es por si algo lee config antes.
+      JWT_SECRET_KEY: clave-solo-para-ci
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      # La cobertura se informa, no bloquea: el 70 % en services/ lo exige la tarjeta de calidad (RNF-13).
+      - name: Tests con cobertura
+        run: pytest --cov=services --cov=api --cov=repositories --cov-report=term-missing
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      # Incluye el typecheck (tsc -b).
+      - name: Build
+        run: npm run build
