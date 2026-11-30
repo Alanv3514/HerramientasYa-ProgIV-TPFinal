@@ -18,7 +18,7 @@ El código de `conftest.py` y los ejemplos están en [references/ejemplos.md](re
 
 ```
 backend/
-├── pyproject.toml        [tool.pytest.ini_options] pythonpath = ["."]
+├── pytest.ini            pythonpath = . (ruff en ruff.toml)
 └── tests/
     ├── conftest.py       session, client, seed y headers por rol
     ├── api/              integración, uno por router, más test_humo.py (flujo completo)
@@ -78,7 +78,7 @@ Es el test de integración que se corre antes de cada pull request (`/tarjeta-en
 
 | Síntoma | Causa |
 | --- | --- |
-| `ModuleNotFoundError: No module named 'main'` | Falta `pythonpath = ["."]` en `pyproject.toml` |
+| `ModuleNotFoundError: No module named 'main'` | Falta `pythonpath = .` en `pytest.ini` |
 | `no such table: ...` | Falta `StaticPool`, o el modelo no se importó antes de `create_all` |
 | El login da 401 en los tests | Contraseña del seed sin `hash_password` |
 | Todo da 401 con token | El header no es exactamente `Authorization: Bearer <token>` |
