@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from api import health  # noqa: E402
+from api import health, registro  # noqa: E402
 from config import get_settings  # noqa: E402
 from repositories.database import create_db_and_tables  # noqa: E402
 from services.errores import (  # noqa: E402
@@ -57,3 +57,4 @@ for clase, codigo in CODIGOS.items():
     app.add_exception_handler(clase, handler)
 
 app.include_router(health.router)
+app.include_router(registro.router)
