@@ -1,5 +1,7 @@
 # Herramientas Ya
 
+[![CI](https://github.com/Alanv3514/HerramientasYa-ProgIV-TPFinal/actions/workflows/ci.yml/badge.svg)](https://github.com/Alanv3514/HerramientasYa-ProgIV-TPFinal/actions/workflows/ci.yml)
+
 Sistema de gestión de alquiler de herramientas para prácticas de estudiantes. Proyecto final de Programación IV (UTN, Tecnicatura Universitaria en Programación, 2026).
 
 Los estudiantes de carreras técnicas necesitan herramientas y equipos para sus trabajos prácticos (multímetros, soldadores, osciloscopios, kits de Arduino, calibres, taladros), muchas veces solo para una materia o una entrega. Otros estudiantes y egresados ya tienen esos equipos guardados y sin uso. En Herramientas Ya los publican para alquilarlos por día, y quien los necesita para una práctica los alquila a menor costo que comprarlos.
