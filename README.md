@@ -49,6 +49,43 @@ docker compose up --build
 - **Apagar:** `docker compose down`. Los datos quedan en el volumen `pgdata`.
 - **Empezar con la base vacía:** `docker compose down -v`. Hace falta cuando una tarjeta cambia columnas de una tabla que ya existe, porque las tablas se crean al iniciar pero no se modifican.
 - **Desarrollar sin Docker:** ver [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
+- **Puerto 8000 o 5174 ocupado:** si otra app usa el puerto, el navegador le habla a ella y el error que aparece es de CORS. Cerrala antes de levantar.
+
+## Demo en Vercel
+
+La demo pública es un proyecto de Vercel con dos servicios, definidos en [`vercel.json`](vercel.json). La base es PostgreSQL en [Neon](https://neon.tech). Docker Compose sigue siendo la forma de trabajar en local.
+
+| Ruta pública | Servicio | Qué recibe |
+| --- | --- | --- |
+| `/api/...` | `backend` (FastAPI, desde `backend/`) | La ruta sin `/api`: `/api/health` llega como `/health`, igual que en Docker |
+| Todo lo demás | `frontend` (Vite, desde `frontend/`) | Los archivos del build. Cualquier otra ruta devuelve `index.html` para React Router |
+
+El navegador llama a la API en el mismo dominio, así que no hay CORS entre servicios.
+
+**Primera vez** (con la [CLI de Vercel](https://vercel.com/docs/cli), 48.1.8 o más nueva):
+
+1. `vercel login` y, desde la raíz, `vercel link`. Crea el proyecto y lo conecta al repo de GitHub.
+2. `vercel integration add neon --meta region=iad1 --meta auth=false`: crea la base y carga `DATABASE_URL`. No hace falta cambiarle el esquema, porque el backend pasa `postgresql://` a `postgresql+psycopg://`.
+3. Cargá estas variables en Production y en Preview (`vercel env add <NOMBRE> -e production`):
+
+   | Variable | Valor |
+   | --- | --- |
+   | `DB_ENGINE` | `postgresql` |
+   | `JWT_SECRET_KEY` | Una clave nueva, distinta de la de tu `.env`, como secreto (`--sensitive`) |
+   | `VITE_API_URL` | `/api` (se usa al compilar el frontend) |
+
+   `CORS_ORIGIN` no hace falta: la web y la API comparten dominio.
+4. `vercel deploy`. Ojo: el **primer** deploy de un proyecto nuevo va a producción. Al iniciar, la API crea las tablas y carga roles y permisos.
+5. Probar `https://<proyecto>.vercel.app/api/health` y la web.
+
+**Después:** con el repo conectado, cada push a una rama genera una vista previa, protegida con login de Vercel, y cada merge a `main` publica en producción. `.vercelignore` evita que `vercel deploy` suba el `.env`.
+
+**Dependencias de Python:** Vercel instala desde `backend/requirements.txt`. No agregues un `pyproject.toml` en `backend/`: Vercel le daría prioridad y, sin dependencias listadas, la API no arrancaría. La configuración de ruff está en `ruff.toml`, la de pytest en `pytest.ini` y la versión de Python en `.python-version`.
+
+**Limitaciones de la demo**
+
+- **Fotos:** las funciones de Vercel no tienen disco persistente, así que las fotos no se pueden guardar en la demo. Dónde guardarlas se decide con la #42.
+- **Swagger:** `/api/docs` no carga, porque busca `/openapi.json` fuera de `/api`. Para ver la documentación de la API, usá Docker.
 
 ## Cómo trabajamos
 
