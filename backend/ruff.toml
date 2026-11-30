@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+# Las reglas de la cátedra: errores de estilo (E), errores lógicos (F) y orden de imports (I)
+select = ["E", "F", "I"]

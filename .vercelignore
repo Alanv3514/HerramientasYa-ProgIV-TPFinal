@@ -1,0 +1,21 @@
+# Lo que `vercel deploy` no sube. Los secretos se cargan en Vercel, nunca en archivos (RNF-02).
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds: Vercel los genera
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.db
+backend/fotos/
+
+# Herramientas locales
+.claude/
+.vscode/
+.idea/
