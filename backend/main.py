@@ -6,11 +6,12 @@ from dotenv import load_dotenv
 # load_dotenv() busca el .env hacia arriba, así que encuentra el de la raíz del repo.
 load_dotenv()
 
-from fastapi import FastAPI, Request  # noqa: E402
+from fastapi import Depends, FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from api import health, registro  # noqa: E402
+from api import health, login  # noqa: E402
+from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from config import get_settings  # noqa: E402
 from repositories.database import create_db_and_tables  # noqa: E402
 from services.errores import (  # noqa: E402
@@ -30,7 +31,7 @@ async def lifespan(app: FastAPI):
 
 
 settings = get_settings()  # si falta JWT_SECRET_KEY, la API no arranca (RNF-02)
-app = FastAPI(title="Herramientas Ya", lifespan=lifespan)
+app = FastAPI(title="Herramientas Ya", lifespan=lifespan, dependencies=[Depends(JWTAuthMW().check_jwt)])
 
 # RNF-05: solo el frontend puede llamar a la API desde el navegador.
 app.add_middleware(
@@ -57,4 +58,4 @@ for clase, codigo in CODIGOS.items():
     app.add_exception_handler(clase, handler)
 
 app.include_router(health.router)
-app.include_router(registro.router)
+app.include_router(login.router)

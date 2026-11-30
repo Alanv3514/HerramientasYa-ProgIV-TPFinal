@@ -1,11 +1,41 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, Request
 from sqlmodel import Session
 
+from config import get_settings
+from model.usuarios import Usuario
 from repositories.database import get_session
+from repositories.usuarios import UsuarioRepository
+from services.jwt import JWTService
 
 SessionDep = Annotated[Session, Depends(get_session)]
+UsuarioRepositoryDep = Annotated[UsuarioRepository, Depends(UsuarioRepository)]
 
-# Cada recurso suma acá abajo su XRepositoryDep y su XServiceDep, con el import debajo de SessionDep
-# para evitar el ciclo dependencies ↔ repositories, como en la cátedra (ese import lleva noqa E402).
+
+def get_jwt_service() -> JWTService:
+    settings = get_settings()
+    return JWTService(settings.jwt_secret_key, expire_minutes=settings.jwt_expire_minutes)
+
+
+JWTServiceDep = Annotated[JWTService, Depends(get_jwt_service)]
+
+
+def get_current_user(request: Request, repo: UsuarioRepositoryDep) -> Usuario:
+    payload = getattr(request.state, "jwt_payload", None)
+    if not payload:
+        raise HTTPException(401, "Falta el token de acceso")
+    usuario = repo.get_by_email(payload["sub"])
+    if usuario is None:
+        raise HTTPException(401, "Usuario no encontrado")
+    return usuario
+
+
+CurrentUserDep = Annotated[Usuario, Depends(get_current_user)]
+
+
+def get_current_user_id(usuario: CurrentUserDep) -> int:
+    return usuario.id
+
+
+CurrentUserIdDep = Annotated[int, Depends(get_current_user_id)]
