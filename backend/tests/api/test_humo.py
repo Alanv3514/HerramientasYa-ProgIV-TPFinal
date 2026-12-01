@@ -25,7 +25,14 @@ def test_flujo_principal(client, seed, admin, propietario):
         assert login.status_code == 200, login.text
         headers[rol] = {"Authorization": f"Bearer {login.json()['token']}"}
 
-    # 3. Publicar una herramienta (#19). Los usuarios registrados quedan PENDIENTE
+    # 3. Cada token recupera la sesión de su usuario (#13).
+    for rol, email in personas.items():
+        perfil = client.get("/me", headers=headers[rol])
+        assert perfil.status_code == 200, perfil.text
+        assert perfil.json()["email"] == email
+        assert perfil.json()["roles"] == [rol]
+
+    # 4. Publicar una herramienta (#19). Los usuarios registrados quedan PENDIENTE
     # hasta que exista la validación (#39), así que publica el propietario validado del seed.
     categoria = client.post("/categorias", json={"nombre": "Eléctricas"}, headers=admin)
     assert categoria.status_code == 201, categoria.text
@@ -46,7 +53,7 @@ def test_flujo_principal(client, seed, admin, propietario):
     assert publicada.status_code == 201, publicada.text
 
     # Pasos que faltan, en orden (cada tarjeta suma el suyo):
-    # GET /me (#13) · buscarla en el catálogo (#20)
+    # buscarla en el catálogo (#20)
     # · solicitar el alquiler (#23) · confirmar, entregar y devolver (#24, #25)
     # · calificar (#28) · ver el historial (#35).
     # Los usuarios registrados quedan PENDIENTE: para operar, el ADMIN los valida (#39).
