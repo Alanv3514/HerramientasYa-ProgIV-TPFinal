@@ -1,7 +1,7 @@
-from sqlalchemy import column, table
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
+from model.carreras import Carrera
 from model.roles import Role
 from model.usuarios import Usuario
 from services.errores import ConflictoError
@@ -12,9 +12,7 @@ class RegistroRepository:
         self.session = session
 
     def existe_carrera(self, carrera_id: int) -> bool:
-        # La #10 crea esta tabla. Solo consultamos el id definido en el contrato.
-        carrera = table("carrera", column("id"))
-        return self.session.exec(select(carrera.c.id).where(carrera.c.id == carrera_id)).first() is not None
+        return self.session.get(Carrera, carrera_id) is not None
 
     def roles_por_nombre(self, nombres: set[str]) -> list[Role]:
         return list(self.session.exec(select(Role).where(col(Role.name).in_(nombres))).all())

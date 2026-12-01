@@ -17,8 +17,8 @@ class UsuarioBase(SQLModel):
     apellido: str
     email: str = Field(unique=True, index=True)
     telefono: str
-    # La FK a carrera.id se integra cuando la #10 incorpore la tabla carrera.
-    carrera_id: int
+    # Indexada: el borrado de una carrera cuenta sus usuarios (RF-24).
+    carrera_id: int = Field(foreign_key="carrera.id", index=True)
     legajo: str
 
 
