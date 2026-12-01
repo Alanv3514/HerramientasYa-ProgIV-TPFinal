@@ -94,3 +94,27 @@ def test_no_se_borra_una_carrera_con_usuarios(client, session, admin):
     assert respuesta.status_code == 409
     assert respuesta.json() == {"detail": "La carrera tiene usuarios asociados"}
     assert session.get(Carrera, con_usuarios) is not None
+
+
+def test_no_se_borra_una_carrera_con_herramientas(client, admin, propietario):
+    # RF-24: la carrera se crea sin usuarios para que el rechazo venga de las herramientas.
+    carrera = client.post("/carreras", json={"nombre": "Mecatrónica"}, headers=admin).json()
+    categoria = client.post("/categorias", json={"nombre": "Eléctricas"}, headers=admin).json()
+    publicada = client.post(
+        "/herramientas",
+        json={
+            "nombre": "Taladro",
+            "descripcion": "Taladro de 750 W",
+            "conservacion": "BUENA",
+            "precio_dia": "1500.00",
+            "deposito": "3000.00",
+            "categoria_id": categoria["id"],
+            "carreras": [carrera["id"]],
+        },
+        headers=propietario,
+    )
+    assert publicada.status_code == 201
+
+    respuesta = client.delete(f"/carreras/{carrera['id']}", headers=admin)
+    assert respuesta.status_code == 409
+    assert respuesta.json() == {"detail": "La carrera tiene herramientas asociadas"}

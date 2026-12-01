@@ -1,9 +1,13 @@
 from datetime import UTC, datetime
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
 
 from model.roles import Role, UsuarioRol
+
+if TYPE_CHECKING:
+    from model.herramientas import Herramienta
 
 
 class EstadoUsuario(str, Enum):
@@ -30,3 +34,4 @@ class Usuario(UsuarioBase, table=True):
     estado: EstadoUsuario = EstadoUsuario.PENDIENTE
     creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
     roles: list[Role] = Relationship(back_populates="usuarios", link_model=UsuarioRol)
+    herramientas: list["Herramienta"] = Relationship(back_populates="propietario")

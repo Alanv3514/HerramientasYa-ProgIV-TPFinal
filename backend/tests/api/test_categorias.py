@@ -85,3 +85,27 @@ def test_categoria_inexistente_devuelve_404(client, admin, metodo):
     respuesta = client.request(metodo, "/categorias/999", json={"nombre": "Química"}, headers=admin)
     assert respuesta.status_code == 404
     assert respuesta.json() == {"detail": "Categoría no encontrada"}
+
+
+def test_no_se_borra_una_categoria_con_herramientas(client, admin, propietario):
+    # RF-06: el control llegó con la #19, que crea la tabla `herramienta`.
+    categoria_id = crear_categoria(client, admin, "Eléctricas")
+    carrera_id = client.get("/carreras").json()[0]["id"]
+    publicada = client.post(
+        "/herramientas",
+        json={
+            "nombre": "Taladro",
+            "descripcion": "Taladro de 750 W",
+            "conservacion": "BUENA",
+            "precio_dia": "1500.00",
+            "deposito": "3000.00",
+            "categoria_id": categoria_id,
+            "carreras": [carrera_id],
+        },
+        headers=propietario,
+    )
+    assert publicada.status_code == 201
+
+    respuesta = client.delete(f"/categorias/{categoria_id}", headers=admin)
+    assert respuesta.status_code == 400
+    assert respuesta.json() == {"detail": "La categoría tiene herramientas asociadas"}

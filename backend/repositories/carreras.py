@@ -4,6 +4,7 @@ from sqlmodel import func, select
 
 from dependencies import SessionDep
 from model.carreras import Carrera, CarreraBase
+from model.herramientas import HerramientaCarrera
 from model.usuarios import Usuario
 
 
@@ -24,6 +25,15 @@ class CarreraRepository:
     def contar_usuarios(self, carrera_id: int) -> int:
         # El conteo lo hace la base, no Python (RNF-08).
         statement = select(func.count()).select_from(Usuario).where(Usuario.carrera_id == carrera_id)
+        return self.session.exec(statement).one()
+
+    def contar_herramientas(self, carrera_id: int) -> int:
+        # RF-24: no se borra una carrera con herramientas asociadas.
+        statement = (
+            select(func.count())
+            .select_from(HerramientaCarrera)
+            .where(HerramientaCarrera.carrera_id == carrera_id)
+        )
         return self.session.exec(statement).one()
 
     def create_carrera(self, base: CarreraBase) -> Carrera:
