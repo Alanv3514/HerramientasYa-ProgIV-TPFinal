@@ -49,3 +49,11 @@ CarreraRepositoryDep = Annotated[CarreraRepository, Depends(CarreraRepository)]
 from services.carreras import CarreraService, CarreraServiceInterface  # noqa: E402
 
 CarreraServiceDep = Annotated[CarreraServiceInterface, Depends(CarreraService)]
+
+from repositories.categorias import CategoriaRepository  # noqa: E402
+
+CategoriaRepositoryDep = Annotated[CategoriaRepository, Depends(CategoriaRepository)]
+
+from services.categorias import CategoriaService, CategoriaServiceInterface  # noqa: E402
+
+CategoriaServiceDep = Annotated[CategoriaServiceInterface, Depends(CategoriaService)]
