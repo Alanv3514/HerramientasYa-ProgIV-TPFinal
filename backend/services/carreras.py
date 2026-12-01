@@ -45,7 +45,9 @@ class CarreraService(CarreraServiceInterface):
         return self.repo.update_carrera(carrera, base)
 
     def delete_carrera(self, carrera: Carrera) -> None:
-        # RF-24: no se borra una carrera con usuarios. Las herramientas las suma la #19.
+        # RF-24: no se borra una carrera con usuarios ni con herramientas.
         if self.repo.contar_usuarios(carrera.id) > 0:
             raise ConflictoError("La carrera tiene usuarios asociados")
+        if self.repo.contar_herramientas(carrera.id) > 0:
+            raise ConflictoError("La carrera tiene herramientas asociadas")
         self.repo.delete_carrera(carrera)

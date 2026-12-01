@@ -1,4 +1,11 @@
-from sqlmodel import Field, SQLModel
+from typing import TYPE_CHECKING
+
+from sqlmodel import Field, Relationship, SQLModel
+
+from model.herramientas import HerramientaCarrera
+
+if TYPE_CHECKING:
+    from model.herramientas import Herramienta
 
 
 # Nivel de negocio
@@ -11,3 +18,4 @@ class Carrera(CarreraBase, table=True):
     __tablename__ = "carrera"
 
     id: int | None = Field(default=None, primary_key=True)
+    herramientas: list["Herramienta"] = Relationship(back_populates="carreras", link_model=HerramientaCarrera)

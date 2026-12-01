@@ -2,7 +2,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from services.errores import ConflictoError, CuentaNoHabilitadaError, NoEsDuenioError, ReglaDeNegocioError
+from services.errores import (
+    ConflictoError,
+    CuentaNoHabilitadaError,
+    NoEncontradoError,
+    NoEsDuenioError,
+    ReglaDeNegocioError,
+)
 
 
 # Ruta solo de prueba: lanza el error que se le pida, como lo haría un servicio.
@@ -13,13 +19,14 @@ def lanzar_error(nombre: str):
         "duenio": NoEsDuenioError,
         "cuenta": CuentaNoHabilitadaError,
         "conflicto": ConflictoError,
+        "noencontrado": NoEncontradoError,
     }
     raise clases[nombre]("Mensaje para el usuario")
 
 
 @pytest.mark.parametrize(
     "nombre, codigo",
-    [("regla", 400), ("duenio", 403), ("cuenta", 403), ("conflicto", 409)],
+    [("regla", 400), ("duenio", 403), ("cuenta", 403), ("conflicto", 409), ("noencontrado", 404)],
 )
 def test_error_del_dominio_se_traduce_a_su_codigo(client: TestClient, nombre: str, codigo: int):
     response = client.get(f"/_test/error/{nombre}")

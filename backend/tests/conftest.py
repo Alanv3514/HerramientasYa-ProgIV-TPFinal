@@ -31,6 +31,7 @@ USUARIOS = {
     "otro_propietario": ("prop2@email.com", P.PROPIETARIO, EstadoUsuario.VALIDADO),  # 403 de propiedad (RNF-03)
     "cliente": ("cliente@email.com", P.CLIENTE, EstadoUsuario.VALIDADO),
     "pendiente": ("pendiente@email.com", P.CLIENTE, EstadoUsuario.PENDIENTE),  # RN-10
+    "propietario_pendiente": ("prop.pendiente@email.com", P.PROPIETARIO, EstadoUsuario.PENDIENTE),  # RN-10
 }
 
 
@@ -99,3 +100,8 @@ def cliente_fixture(client, seed):
 @pytest.fixture(name="pendiente")
 def pendiente_fixture(client, seed):
     return login(client, USUARIOS["pendiente"][0])
+
+
+@pytest.fixture(name="propietario_pendiente")
+def propietario_pendiente_fixture(client, seed):
+    return login(client, USUARIOS["propietario_pendiente"][0])

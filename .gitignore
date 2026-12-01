@@ -34,5 +34,8 @@ Thumbs.db
 # Claude Code: la configuración personal no se comparte
 .claude/settings.local.json
 
+# opencode: configuración personal (adaptación de cada uno, no se comparte)
+.opencode/
+
 # Vercel: el vínculo local con el proyecto (lo crea `vercel link`). Su .env.local ya lo cubre `.env.*`
 .vercel

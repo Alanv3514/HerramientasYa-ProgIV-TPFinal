@@ -19,3 +19,7 @@ class CuentaNoHabilitadaError(ErrorDeDominio):  # 403: usuario PENDIENTE o SUSPE
 
 class ConflictoError(ErrorDeDominio):  # 409: duplicado o fechas superpuestas (RN-04)
     pass
+
+
+class NoEncontradoError(ErrorDeDominio):  # 404: una referencia pedida no existe
+    pass
