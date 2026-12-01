@@ -25,8 +25,15 @@ def test_flujo_principal(client, seed):
         assert login.status_code == 200, login.text
         headers[rol] = {"Authorization": f"Bearer {login.json()['token']}"}
 
+    # 3. Cada token recupera la sesión de su usuario (#13).
+    for rol, email in personas.items():
+        perfil = client.get("/me", headers=headers[rol])
+        assert perfil.status_code == 200, perfil.text
+        assert perfil.json()["email"] == email
+        assert perfil.json()["roles"] == [rol]
+
     # Pasos que faltan, en orden (cada tarjeta suma el suyo):
-    # GET /me (#13) · publicar una herramienta (#19) · buscarla en el catálogo (#20)
+    # publicar una herramienta (#19) · buscarla en el catálogo (#20)
     # · solicitar el alquiler (#23) · confirmar, entregar y devolver (#24, #25)
     # · calificar (#28) · ver el historial (#35).
     # Los usuarios registrados quedan PENDIENTE: para operar, el ADMIN los valida (#39).
