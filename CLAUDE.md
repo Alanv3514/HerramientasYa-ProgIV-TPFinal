@@ -9,7 +9,7 @@ Monorepo:
 | Carpeta | Qué hay | Cómo se escribe |
 | --- | --- | --- |
 | `backend/` | FastAPI + SQLModel, en capas: `model/`, `repositories/`, `services/`, `api/` (routers y `api/model/`), `dependencies.py`, `tests/` | Skill `/fastapi-sqlmodel` |
-| `frontend/` | React + TypeScript + Vite: `api/`, `context/`, `hooks/`, `components/`, `pages/` | Skill `/react-frontend` |
+| `frontend/` | React + TypeScript + Vite: `api/`, `context/`, `hooks/`, `components/`, `pages/` | Skills `/react-frontend` y `/diseno-frontend` |
 | `docs/` | Propuesta, requisitos y la guía del tablero | — |
 | `docker-compose.yml` | `db` (PostgreSQL), `api` y `web` | Skill `/postgresql-docker` |
 
@@ -23,6 +23,7 @@ Seguimos la forma en que la cátedra enseñó cada tecnología. Cada una tiene s
 | Tests con pytest | `/pytest-api` | `testing-guide.md` |
 | PostgreSQL y Docker | `/postgresql-docker` | `postgresql-guide.md` |
 | React consumiendo la API | `/react-frontend` | `guia-react-frontend.pdf` (pasos 0 a 13) |
+| Diseño visual: paleta, componentes, responsive | `/diseno-frontend` | Diseño base del equipo (#15), en `frontend/src/index.css` y `/muestra` |
 
 ## Comandos
 
@@ -74,6 +75,7 @@ Seguimos la forma en que la cátedra enseñó cada tecnología. Cada una tiene s
 - Python: 4 espacios, líneas de hasta 120, `ruff` con las reglas de la cátedra (`E`, `F`, `I`).
 - TypeScript: 2 espacios, sin punto y coma, comillas simples, como el repo de la cátedra.
 - Nombres del dominio en español (`herramienta`, `alquiler`, `precio_dia`). Lo técnico, como lo dio la cátedra (`Repository`, `Service`, `Request`, `Response`).
+- En el frontend, los componentes, sus archivos, los hooks y las props técnicas van en inglés (`ToolCard`, `useTheme`, `onClose`); los datos del dominio que reciben, en español (`herramienta`, `estado`). Ver `/diseno-frontend`.
 - Comentarios en español, cortos, que expliquen el porqué, con la referencia al requisito cuando aplica (`# RN-04`).
 - Mensajes de error de la API en español: los lee el usuario final (`RNF-10`).
 

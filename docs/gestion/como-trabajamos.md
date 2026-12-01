@@ -72,7 +72,7 @@ El Gantt con el plan de cada persona y los supuestos de horas está en [cronogra
 | --- | --- | --- |
 | Hay algo nuevo | `/tarjeta-nueva` | Arma el issue con la plantilla y lo suma al Backlog |
 | Empiezo | `/tarjeta-iniciar NN` | Valida estado y dependencias, crea la rama, mueve a En curso y propone un plan |
-| Implemento | `/fastapi-sqlmodel`, `/sqlmodel-relaciones`, `/jwt-permisos`, `/pytest-api`, `/postgresql-docker`, `/react-frontend` | Cada tecnología, como la dio la cátedra |
+| Implemento | `/fastapi-sqlmodel`, `/sqlmodel-relaciones`, `/jwt-permisos`, `/pytest-api`, `/postgresql-docker`, `/react-frontend`, `/diseno-frontend` | Cada tecnología, como la dio la cátedra |
 | Commiteo | `/tarjeta-commit` | Revisa el diff y propone el commit |
 | Termino | `/tarjeta-entregar` | Verifica la Definición de Hecho, abre el PR y mueve a En revisión |
 | Se integró | `/tarjeta-cerrar NN` | Limpia la rama, registra horas reales y sugiere la siguiente |

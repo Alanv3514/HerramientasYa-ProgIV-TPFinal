@@ -29,7 +29,7 @@ frontend/src/
 ├── hooks/          lógica reutilizable (paso 10)
 │   └── useFetch.ts
 ├── components/     piezas reutilizables
-│   ├── ProtectedRoute.tsx, Layout.tsx, ErrorMessage.tsx, ConfirmButton.tsx
+│   ├── ui/ (ConfirmButton, Modal, StatusChip), layout/ (Layout, Navbar, Footer), feedback/ (ErrorMessage, Loading, EmptyState), icons/ y una carpeta por dominio (ver /diseno-frontend)
 ├── pages/          una pantalla por ruta
 ├── utils/formato.ts  fechas y montos
 └── App.tsx         qué pantalla va en cada URL
@@ -377,7 +377,7 @@ export function ProtectedRoute() {
 }
 ```
 
-En `Layout.tsx`, cada link del menú también va dentro de `can()`: "Mis herramientas" solo con `P.PUBLICAR_HERRAMIENTAS`, y "Administración" solo con `P.VALIDAR_USUARIOS`. El check "Mostrar todos los botones" del paso 12 queda solo en desarrollo (`import.meta.env.DEV`): en la mesa sirve para mostrar el 403.
+En `components/layout/Navbar.tsx`, cada link del menú también va dentro de `can()`: "Mis herramientas" solo con `P.PUBLICAR_HERRAMIENTAS`, y "Administración" solo con `P.VALIDAR_USUARIOS`. El check "Mostrar todos los botones" del paso 12 queda solo en desarrollo (`import.meta.env.DEV`): en la mesa sirve para mostrar el 403.
 
 ## Componentes chicos
 
@@ -422,8 +422,8 @@ import { useState } from 'react'
 import { cambiarEstado, getAlquileres } from '../api/alquileres'
 import { P } from '../api/permisos'
 import type { EstadoAlquiler } from '../api/types'
-import { ConfirmButton } from '../components/ConfirmButton'
-import { ErrorMessage } from '../components/ErrorMessage'
+import { ConfirmButton } from '../components/ui/ConfirmButton'
+import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 import { formatearFecha, formatearMonto } from '../utils/formato'
