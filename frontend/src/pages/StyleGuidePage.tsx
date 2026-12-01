@@ -1,0 +1,245 @@
+// Muestra de diseño (#15): todos los estilos y componentes en un lugar, con la clase o el componente que los arma,
+// para copiarlos al hacer una pantalla. Solo existe en desarrollo (ver App.tsx): no llega al build de producción.
+// Los valores de los ejemplos están escritos acá a propósito: son ejemplos de la guía, no datos del sistema.
+import { useState } from 'react'
+import { getHealth } from '../api/health'
+import { EmptyState } from '../components/feedback/EmptyState'
+import { ErrorMessage } from '../components/feedback/ErrorMessage'
+import { Loading } from '../components/feedback/Loading'
+import { Icon } from '../components/icons/Icon'
+import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
+import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
+import { ConfirmButton } from '../components/ui/ConfirmButton'
+import { StatusChip } from '../components/ui/StatusChip'
+import { useFetch } from '../hooks/useFetch'
+import { formatearFecha, formatearMonto } from '../utils/formato'
+
+const COLORES = [
+  ['--bg-app', 'Fondo'],
+  ['--bg-card', 'Tarjetas'],
+  ['--bg-subtle', 'Fondo suave'],
+  ['--border-subtle', 'Borde de tarjeta'],
+  ['--border-input', 'Borde de campo'],
+  ['--text-primary', 'Texto'],
+  ['--text-secondary', 'Texto secundario'],
+  ['--brand-primary', 'Azul técnico'],
+  ['--brand-primary-soft', 'Azul suave'],
+  ['--accent-cta', 'Naranja cobre (acción principal)'],
+  ['--accent-soft', 'Naranja suave'],
+  ['--status-available-bg', 'Disponible / aprobado'],
+  ['--status-pending-bg', 'Pendiente'],
+  ['--status-late-bg', 'Atraso / rechazado'],
+  ['--status-inuse-bg', 'En uso / inactivo'],
+  ['--hero-bg', 'Hero y pie'],
+]
+
+const ESTADOS = [
+  'PENDIENTE', 'VALIDADO', 'SUSPENDIDO',
+  'ACTIVA', 'INACTIVA', 'FUERA_DE_SERVICIO',
+  'SOLICITADO', 'CONFIRMADO', 'EN_CURSO', 'FINALIZADO', 'RECHAZADO', 'CANCELADO',
+]
+
+const EJEMPLO_DISPONIBLE: ToolCardData = {
+  nombre: 'Osciloscopio digital (ejemplo)',
+  descripcion: '100 MHz, 2 canales',
+  categoria: 'Electrónica',
+  carreras: ['Ing. Electrónica'],
+  precio_dia: '8500.00',
+  deposito: '42000.00',
+  estado: 'ACTIVA',
+  propietario: { nombre: 'Propietario de ejemplo', reputacion: 4.9, calificaciones: 18 },
+}
+
+const EJEMPLO_EN_USO: ToolCardData = {
+  nombre: 'Multímetro True RMS (ejemplo)',
+  descripcion: 'Con puntas de prueba',
+  categoria: 'Medición',
+  carreras: ['Ing. Eléctrica'],
+  precio_dia: '2700.00',
+  deposito: '12000.00',
+  estado: 'EN_CURSO',
+  ocupada_hasta: '2026-12-18',
+  propietario: { nombre: 'Otro propietario', reputacion: null, calificaciones: 0 },
+}
+
+function Code({ children }: { children: string }) {
+  return <pre className="muestra-codigo"><code>{children}</code></pre>
+}
+
+export function StyleGuidePage() {
+  const [nombre, setNombre] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [confirmado, setConfirmado] = useState(false)
+  const [modalAbierto, setModalAbierto] = useState(false)
+  const nombreInvalido = nombre.length > 0 && nombre.length < 3
+  // Comprueba que el frontend llega a la API (apiFetch + CORS).
+  const salud = useFetch(getHealth, [])
+
+  return (
+    <section className="pagina">
+      <span className="kicker">Diseño base · #15</span>
+      <h1>Muestra de componentes</h1>
+      <p className="text-secondary">
+        Cada bloque indica la clase o el componente que lo arma. El tema oscuro se prueba con el botón de la luna.
+        Las reglas para usarlos están en la skill <code>/diseno-frontend</code>.
+      </p>
+      {salud.loading && <Loading text="Probando la conexión con la API…" />}
+      <ErrorMessage message={salud.error} />
+      {salud.data && <p className="success" role="status">API conectada.</p>}
+
+      <section className="muestra-seccion" aria-labelledby="m-colores">
+        <h2 id="m-colores">Colores</h2>
+        <ul className="muestra-colores">
+          {COLORES.map(([variable, uso]) => (
+            <li key={variable}>
+              <div className="muestra-color" style={{ background: `var(${variable})` }} />
+              <strong>{uso}</strong>
+              <div className="text-secondary"><code>{variable}</code></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-tipografia">
+        <h2 id="m-tipografia">Tipografía</h2>
+        <span className="kicker">Kicker · categoría</span>
+        <h3>Título de tarjeta</h3>
+        <p>Texto en DM Sans. Los montos van en Space Mono: <span className="monto">{formatearMonto('8500.00')}</span>.</p>
+        <p className="text-secondary">Texto secundario para carreras, descripciones y fechas: {formatearFecha('2026-12-05')}.</p>
+        <Code>{'<span className="kicker"> · <p className="text-secondary"> · <span className="monto">'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-botones">
+        <h2 id="m-botones">Botones</h2>
+        <div className="row">
+          <button type="button" className="btn-cta">Publicar herramienta <Icon name="arrow" size={16} /></button>
+          <button type="button" className="btn-primary">Guardar</button>
+          <button type="button">Secundario</button>
+          <button type="button" className="danger">Peligro</button>
+          <button type="button" disabled>Deshabilitado</button>
+          <button type="button" className="icon-button" aria-label="Cerrar"><Icon name="close" /></button>
+        </div>
+        <Code>{'"btn-cta" (una por pantalla) · "btn-primary" · sin clase · "danger" · disabled · "icon-button" + aria-label'}</Code>
+
+        <h3>Confirmación antes de una acción irreversible (RNF-11)</h3>
+        <div className="row">
+          <ConfirmButton label="Cancelar alquiler" onConfirm={() => setConfirmado(true)} />
+        </div>
+        {confirmado && <p className="success" role="status">Acción confirmada.</p>}
+        <Code>{'<ConfirmButton label="Cancelar alquiler" onConfirm={...} />  (components/ui)'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-campos">
+        <h2 id="m-campos">Campos con label</h2>
+        <form
+          className="card"
+          onSubmit={(event) => {
+            event.preventDefault()
+            setEnviando(true)
+            setTimeout(() => setEnviando(false), 1500)
+          }}
+        >
+          <div className="field">
+            <label htmlFor="m-nombre">Nombre de la herramienta</label>
+            <input
+              id="m-nombre"
+              value={nombre}
+              onChange={(event) => setNombre(event.target.value)}
+              placeholder="Ej.: Multímetro UNI-T UT61E+"
+              aria-invalid={nombreInvalido}
+              aria-describedby="m-nombre-ayuda"
+            />
+            {nombreInvalido
+              ? <span id="m-nombre-ayuda" className="field-error">Escribí al menos 3 caracteres.</span>
+              : <span id="m-nombre-ayuda" className="field-help">Escribí 2 letras o menos para ver el error.</span>}
+          </div>
+          <div className="field">
+            <label htmlFor="m-categoria">Categoría</label>
+            <select id="m-categoria" defaultValue="">
+              <option value="" disabled>Elegí una categoría</option>
+              <option>Electrónica</option>
+              <option>Medición</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="m-materias">Materias</label>
+            <textarea id="m-materias" placeholder="Ej.: Electrónica I, Taller de soldadura" />
+          </div>
+          <div className="field">
+            <label className="check"><input type="checkbox" /> Quiero publicar herramientas (PROPIETARIO)</label>
+          </div>
+          <button type="submit" className="btn-primary" disabled={enviando}>
+            {enviando ? 'Guardando…' : 'Guardar'}
+          </button>
+        </form>
+        <Code>{'<div className="field"><label htmlFor> + <input placeholder aria-invalid aria-describedby> + <span className="field-help | field-error">'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-chips">
+        <h2 id="m-chips">Chips de estado</h2>
+        <div className="row">
+          {ESTADOS.map((estado) => <StatusChip key={estado} estado={estado} />)}
+          <span className="chip chip-late">Recargo por atraso</span>
+        </div>
+        <Code>{'<StatusChip estado="SOLICITADO" />  (components/ui)  →  <span className="chip chip-pending">'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-tarjetas">
+        <h2 id="m-tarjetas">Tarjeta de herramienta</h2>
+        <div className="tool-grid">
+          <ToolCard herramienta={EJEMPLO_DISPONIBLE} actionLabel="Solicitar" onAction={() => setModalAbierto(true)}
+            drawing="oscilloscope" tone="blue" />
+          <ToolCard herramienta={EJEMPLO_EN_USO} actionLabel="Ver fechas" onAction={() => undefined}
+            drawing="multimeter" tone="slate" />
+        </div>
+        <Code>{'<div className="tool-grid"><ToolCard herramienta={...} actionLabel="Solicitar" onAction={...} drawing tone /></div>  (components/tools)'}</Code>
+        <p className="text-secondary">«Solicitar» abre el modal de solicitud de ejemplo (no llama a la API).</p>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-lista">
+        <h2 id="m-lista">Lista de filas y resumen de montos</h2>
+        <ul className="lista">
+          <li>
+            <span><strong>Soldador (ejemplo)</strong><br /><span className="text-secondary">05/12/2026 al 07/12/2026</span></span>
+            <StatusChip estado="SOLICITADO" />
+          </li>
+          <li>
+            <span><strong>Calibre digital (ejemplo)</strong><br /><span className="text-secondary">01/12/2026 al 03/12/2026</span></span>
+            <StatusChip estado="EN_CURSO" />
+          </li>
+        </ul>
+        <h3>Resumen (RN-05, RN-07)</h3>
+        <dl className="summary">
+          <div><dt>3 días × {formatearMonto('2700.00')}</dt><dd>{formatearMonto('8100.00')}</dd></div>
+          <div><dt>Depósito en garantía</dt><dd>{formatearMonto('12000.00')}</dd></div>
+          <div><dt><span className="chip chip-late">Recargo por atraso</span></dt><dd>{formatearMonto('2700.00')}</dd></div>
+          <div className="total"><dt>Depósito a devolver</dt><dd>{formatearMonto('9300.00')}</dd></div>
+        </dl>
+        <Code>{'<ul className="lista"><li>…</li></ul> · <dl className="summary"><div><dt/><dd/></div></dl>'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-mensajes">
+        <h2 id="m-mensajes">Cargando, error, éxito y vacío</h2>
+        <Loading />
+        <ErrorMessage message="Las fechas se superponen con otro alquiler confirmado." />
+        <p className="success" role="status">La herramienta se publicó.</p>
+        <EmptyState
+          headingLevel="h3"
+          title="Todavía no publicaste herramientas"
+          action={<button type="button" className="btn-cta">Publicar herramienta</button>}
+        >
+          Publicá la primera para que otros estudiantes la puedan alquilar.
+        </EmptyState>
+        <Code>{'<Loading /> · <ErrorMessage message={...} /> · <p className="success" role="status"> · <EmptyState title action>  (components/feedback)'}</Code>
+      </section>
+
+      {modalAbierto && (
+        <RentalRequestModal
+          herramienta={{ ...EJEMPLO_DISPONIBLE, propietario: EJEMPLO_DISPONIBLE.propietario.nombre }}
+          onSubmit={() => new Promise((resolve) => setTimeout(resolve, 600))}
+          onClose={() => setModalAbierto(false)}
+        />
+      )}
+    </section>
+  )
+}
