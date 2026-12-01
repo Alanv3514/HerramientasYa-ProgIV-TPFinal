@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from api import health, login, registro  # noqa: E402
+from api import carreras, health, login, registro  # noqa: E402
 from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from config import get_settings  # noqa: E402
 from repositories.database import create_db_and_tables  # noqa: E402
@@ -60,3 +60,4 @@ for clase, codigo in CODIGOS.items():
 app.include_router(health.router)
 app.include_router(login.router)
 app.include_router(registro.router)
+app.include_router(carreras.router)

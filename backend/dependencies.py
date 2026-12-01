@@ -39,3 +39,13 @@ def get_current_user_id(usuario: CurrentUserDep) -> int:
 
 
 CurrentUserIdDep = Annotated[int, Depends(get_current_user_id)]
+
+
+# Abajo por el ciclo dependencies ↔ repositories, como en la cátedra.
+from repositories.carreras import CarreraRepository  # noqa: E402
+
+CarreraRepositoryDep = Annotated[CarreraRepository, Depends(CarreraRepository)]
+
+from services.carreras import CarreraService, CarreraServiceInterface  # noqa: E402
+
+CarreraServiceDep = Annotated[CarreraServiceInterface, Depends(CarreraService)]

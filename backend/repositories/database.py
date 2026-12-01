@@ -2,8 +2,8 @@ import os
 
 from sqlmodel import Session, SQLModel, create_engine
 
-from model import usuarios  # noqa: F401  # Registra las tablas antes de create_all.
-from repositories.seed import seed_roles_y_permisos
+from model import carreras, usuarios  # noqa: F401  # Registra las tablas antes de create_all.
+from repositories.seed import seed_carreras, seed_roles_y_permisos
 
 
 def url_con_psycopg(url: str) -> str:
@@ -35,6 +35,7 @@ def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
     with Session(engine) as session:
         seed_roles_y_permisos(session)
+        seed_carreras(session)
 
 
 def get_session():
