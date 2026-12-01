@@ -11,3 +11,31 @@ export interface HealthResponse {
 export interface CreatedResponse {
   id: number
 }
+
+// POST /auth/login
+export interface LoginResponse {
+  msg: string
+  token: string
+}
+
+export type EstadoUsuario = 'PENDIENTE' | 'VALIDADO' | 'SUSPENDIDO'
+
+// GET /carreras
+export interface Carrera {
+  id: number
+  nombre: string
+}
+
+// GET /me (#13). Forma acordada en el issue #13: la sesión se arma con este único pedido.
+export interface Me {
+  id: number
+  nombre: string
+  apellido: string
+  email: string
+  telefono: string
+  legajo: string
+  estado: EstadoUsuario
+  carrera: Carrera
+  roles: string[]
+  permisos: string[]
+}

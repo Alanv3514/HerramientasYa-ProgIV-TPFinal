@@ -502,6 +502,13 @@ textarea[aria-invalid='true'] {
   color: var(--status-available-text);
 }
 
+/* Aviso de sesión vencida (#16), arriba de cualquier pantalla: mismo ancho y márgenes que .pagina. */
+.aviso-sesion {
+  max-width: var(--content-width);
+  margin: var(--space-4) auto 0;
+  padding: 0 max(4vw, 30px);
+}
+
 .loading {
   display: flex;
   align-items: center;

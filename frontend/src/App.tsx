@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
+import { ProtectedRoute } from './components/layout/ProtectedRoute'
+import { AuthProvider } from './context/AuthContext'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
@@ -8,15 +10,27 @@ import { StyleGuidePage } from './pages/StyleGuidePage'
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Todas las pantallas con barra y pie van dentro de Layout. */}
-        <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
-          {/* La muestra de diseño es para el equipo: no llega al build de producción. */}
-          {import.meta.env.DEV && <Route path="/muestra" element={<StyleGuidePage />} />}
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      {/* AuthProvider va dentro del router porque la barra navega al salir. */}
+      <AuthProvider>
+        <Routes>
+          {/* Todas las pantallas con barra y pie van dentro de Layout. */}
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
+            {/* La muestra de diseño es para el equipo: no llega al build de producción. */}
+            {import.meta.env.DEV && <Route path="/muestra" element={<StyleGuidePage />} />}
+
+            {/* Privadas: sin sesión llevan al login. Cada tarjeta cambia NotFoundPage por su pantalla. */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/mis-alquileres" element={<NotFoundPage />} />
+              <Route path="/mis-herramientas" element={<NotFoundPage />} />
+              <Route path="/solicitudes" element={<NotFoundPage />} />
+              <Route path="/admin" element={<NotFoundPage />} />
+            </Route>
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

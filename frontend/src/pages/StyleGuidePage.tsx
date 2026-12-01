@@ -231,6 +231,7 @@ export function StyleGuidePage() {
           Publicá la primera para que otros estudiantes la puedan alquilar.
         </EmptyState>
         <Code>{'<Loading /> · <ErrorMessage message={...} /> · <p className="success" role="status"> · <EmptyState title action>  (components/feedback)'}</Code>
+        <Code>{'Sesión vencida: <div className="aviso-sesion"><ErrorMessage /></div>, que ya pone layout/Layout'}</Code>
       </section>
 
       {modalAbierto && (
