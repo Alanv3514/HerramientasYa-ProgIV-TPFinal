@@ -28,7 +28,7 @@ El código base (client, useFetch, AuthContext, ProtectedRoute, Layout, ConfirmB
    - `useFetch(() => getX(...), [deps])` para leer;
    - `try/catch` con `actionError` para las acciones;
    - `reload()` después de modificar.
-5. **Ruta** en `App.tsx`: las privadas dentro de `<Route element={<ProtectedRoute />}>` y `<Route element={<Layout />}>`, y el link en el menú de `Layout`.
+5. **Ruta** en `App.tsx`: las privadas dentro de `<Route element={<ProtectedRoute />}>` y `<Route element={<Layout />}>`, y el link en el menú de `components/layout/Navbar.tsx`.
 6. **Permisos**:
    - Cada acción se envuelve en `can(P.XXX)` con el **mismo** permiso que pide el backend.
    - Si además depende de la propiedad, comparalo con `user.id`: confirmar solo si la herramienta es mía.
@@ -53,7 +53,7 @@ El código base (client, useFetch, AuthContext, ProtectedRoute, Layout, ConfirmB
 | Cátedra | Herramientas Ya | Por qué |
 | --- | --- | --- |
 | La sesión se arma con 3 pedidos (`/user/me/id`, `/user/{id}`, `/role/{id}` por rol) | `GET /me` devuelve el usuario con `roles` y `permisos` | Un pedido en lugar de 2 + N (`RNF-09`). El `AuthContext` queda igual por fuera |
-| Estilos mínimos, `style={{ color: 'crimson' }}` | Clases en `index.css` con variables de diseño | `RNF-10` y `RNF-12`; el diseño lo define Federico |
+| Estilos mínimos, `style={{ color: 'crimson' }}` | Clases en `index.css` con variables de diseño | `RNF-10` y `RNF-12`; el diseño lo define Federico. Cómo usarlo: skill `/diseno-frontend` |
 | `apiFetch` solo manda JSON | Si `body` es `FormData`, no se pone `Content-Type` | Subida de fotos (`RF-08`) |
 | Permisos como strings (`'delete_users'`) | Constantes en `api/permisos.ts`, espejo de `model/permisos.py` | Un error de tipeo lo detecta TypeScript |
 
