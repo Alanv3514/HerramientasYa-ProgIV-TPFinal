@@ -38,3 +38,4 @@ ruff check .
 Con Docker (`docker compose up --build` desde la raíz) la API usa PostgreSQL. El puerto de la base no se publica, así que fuera de Docker se desarrolla con SQLite. Antes de entregar, la prueba de integración se hace con Docker, contra PostgreSQL.
 `POST /auth/register` registra un estudiante con nombre, apellido, email, password, telefono, carrera_id, legajo y roles. Devuelve 201 con el id. Requiere el catálogo de carreras de la #10.
 `POST /auth/login` recibe un JSON con email y password. Devuelve msg y token. Para rutas protegidas, enviá el token en el encabezado Authorization como Bearer.
+`GET /me` devuelve el perfil y los permisos con el token del login. `PATCH /me` acepta nombre, apellido y teléfono (campo telefono). `POST /me/roles` acepta {"rol":"CLIENTE"} o {"rol":"PROPIETARIO"}. Ambas escrituras devuelven 204.
