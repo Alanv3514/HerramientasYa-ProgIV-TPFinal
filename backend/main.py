@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from api import carreras, categorias, health, login, registro  # noqa: E402
+from api import carreras, categorias, health, herramientas, login, registro  # noqa: E402
 from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from config import get_settings  # noqa: E402
 from repositories.database import create_db_and_tables  # noqa: E402
@@ -18,6 +18,7 @@ from services.errores import (  # noqa: E402
     ConflictoError,
     CuentaNoHabilitadaError,
     ErrorDeDominio,
+    NoEncontradoError,
     NoEsDuenioError,
     ReglaDeNegocioError,
 )
@@ -48,6 +49,7 @@ CODIGOS: dict[type[ErrorDeDominio], int] = {
     NoEsDuenioError: 403,
     CuentaNoHabilitadaError: 403,
     ConflictoError: 409,
+    NoEncontradoError: 404,
 }
 
 for clase, codigo in CODIGOS.items():
@@ -62,3 +64,4 @@ app.include_router(login.router)
 app.include_router(registro.router)
 app.include_router(carreras.router)
 app.include_router(categorias.router)
+app.include_router(herramientas.router)

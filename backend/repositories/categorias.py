@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 
-from sqlmodel import select
+from sqlmodel import func, select
 
 from dependencies import SessionDep
 from model.categorias import Categoria, CategoriaBase
+from model.herramientas import Herramienta
 
 
 class CategoriaRepository:
@@ -19,6 +20,11 @@ class CategoriaRepository:
 
     def get_by_nombre(self, nombre: str) -> Categoria | None:
         return self.session.exec(select(Categoria).where(Categoria.nombre == nombre)).first()
+
+    def contar_herramientas(self, categoria_id: int) -> int:
+        # El conteo lo hace la base, no Python (RNF-08).
+        statement = select(func.count()).select_from(Herramienta).where(Herramienta.categoria_id == categoria_id)
+        return self.session.exec(statement).one()
 
     def create_categoria(self, base: CategoriaBase) -> Categoria:
         categoria = Categoria(nombre=base.nombre, descripcion=base.descripcion)

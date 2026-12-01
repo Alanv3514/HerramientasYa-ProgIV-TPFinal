@@ -57,3 +57,11 @@ CategoriaRepositoryDep = Annotated[CategoriaRepository, Depends(CategoriaReposit
 from services.categorias import CategoriaService, CategoriaServiceInterface  # noqa: E402
 
 CategoriaServiceDep = Annotated[CategoriaServiceInterface, Depends(CategoriaService)]
+
+from repositories.herramientas import HerramientaRepository  # noqa: E402
+
+HerramientaRepositoryDep = Annotated[HerramientaRepository, Depends(HerramientaRepository)]
+
+from services.herramientas import HerramientaService, HerramientaServiceInterface  # noqa: E402
+
+HerramientaServiceDep = Annotated[HerramientaServiceInterface, Depends(HerramientaService)]

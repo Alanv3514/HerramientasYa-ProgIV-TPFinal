@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 from dependencies import CategoriaRepositoryDep
 from model.categorias import Categoria, CategoriaBase
-from services.errores import ConflictoError
+from services.errores import ConflictoError, ReglaDeNegocioError
 
 
 class CategoriaServiceInterface(ABC):
@@ -45,6 +45,7 @@ class CategoriaService(CategoriaServiceInterface):
         return self.repo.update_categoria(categoria, base)
 
     def delete_categoria(self, categoria: Categoria) -> None:
-        # RF-06: no se borra una categoría con herramientas. El control llega con la #19,
-        # que es la tarjeta que crea la tabla `herramienta`.
+        # RF-06: no se borra una categoría con herramientas.
+        if self.repo.contar_herramientas(categoria.id) > 0:
+            raise ReglaDeNegocioError("La categoría tiene herramientas asociadas")
         self.repo.delete_categoria(categoria)
