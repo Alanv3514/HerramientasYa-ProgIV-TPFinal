@@ -3,6 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from sqlalchemy import Index
 from sqlmodel import Field, Relationship, SQLModel
 
 if TYPE_CHECKING:
@@ -48,6 +49,8 @@ class HerramientaBase(SQLModel):
 # Nivel de base de datos
 class Herramienta(HerramientaBase, table=True):
     __tablename__ = "herramienta"
+    # RNF-08: el catálogo filtra por categoría y estado en la misma consulta.
+    __table_args__ = (Index("ix_herramienta_categoria_estado", "categoria_id", "estado"),)
 
     id: int | None = Field(default=None, primary_key=True)
     propietario_id: int = Field(foreign_key="usuario.id", index=True)

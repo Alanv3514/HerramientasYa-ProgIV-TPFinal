@@ -1,10 +1,14 @@
 from collections.abc import Sequence
+from decimal import Decimal
 
+from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 from sqlmodel import func, select
 
 from dependencies import SessionDep
 from model.carreras import Carrera
 from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase, HerramientaCarrera
+from model.usuarios import EstadoUsuario, Usuario
 
 
 class HerramientaRepository:
@@ -39,6 +43,52 @@ class HerramientaRepository:
         self.session.commit()
         self.session.refresh(herramienta)
         return herramienta
+
+    def get_catalogo(
+        self,
+        *,
+        q: str | None = None,
+        categoria_id: int | None = None,
+        carrera_id: int | None = None,
+        precio_min: Decimal | None = None,
+        precio_max: Decimal | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> Sequence[Herramienta]:
+        # RF-12/RN-02: solo ACTIVA, no ocultas y de propietarios VALIDADO.
+        statement = (
+            select(Herramienta)
+            .where(Herramienta.estado == EstadoHerramienta.ACTIVA)
+            .where(Herramienta.oculta.is_(False))
+            .where(Herramienta.propietario.has(Usuario.estado == EstadoUsuario.VALIDADO))
+            .options(
+                selectinload(Herramienta.categoria),
+                selectinload(Herramienta.carreras),
+                selectinload(Herramienta.propietario),
+            )
+            .order_by(Herramienta.creado_en.desc(), Herramienta.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        if q:
+            patron = f"%{q}%"
+            statement = statement.where(
+                or_(
+                    Herramienta.nombre.ilike(patron),
+                    Herramienta.descripcion.ilike(patron),
+                    Herramienta.materias.ilike(patron),
+                )
+            )
+        if categoria_id is not None:
+            statement = statement.where(Herramienta.categoria_id == categoria_id)
+        if carrera_id is not None:
+            # EXISTS: la relación N-N no duplica filas (RNF-08).
+            statement = statement.where(Herramienta.carreras.any(Carrera.id == carrera_id))
+        if precio_min is not None:
+            statement = statement.where(Herramienta.precio_dia >= precio_min)
+        if precio_max is not None:
+            statement = statement.where(Herramienta.precio_dia <= precio_max)
+        return self.session.exec(statement).all()
 
     def contar_por_categoria(self, categoria_id: int) -> int:
         statement = select(func.count()).select_from(Herramienta).where(Herramienta.categoria_id == categoria_id)

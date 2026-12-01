@@ -27,3 +27,33 @@ class UpdateHerramientaRequest(CreateHerramientaRequest):
 
 class CreateHerramientaResponse(BaseModel):
     id: int
+
+
+# RF-12: datos públicos del catálogo. El propietario va sin email ni teléfono.
+class CategoriaResumen(BaseModel):
+    id: int
+    nombre: str
+
+
+class CarreraResumen(BaseModel):
+    id: int
+    nombre: str
+
+
+class PropietarioResumen(BaseModel):
+    id: int
+    nombre: str
+    apellido: str
+
+
+class HerramientaCatalogoResponse(BaseModel):
+    id: int
+    nombre: str
+    descripcion: str
+    materias: str | None
+    conservacion: Conservacion
+    precio_dia: Decimal
+    deposito: Decimal
+    categoria: CategoriaResumen
+    carreras: list[CarreraResumen]
+    propietario: PropietarioResumen
