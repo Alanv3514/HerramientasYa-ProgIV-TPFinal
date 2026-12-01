@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+from decimal import Decimal
 
 from dependencies import CarreraRepositoryDep, CategoriaRepositoryDep, HerramientaRepositoryDep
 from model.carreras import Carrera
@@ -10,6 +11,19 @@ from services.errores import NoEncontradoError, NoEsDuenioError
 class HerramientaServiceInterface(ABC):
     @abstractmethod
     def get_herramienta_by_id(self, herramienta_id: int) -> Herramienta | None: ...
+
+    @abstractmethod
+    def get_catalogo(
+        self,
+        *,
+        q: str | None = None,
+        categoria_id: int | None = None,
+        carrera_id: int | None = None,
+        precio_min: Decimal | None = None,
+        precio_max: Decimal | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> Sequence[Herramienta]: ...
 
     @abstractmethod
     def crear(
@@ -40,6 +54,27 @@ class HerramientaService(HerramientaServiceInterface):
 
     def get_herramienta_by_id(self, herramienta_id: int) -> Herramienta | None:
         return self.repo.get_by_id(herramienta_id)
+
+    def get_catalogo(
+        self,
+        *,
+        q: str | None = None,
+        categoria_id: int | None = None,
+        carrera_id: int | None = None,
+        precio_min: Decimal | None = None,
+        precio_max: Decimal | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> Sequence[Herramienta]:
+        return self.repo.get_catalogo(
+            q=q,
+            categoria_id=categoria_id,
+            carrera_id=carrera_id,
+            precio_min=precio_min,
+            precio_max=precio_max,
+            offset=offset,
+            limit=limit,
+        )
 
     def _validar_categoria(self, categoria_id: int) -> None:
         if self.categorias.get_by_id(categoria_id) is None:

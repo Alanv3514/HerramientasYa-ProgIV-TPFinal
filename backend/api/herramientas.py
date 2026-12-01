@@ -1,10 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException
+from collections.abc import Sequence
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
 from api.model.herramientas import (
     CreateHerramientaRequest,
     CreateHerramientaResponse,
+    HerramientaCatalogoResponse,
     UpdateHerramientaRequest,
 )
 from api.permisos import permission_check, usuario_habilitado
@@ -19,6 +24,29 @@ propietario_habilitado = [
     Depends(permission_check(P.PUBLICAR_HERRAMIENTAS)),
     Depends(usuario_habilitado),
 ]
+
+
+# Público (RF-12, RF-13): el catálogo que ve cualquiera.
+@router.get("/herramientas", response_model=Sequence[HerramientaCatalogoResponse])
+def get_catalogo(
+    service: HerramientaServiceDep,
+    q: str | None = None,
+    categoria: int | None = None,
+    carrera: int | None = None,
+    precio_min: Annotated[Decimal | None, Query(alias="min")] = None,
+    precio_max: Annotated[Decimal | None, Query(alias="max")] = None,
+    offset: int = 0,
+    limit: Annotated[int, Query(le=100)] = 20,
+) -> Sequence[Herramienta]:
+    return service.get_catalogo(
+        q=q,
+        categoria_id=categoria,
+        carrera_id=carrera,
+        precio_min=precio_min,
+        precio_max=precio_max,
+        offset=offset,
+        limit=limit,
+    )
 
 
 @router.post(

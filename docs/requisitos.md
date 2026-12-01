@@ -191,7 +191,7 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 | `PATCH /users/{id}/estado` | Validar, suspender o reactivar | ADMIN |
 | `GET /carreras`, `POST`, `PATCH`, `DELETE /carreras/{id}` | Carreras | lectura pública, escritura ADMIN |
 | `GET /categorias`, `POST`, `PATCH`, `DELETE /categorias/{id}` | Categorías | lectura pública, escritura ADMIN |
-| `GET /herramientas?categoria=&min=&max=&q=&carrera=&desde=&hasta=&page=` | Catálogo con filtros | público |
+| `GET /herramientas?categoria=&min=&max=&q=&carrera=&desde=&hasta=&offset=&limit=` | Catálogo con filtros | público |
 | `GET /herramientas/{id}` | Detalle con fechas ocupadas | público |
 | `POST /herramientas`, `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
 | `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Fotos | PROPIETARIO dueño |
