@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
 from api.model.carreras import GetCarreraResponse
@@ -6,7 +7,8 @@ from api.model.perfil import AgregarRol, EditarPerfil, PerfilResponse
 from dependencies import CarreraRepositoryDep, CurrentUserDep, UsuarioRepositoryDep
 from services.perfil import agregar_rol
 
-router = APIRouter(tags=["Perfil"])
+# Todas las rutas de /me son privadas. HTTPBearer muestra el candado en /docs para probarlas con el token.
+router = APIRouter(tags=["Perfil"], dependencies=[Depends(HTTPBearer())])
 
 
 @router.get("/me")
