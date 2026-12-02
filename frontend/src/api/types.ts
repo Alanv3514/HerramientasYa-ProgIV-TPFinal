@@ -39,3 +39,18 @@ export interface Me {
   roles: string[]
   permisos: string[]
 }
+
+// Roles que se eligen al registrarse (RF-01). ADMIN no se elige: lo asigna otro admin.
+export type RolElegible = 'CLIENTE' | 'PROPIETARIO'
+
+// POST /auth/register (#12). Responde 201 con CreatedResponse; el usuario queda PENDIENTE.
+export interface RegistroRequest {
+  nombre: string
+  apellido: string
+  email: string
+  password: string
+  telefono: string
+  carrera_id: number
+  legajo: string
+  roles: RolElegible[]
+}

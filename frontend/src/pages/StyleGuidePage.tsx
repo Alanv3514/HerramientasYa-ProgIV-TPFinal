@@ -165,14 +165,33 @@ export function StyleGuidePage() {
             <label htmlFor="m-materias">Materias</label>
             <textarea id="m-materias" placeholder="Ej.: Electrónica I, Taller de soldadura" />
           </div>
-          <div className="field">
-            <label className="check"><input type="checkbox" /> Quiero publicar herramientas (PROPIETARIO)</label>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="m-precio">Precio por día</label>
+              <input id="m-precio" type="number" placeholder="Ej.: 2500" />
+            </div>
+            <div className="field">
+              <label htmlFor="m-deposito">Depósito</label>
+              <input id="m-deposito" type="number" placeholder="Ej.: 15000" />
+            </div>
           </div>
+          <fieldset>
+            <legend>¿Qué querés hacer?</legend>
+            <label className="check opcion">
+              <input type="checkbox" />
+              <span><strong>Quiero alquilar herramientas</strong><br /><span className="text-secondary">Rol CLIENTE</span></span>
+            </label>
+            <label className="check opcion">
+              <input type="checkbox" />
+              <span><strong>Quiero publicar herramientas</strong><br /><span className="text-secondary">Rol PROPIETARIO</span></span>
+            </label>
+          </fieldset>
           <button type="submit" className="btn-primary" disabled={enviando}>
             {enviando ? 'Guardando…' : 'Guardar'}
           </button>
         </form>
         <Code>{'<div className="field"><label htmlFor> + <input placeholder aria-invalid aria-describedby> + <span className="field-help | field-error">'}</Code>
+        <Code>{'<div className="form-grid"> (2 campos por fila en pantallas anchas) · <fieldset><legend> + <label className="check opcion"> · formulario solo: <section className="pagina pagina-angosta">'}</Code>
       </section>
 
       <section className="muestra-seccion" aria-labelledby="m-chips">
