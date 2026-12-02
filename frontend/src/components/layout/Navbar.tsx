@@ -30,7 +30,7 @@ export function Navbar() {
     <header className="topbar">
       <Link to="/" className="brand" aria-label="Herramientas Ya, inicio" onClick={closeMenu}>
         <span className="brand-mark"><Icon name="tool" size={22} /></span>
-        <span><strong>herramientas</strong><b>ya</b></span>
+        <span className="brand-name"><strong>herramientas</strong><b>ya</b></span>
       </Link>
 
       {/* Cada link usa el mismo permiso que pide el backend. Ocultar no es proteger: la API responde 403 igual. */}

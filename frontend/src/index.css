@@ -559,18 +559,28 @@ textarea[aria-invalid='true'] {
 
 /* ---------- 8. Barra superior ---------- */
 
+/*
+ * Mobile-first: lo de afuera de los @media es la barra del celular (375 px), en una sola línea:
+ * marca sin el nombre, botones solo con ícono y el menú en un desplegable.
+ * Los @media (min-width) de abajo suman lo que entra a medida que la pantalla crece.
+ */
 .topbar {
-  min-height: 76px;
-  padding: 0 max(4vw, 28px);
+  padding: 0 16px;
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 42px;
+  gap: 0 12px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--topbar-bg);
   backdrop-filter: blur(15px);
+}
+
+.topbar > .brand,
+.header-actions {
+  min-height: 64px;
 }
 
 .brand {
@@ -578,9 +588,14 @@ textarea[aria-invalid='true'] {
   align-items: center;
   gap: 10px;
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: 17px;
   letter-spacing: -0.05em;
   text-decoration: none;
+}
+
+/* El nombre no entra junto a los botones: queda el ícono, y el link conserva su aria-label. */
+.brand-name {
+  display: none;
 }
 
 .brand strong {
@@ -594,8 +609,8 @@ textarea[aria-invalid='true'] {
 
 /* El cuadradito naranja con la llave, apenas girado como un sello. */
 .brand-mark {
-  width: 37px;
-  height: 37px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 11px;
@@ -604,16 +619,26 @@ textarea[aria-invalid='true'] {
   transform: rotate(-3deg);
 }
 
+/* En el celular el menú es un desplegable de ancho completo, debajo de la barra. */
 .main-nav {
-  align-self: stretch;
+  order: 3;
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+}
+
+.main-nav.abierto {
   display: flex;
-  gap: 30px;
 }
 
 .main-nav a {
   position: relative;
   display: flex;
   align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
@@ -625,29 +650,23 @@ textarea[aria-invalid='true'] {
   color: var(--text-primary);
 }
 
-/* Subrayado azul del link activo, pegado al borde de la barra. */
-.main-nav a.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--brand-text);
+.main-nav a.active {
+  background: var(--brand-primary-soft);
+  color: var(--brand-text);
 }
 
 .header-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
+/* El nombre del usuario sigue en el avatar para el lector de pantalla; en el celular no hay lugar. */
 .avatar {
   width: 40px;
   height: 40px;
-  display: grid;
+  display: none;
   place-items: center;
   border-radius: 50%;
   background: var(--brand-primary);
@@ -656,9 +675,120 @@ textarea[aria-invalid='true'] {
   font-weight: 700;
 }
 
-/* Botón «Menú»: aparece cuando el menú no entra en la barra. */
+/* Publicar y Menú, solo con el ícono: los dos tienen aria-label. */
+.publish-button,
 .menu-toggle {
+  width: 40px;
+  padding: 0;
+}
+
+.publish-button span,
+.menu-texto {
   display: none;
+}
+
+.menu-toggle {
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* Desde 591 px entran el nombre de la marca, el avatar y el texto «Menú». */
+@media (min-width: 591px) {
+  .brand {
+    font-size: 20px;
+  }
+
+  .brand-name {
+    display: inline;
+  }
+
+  .brand-mark {
+    width: 37px;
+    height: 37px;
+  }
+
+  .avatar {
+    display: grid;
+  }
+
+  .menu-toggle {
+    width: auto;
+    padding: 0 var(--space-4);
+  }
+
+  .menu-texto {
+    display: inline;
+  }
+}
+
+/* Desde 821 px: más aire y el botón Publicar con su texto. */
+@media (min-width: 821px) {
+  .topbar {
+    padding: 0 max(4vw, 28px);
+    gap: 0 16px;
+  }
+
+  .topbar > .brand,
+  .header-actions {
+    min-height: 76px;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .publish-button {
+    width: auto;
+    padding: 0 var(--space-4);
+  }
+
+  .publish-button span {
+    display: inline;
+  }
+}
+
+/* Desde 1101 px el menú entra en la barra: se va el botón «Menú» y el link activo lleva subrayado. */
+@media (min-width: 1101px) {
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 42px;
+  }
+
+  .main-nav {
+    order: 0;
+    width: auto;
+    align-self: stretch;
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    padding-bottom: 0;
+  }
+
+  .main-nav a {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .main-nav a.active {
+    background: none;
+    color: var(--text-primary);
+  }
+
+  /* Subrayado azul del link activo, pegado al borde de la barra. */
+  .main-nav a.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--brand-text);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
 }
 
 /* ---------- 9. Hero ---------- */
@@ -1724,46 +1854,9 @@ legend {
 
 /* ---------- 17. Responsive ---------- */
 
+/* La barra superior es mobile-first y tiene sus @media en la sección 8. */
+
 @media (max-width: 1100px) {
-  /* El menú no entra en la barra: pasa a un desplegable con el botón «Menú». */
-  .topbar {
-    flex-wrap: wrap;
-    gap: 0 16px;
-  }
-
-  .menu-toggle {
-    display: inline-flex;
-    border-color: var(--border-subtle);
-    color: var(--text-primary);
-  }
-
-  .main-nav {
-    order: 3;
-    width: 100%;
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    padding-bottom: 12px;
-  }
-
-  .main-nav.abierto {
-    display: flex;
-  }
-
-  .main-nav a {
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-  }
-
-  .main-nav a.active {
-    background: var(--brand-primary-soft);
-    color: var(--brand-text);
-  }
-
-  .main-nav a.active::after {
-    display: none;
-  }
-
   .hero {
     grid-template-columns: 1fr 0.82fr;
     gap: 3vw;
@@ -1775,25 +1868,6 @@ legend {
 }
 
 @media (max-width: 820px) {
-  .topbar {
-    padding: 0 18px;
-  }
-
-  .topbar > .brand,
-  .header-actions {
-    min-height: 68px;
-  }
-
-  /* El botón Publicar queda solo con el ícono (tiene aria-label). */
-  .publish-button span {
-    display: none;
-  }
-
-  .publish-button {
-    width: 40px;
-    padding: 0;
-  }
-
   .hero {
     padding: 55px 25px;
     grid-template-columns: 1fr;
@@ -1821,29 +1895,6 @@ legend {
 }
 
 @media (max-width: 590px) {
-  .brand {
-    font-size: 17px;
-  }
-
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-  }
-
-  .avatar {
-    display: none;
-  }
-
-  /* En el celular el botón Menú queda solo con el ícono (tiene aria-label), para que la barra entre en una línea. */
-  .menu-toggle {
-    width: 40px;
-    padding: 0;
-  }
-
-  .menu-texto {
-    display: none;
-  }
-
   .hero {
     padding: 45px 18px 52px;
   }

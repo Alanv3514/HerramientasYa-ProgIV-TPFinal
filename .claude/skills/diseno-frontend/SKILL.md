@@ -142,6 +142,7 @@ Nunca una pantalla en blanco ni un listado vacío sin explicación.
 - Las pantallas internas van dentro de `<section className="pagina">`, que da el mismo ancho y márgenes que el resto. El inicio es la excepción: sus secciones (`.hero`, `.management`) ocupan todo el ancho.
 - Los links del menú están en `layout/Navbar.tsx`. La tarjeta #16 los filtra con `can()` y suma Ingresar o Salir.
 - Cortes de la referencia: **1100 px** (el menú pasa a desplegable y las tarjetas a 2 columnas), **820 px** (hero y gestión a 1 columna) y **590 px** (celular). Usá esos mismos.
+- CSS nuevo, mobile-first: los estilos sin `@media` son los del celular y los `@media (min-width: 591px | 821px | 1101px)` suman lo que entra en pantallas más anchas. El ejemplo es la barra superior (sección 8 de `index.css`), que a 375 px queda en una línea: marca sin el nombre y botones solo con ícono, cada uno con su `aria-label`. Las secciones viejas con `max-width` se pasan a mobile-first cuando se tocan, no todas de una vez.
 - Prueba obligatoria: DevTools, modo dispositivo a **375 px**. No puede haber scroll horizontal; los bloques anchos (código, categorías) scrollean dentro de su contenedor.
 
 ## Accesibilidad (`RNF-10`)
