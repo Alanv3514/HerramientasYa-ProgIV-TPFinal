@@ -65,3 +65,23 @@ HerramientaRepositoryDep = Annotated[HerramientaRepository, Depends(HerramientaR
 from services.herramientas import HerramientaService, HerramientaServiceInterface  # noqa: E402
 
 HerramientaServiceDep = Annotated[HerramientaServiceInterface, Depends(HerramientaService)]
+
+from repositories.alquileres import AlquilerRepository  # noqa: E402
+
+AlquilerRepositoryDep = Annotated[AlquilerRepository, Depends(AlquilerRepository)]
+
+from services.alquileres import AlquilerService, AlquilerServiceInterface  # noqa: E402
+
+AlquilerServiceDep = Annotated[AlquilerServiceInterface, Depends(AlquilerService)]
+
+from repositories.transiciones import TransicionRepository  # noqa: E402
+
+TransicionRepositoryDep = Annotated[TransicionRepository, Depends(TransicionRepository)]
+
+from services.transiciones import TransicionService, TransicionServiceInterface  # noqa: E402
+
+TransicionServiceDep = Annotated[TransicionServiceInterface, Depends(TransicionService)]
+
+from services.perfil import PerfilService, PerfilServiceInterface  # noqa: E402
+
+PerfilServiceDep = Annotated[PerfilServiceInterface, Depends(PerfilService)]
