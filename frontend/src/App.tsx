@@ -3,7 +3,9 @@ import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
 
 // Qué pantalla va en cada URL. Las tarjetas de cada módulo suman sus rutas acá.
@@ -16,6 +18,9 @@ export default function App() {
           {/* Todas las pantallas con barra y pie van dentro de Layout. */}
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
+            {/* Dentro de Layout para que se vea el aviso «Tu sesión venció» al volver a ingresar. */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/registro" element={<RegisterPage />} />
             {/* La muestra de diseño es para el equipo: no llega al build de producción. */}
             {import.meta.env.DEV && <Route path="/muestra" element={<StyleGuidePage />} />}
 

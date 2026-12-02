@@ -113,8 +113,9 @@ Cada campo es un `.field` con su `label` (`htmlFor`), su `input` con `placeholde
 
 - Error de un campo: `aria-invalid` en el input y `<span className="field-error">` enlazado con `aria-describedby`.
 - Error de la API: `<ErrorMessage message={error} />` arriba del botón, con el `detail` tal cual.
-- Checkbox o radio con su texto: `<label className="check">`.
-- Formularios largos, dentro de una `.card`.
+- Checkbox o radio con su texto: `<label className="check">`. Un grupo de opciones va en `<fieldset>` con su pregunta en `<legend>`; si cada opción lleva una explicación, `<label className="check opcion">` la muestra como tarjeta clickeable (ver `pages/RegisterPage.tsx`).
+- Dos campos cortos por fila (nombre y apellido): `<div className="form-grid">`. En el celular quedan uno abajo del otro.
+- Formularios largos, dentro de una `.card`. Una pantalla que es solo un formulario (ingreso, registro) usa `<section className="pagina pagina-angosta">` y, abajo, `<p className="pie-formulario">` para el link alternativo («¿Ya tenés cuenta? Ingresá»).
 
 ## Listados, montos y modales
 

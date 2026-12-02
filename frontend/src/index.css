@@ -1614,6 +1614,70 @@ textarea[aria-invalid='true'] {
   letter-spacing: -0.045em;
 }
 
+/* Pantallas de un solo formulario (ingreso, registro): angostas y centradas, más fáciles de leer. */
+.pagina-angosta {
+  max-width: 620px;
+}
+
+.pagina-angosta .card {
+  margin-top: var(--space-5);
+}
+
+/* Dos campos por fila en pantallas anchas (nombre y apellido); en el celular, uno abajo del otro. */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  column-gap: var(--space-4);
+}
+
+/* Grupo de opciones (checkbox o radio) con su pregunta en el legend. */
+fieldset {
+  min-width: 0;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Cada opción como una tarjeta clickeable, con el área táctil completa. */
+.check.opcion {
+  padding: var(--space-3) var(--space-4);
+  align-items: flex-start;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  cursor: pointer;
+}
+
+.check.opcion input {
+  margin-top: 3px;
+}
+
+.check.opcion:has(input:checked) {
+  border-color: var(--brand-text);
+  background: var(--brand-primary-soft);
+}
+
+/* «¿Todavía no tenés cuenta? Registrate», debajo del formulario. */
+.pie-formulario {
+  margin-top: var(--space-5);
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+.confirmation h1 {
+  font-size: clamp(26px, 3vw, 32px);
+  letter-spacing: -0.04em;
+}
+
 /* ---------- 16. Página de muestra ---------- */
 
 .muestra-seccion {
