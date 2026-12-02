@@ -1,5 +1,7 @@
 # Backend
 
+`POST /alquileres/{id}/confirmar`, `/rechazar` y `/entregar` corresponden al propietario. El cliente usa `/cancelar` desde SOLICITADO o CONFIRMADO. Devuelven 204 y registran la transición.
+
 API de Herramientas Ya con FastAPI y SQLModel, en capas, como la API `clase-1-sqlmodel` de la cátedra.
 
 | Carpeta | Qué va |
