@@ -1,0 +1,53 @@
+from datetime import date
+
+from sqlalchemy import update
+from sqlmodel import col, select
+
+from dependencies import SessionDep
+from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
+from model.herramientas import Herramienta
+
+
+class AlquilerRepository:
+    def __init__(self, session: SessionDep):
+        self.session = session
+
+    def herramienta_para_operar(self, herramienta_id: int):
+        # Todas las escrituras de alquileres de la misma herramienta se ordenan en PostgreSQL.
+        if self.session.get_bind().dialect.name == "sqlite":
+            # SQLite ignora FOR UPDATE. Una escritura sin cambio reserva el turno de escritura.
+            self.session.execute(
+                update(Herramienta).where(Herramienta.id == herramienta_id).values(estado=Herramienta.estado)
+            )
+        consulta = select(Herramienta).where(Herramienta.id == herramienta_id).with_for_update()
+        return self.session.exec(consulta).first()
+
+    def obtener(self, alquiler_id: int):
+        return self.session.get(Alquiler, alquiler_id)
+
+    def superpuestos(self, herramienta_id: int, inicio: date, fin: date, estados: tuple[EstadoAlquiler, ...]):
+        consulta = select(Alquiler).where(
+            Alquiler.herramienta_id == herramienta_id,
+            Alquiler.fecha_inicio <= fin,
+            Alquiler.fecha_fin >= inicio,
+            col(Alquiler.estado).in_(estados),
+        )
+        return self.session.exec(consulta).all()
+
+    def registrar_estado(self, alquiler: Alquiler, anterior: EstadoAlquiler | None, usuario_id: int):
+        self.session.add(
+            HistorialEstadoAlquiler(
+                alquiler_id=alquiler.id, usuario_id=usuario_id, estado_anterior=anterior, estado_nuevo=alquiler.estado
+            )
+        )
+
+    def crear(self, alquiler: Alquiler):
+        self.session.add(alquiler)
+        self.session.flush()
+        self.registrar_estado(alquiler, None, alquiler.cliente_id)
+        self.session.commit()
+        self.session.refresh(alquiler)
+        return alquiler
+
+    def propietario_id(self, herramienta_id: int):
+        return self.session.exec(select(Herramienta.propietario_id).where(Herramienta.id == herramienta_id)).one()

@@ -1,3 +1,5 @@
+from datetime import date
+
 from model import permisos as P
 from tests.conftest import PASSWORD
 
@@ -5,7 +7,7 @@ from tests.conftest import PASSWORD
 # Test de humo (regla 5 de «Cómo trabajamos»): recorre el flujo principal como un usuario.
 # Se corre antes de cada pull request. Si falla y los tests de la tarjeta pasan, el problema
 # es la integración con lo que ya estaba en main. Cada tarjeta que agrega un paso lo suma al final.
-def test_flujo_principal(client, seed, admin, propietario):
+def test_flujo_principal(client, seed, admin, propietario, cliente):
     # 1. Registro de un propietario y de un cliente (#12).
     personas = {
         P.PROPIETARIO: "humo.prop@email.com",
@@ -52,8 +54,7 @@ def test_flujo_principal(client, seed, admin, propietario):
     )
     assert publicada.status_code == 201, publicada.text
 
-    # Pasos que faltan, en orden (cada tarjeta suma el suyo):
-    # buscarla en el catálogo (#20)
-    # · solicitar el alquiler (#23) · confirmar, entregar y devolver (#24, #25)
-    # · calificar (#28) · ver el historial (#35).
-    # Los usuarios registrados quedan PENDIENTE: para operar, el ADMIN los valida (#39).
+    hoy = str(date.today())
+    solicitud = client.post("/alquileres", headers=cliente, json={
+        "herramienta_id": publicada.json()["id"], "fecha_inicio": hoy, "fecha_fin": hoy})
+    assert solicitud.status_code == 201, solicitud.text
