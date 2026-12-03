@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
@@ -10,6 +11,7 @@ from api.model.herramientas import (
     CreateHerramientaRequest,
     CreateHerramientaResponse,
     HerramientaCatalogoResponse,
+    HerramientaDetalleResponse,
     MiHerramientaResponse,
     UpdateHerramientaRequest,
 )
@@ -17,6 +19,7 @@ from api.permisos import permission_check, usuario_habilitado
 from dependencies import CurrentUserIdDep, HerramientaServiceDep, OptionalUserDep
 from model import permisos as P
 from model.herramientas import Herramienta, HerramientaBase
+from services.herramientas import RangoFechas
 
 router = APIRouter(tags=["Herramientas"])
 # Publicar y editar exige rol PROPIETARIO y cuenta validada (RN-10, RNF-03).
@@ -27,10 +30,26 @@ propietario_habilitado = [
 ]
 
 
+def rango_disponibilidad(
+    desde: date | None = None,
+    hasta: date | None = None,
+) -> RangoFechas | None:
+    # RF-13: el filtro por fechas va con las dos puntas y en orden.
+    if (desde is None) != (hasta is None):
+        raise HTTPException(status_code=422, detail="Indicá desde y hasta juntos")
+    if desde is not None and hasta is not None and desde > hasta:
+        raise HTTPException(status_code=422, detail="La fecha desde no puede ser posterior a hasta")
+    return RangoFechas(desde, hasta) if desde is not None and hasta is not None else None
+
+
+RangoFechasDep = Annotated[RangoFechas | None, Depends(rango_disponibilidad)]
+
+
 # Público (RF-12, RF-13): el catálogo que ve cualquiera.
 @router.get("/herramientas", response_model=Sequence[HerramientaCatalogoResponse])
 def get_catalogo(
     service: HerramientaServiceDep,
+    rango: RangoFechasDep,
     q: str | None = None,
     categoria: int | None = None,
     carrera: int | None = None,
@@ -45,17 +64,19 @@ def get_catalogo(
         carrera_id=carrera,
         precio_min=precio_min,
         precio_max=precio_max,
+        rango=rango,
         offset=offset,
         limit=limit,
     )
 
 
-# Público (RF-14): detalle. Si la publicación está oculta, solo la ve el dueño (RF-23).
-@router.get("/herramientas/{herramienta_id}", response_model=HerramientaCatalogoResponse)
+# Público (RF-14): detalle con fechas ocupadas. Si está oculta, solo la ve el dueño (RF-23).
+@router.get("/herramientas/{herramienta_id}", response_model=HerramientaDetalleResponse)
 def get_detalle(
     herramienta_id: int, service: HerramientaServiceDep, usuario: OptionalUserDep
-) -> Herramienta:
-    return service.get_detalle(herramienta_id, usuario.id if usuario else None)
+) -> HerramientaDetalleResponse:
+    detalle = service.get_detalle(herramienta_id, usuario.id if usuario else None)
+    return HerramientaDetalleResponse.desde(detalle.herramienta, detalle.ocupados)
 
 
 # RF-11: las propias, incluidas inactivas y ocultas. Paginado (RNF-07).
@@ -70,8 +91,9 @@ def get_mis_herramientas(
     me_id: CurrentUserIdDep,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> Sequence[Herramienta]:
-    return service.get_mis_herramientas(me_id, offset=offset, limit=limit)
+) -> Sequence[MiHerramientaResponse]:
+    items = service.get_mis_herramientas(me_id, offset=offset, limit=limit)
+    return [MiHerramientaResponse.desde(item.herramienta, item.solicitudes_pendientes) for item in items]
 
 
 @router.post(

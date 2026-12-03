@@ -78,13 +78,14 @@ from repositories.herramientas import HerramientaRepository  # noqa: E402
 
 HerramientaRepositoryDep = Annotated[HerramientaRepository, Depends(HerramientaRepository)]
 
-from services.herramientas import HerramientaService, HerramientaServiceInterface  # noqa: E402
-
-HerramientaServiceDep = Annotated[HerramientaServiceInterface, Depends(HerramientaService)]
-
+# Antes de services.herramientas: su constructor depende de AlquilerRepositoryDep.
 from repositories.alquileres import AlquilerRepository  # noqa: E402
 
 AlquilerRepositoryDep = Annotated[AlquilerRepository, Depends(AlquilerRepository)]
+
+from services.herramientas import HerramientaService, HerramientaServiceInterface  # noqa: E402
+
+HerramientaServiceDep = Annotated[HerramientaServiceInterface, Depends(HerramientaService)]
 
 from services.alquileres import AlquilerService, AlquilerServiceInterface  # noqa: E402
 

@@ -1,11 +1,13 @@
 from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
-from sqlmodel import func, select
+from sqlmodel import col, func, select
 
 from dependencies import SessionDep
+from model.alquileres import OCUPADOS, Alquiler
 from model.carreras import Carrera
 from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase, HerramientaCarrera
 from model.usuarios import EstadoUsuario, Usuario
@@ -61,6 +63,8 @@ class HerramientaRepository:
         carrera_id: int | None = None,
         precio_min: Decimal | None = None,
         precio_max: Decimal | None = None,
+        desde: date | None = None,
+        hasta: date | None = None,
         offset: int = 0,
         limit: int = 20,
     ) -> Sequence[Herramienta]:
@@ -97,6 +101,19 @@ class HerramientaRepository:
             statement = statement.where(Herramienta.precio_dia >= precio_min)
         if precio_max is not None:
             statement = statement.where(Herramienta.precio_dia <= precio_max)
+        if desde is not None and hasta is not None:
+            # RF-13: descarta las que tienen un alquiler activo que pisa el rango (RN-04).
+            ocupada = (
+                select(Alquiler.id)
+                .where(
+                    Alquiler.herramienta_id == Herramienta.id,
+                    Alquiler.fecha_inicio <= hasta,
+                    Alquiler.fecha_fin >= desde,
+                    col(Alquiler.estado).in_(OCUPADOS),
+                )
+                .exists()
+            )
+            statement = statement.where(~ocupada)
         return self.session.exec(statement).all()
 
     def get_by_propietario(

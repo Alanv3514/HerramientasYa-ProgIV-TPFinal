@@ -1,10 +1,11 @@
+from collections.abc import Sequence
 from datetime import date
 
-from sqlalchemy import update
+from sqlalchemy import func, update
 from sqlmodel import col, select
 
 from dependencies import SessionDep
-from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
+from model.alquileres import OCUPADOS, Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.herramientas import Herramienta
 
 
@@ -51,3 +52,38 @@ class AlquilerRepository:
 
     def propietario_id(self, herramienta_id: int):
         return self.session.exec(select(Herramienta.propietario_id).where(Herramienta.id == herramienta_id)).one()
+
+    def tiene_activos(self, herramienta_id: int) -> bool:
+        # RN-11: bloquea pausar o sacar de servicio una herramienta con alquileres en curso.
+        consulta = (
+            select(Alquiler.id)
+            .where(Alquiler.herramienta_id == herramienta_id, col(Alquiler.estado).in_(OCUPADOS))
+            .limit(1)
+        )
+        return self.session.exec(consulta).first() is not None
+
+    def ocupados_desde(self, herramienta_id: int, desde: date) -> Sequence[Alquiler]:
+        # RF-14: fechas ocupadas desde hoy; el rango original del alquiler.
+        consulta = (
+            select(Alquiler)
+            .where(
+                Alquiler.herramienta_id == herramienta_id,
+                col(Alquiler.estado).in_(OCUPADOS),
+                Alquiler.fecha_fin >= desde,
+            )
+            .order_by(Alquiler.fecha_inicio, Alquiler.id)
+        )
+        return self.session.exec(consulta).all()
+
+    def pendientes_por_herramienta(self, propietario_id: int) -> dict[int, int]:
+        # RF-11: solicitudes pendientes por herramienta del dueño, en una sola consulta.
+        consulta = (
+            select(Alquiler.herramienta_id, func.count())
+            .join(Herramienta, Herramienta.id == Alquiler.herramienta_id)
+            .where(
+                Herramienta.propietario_id == propietario_id,
+                Alquiler.estado == EstadoAlquiler.SOLICITADO,
+            )
+            .group_by(Alquiler.herramienta_id)
+        )
+        return {herramienta_id: cantidad for herramienta_id, cantidad in self.session.exec(consulta).all()}

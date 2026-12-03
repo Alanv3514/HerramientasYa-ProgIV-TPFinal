@@ -1,10 +1,13 @@
 # Nivel de API: lo que viaja por HTTP
+from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from model.herramientas import Conservacion, EstadoHerramienta
+from model.alquileres import Alquiler
+from model.herramientas import Conservacion, EstadoHerramienta, Herramienta
 
 
 class CreateHerramientaRequest(BaseModel):
@@ -31,22 +34,30 @@ class CreateHerramientaResponse(BaseModel):
 
 # RF-12: datos públicos del catálogo. El propietario va sin email ni teléfono.
 class CategoriaResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
 
 
 class CarreraResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
 
 
 class PropietarioResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
     apellido: str
 
 
 class HerramientaCatalogoResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
     descripcion: str
@@ -59,8 +70,27 @@ class HerramientaCatalogoResponse(BaseModel):
     propietario: PropietarioResumen
 
 
+# RF-14: un rango de fechas ocupado por un alquiler activo.
+class RangoOcupado(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    fecha_inicio: date
+    fecha_fin: date
+
+
+class HerramientaDetalleResponse(HerramientaCatalogoResponse):
+    ocupados: list[RangoOcupado]
+
+    @classmethod
+    def desde(cls, herramienta: Herramienta, ocupados: Sequence[Alquiler]) -> "HerramientaDetalleResponse":
+        base = HerramientaCatalogoResponse.model_validate(herramienta)
+        return cls(**base.model_dump(), ocupados=[RangoOcupado.model_validate(ocupado) for ocupado in ocupados])
+
+
 # RF-11: lo que ve el dueño en «Mis herramientas», con estado y motivo de moderación.
-class MiHerramientaResponse(BaseModel):
+class MiHerramientaBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
     descripcion: str
@@ -73,3 +103,12 @@ class MiHerramientaResponse(BaseModel):
     motivo_oculta: str | None
     categoria: CategoriaResumen
     carreras: list[CarreraResumen]
+
+
+class MiHerramientaResponse(MiHerramientaBase):
+    solicitudes_pendientes: int
+
+    @classmethod
+    def desde(cls, herramienta: Herramienta, solicitudes_pendientes: int) -> "MiHerramientaResponse":
+        base = MiHerramientaBase.model_validate(herramienta)
+        return cls(**base.model_dump(), solicitudes_pendientes=solicitudes_pendientes)
