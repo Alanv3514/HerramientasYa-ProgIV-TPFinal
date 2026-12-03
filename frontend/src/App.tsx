@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -18,6 +19,8 @@ export default function App() {
           {/* Todas las pantallas con barra y pie van dentro de Layout. */}
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
+            {/* Público (RF-12): el catálogo lo ve cualquiera, con o sin sesión. */}
+            <Route path="/herramientas" element={<CatalogPage />} />
             {/* Dentro de Layout para que se vea el aviso «Tu sesión venció» al volver a ingresar. */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />

@@ -11,3 +11,15 @@ export function formatearFecha(iso: string): string {
 export function formatearMonto(monto: string | number): string {
   return Number(monto).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })
 }
+
+// "MUY_BUENA" (estado de conservación de la API) → "Muy buena".
+const CONSERVACION: Record<string, string> = {
+  NUEVA: 'Nueva',
+  MUY_BUENA: 'Muy buena',
+  BUENA: 'Buena',
+  CON_DETALLES: 'Con detalles',
+}
+
+export function formatearConservacion(conservacion: string): string {
+  return CONSERVACION[conservacion] ?? conservacion
+}

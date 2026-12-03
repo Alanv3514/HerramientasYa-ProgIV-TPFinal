@@ -1,7 +1,7 @@
 // Tarjeta de una herramienta en un listado (RF-12): ilustración o foto, estado, carreras, reputación del
 // propietario, precio y una acción. No sabe de dónde salen los datos: la pantalla del catálogo (#29) arma
 // el objeto a partir de GET /herramientas y le pasa la acción (Solicitar, Editar…).
-import { formatearFecha, formatearMonto } from '../../utils/formato'
+import { formatearConservacion, formatearFecha, formatearMonto } from '../../utils/formato'
 import { Icon } from '../icons/Icon'
 import { StatusChip } from '../ui/StatusChip'
 import { ToolArt, type ToolDrawing, type ToolTone } from './ToolArt'
@@ -12,6 +12,7 @@ export interface ToolCardData {
   descripcion: string
   categoria: string
   carreras: string[]
+  conservacion?: string // NUEVA, MUY_BUENA…; opcional mientras no todas las pantallas la tengan
   precio_dia: string // Decimal del backend, llega como texto
   deposito: string
   estado: string
@@ -44,6 +45,7 @@ export function ToolCard({ herramienta: h, actionLabel, onAction, drawing = 'mul
         <span className="tool-category">{h.categoria}</span>
         <h3>{h.nombre}</h3>
         <p className="tool-model">{h.descripcion}</p>
+        {h.conservacion && <p className="tool-conservation">Conservación: <b>{formatearConservacion(h.conservacion)}</b></p>}
         <div className="tool-meta">
           <span><Icon name="cap" size={15} />{h.carreras.join(', ')}</span>
           {reputacion === null ? (

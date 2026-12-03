@@ -54,3 +54,39 @@ export interface RegistroRequest {
   legajo: string
   roles: RolElegible[]
 }
+
+// GET /categorias
+export interface Categoria {
+  id: number
+  nombre: string
+  descripcion: string | null
+}
+
+// Estado de conservación de una herramienta (backend/model/herramientas.py).
+export type Conservacion = 'NUEVA' | 'MUY_BUENA' | 'BUENA' | 'CON_DETALLES'
+
+// GET /herramientas (RF-12). El propietario llega sin email ni teléfono.
+export interface HerramientaCatalogo {
+  id: number
+  nombre: string
+  descripcion: string
+  materias: string | null
+  conservacion: Conservacion
+  precio_dia: string
+  deposito: string
+  categoria: { id: number; nombre: string }
+  carreras: Carrera[]
+  propietario: { id: number; nombre: string; apellido: string }
+}
+
+// Filtros del catálogo (RF-13), tal como quedan en la URL: todos texto, vacío = sin filtro.
+// desde y hasta van juntos (aaaa-mm-dd): si falta uno, la API responde 422.
+export interface CatalogoFiltros {
+  q?: string
+  categoria?: string
+  carrera?: string
+  min?: string
+  max?: string
+  desde?: string
+  hasta?: string
+}

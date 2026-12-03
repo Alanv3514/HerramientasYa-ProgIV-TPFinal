@@ -1325,6 +1325,37 @@ textarea[aria-invalid='true'] {
   font-size: 12px;
 }
 
+/* Estado de conservación, debajo de la descripción (#29). */
+.tool-conservation {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.tool-conservation b {
+  color: var(--text-primary);
+}
+
+/* Filtros del catálogo (#29, RF-13). Mobile-first: un campo abajo del otro; .form-grid los pone en fila. */
+.filtros {
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+/* Anterior / Página N / Siguiente, centrado abajo de la grilla (RNF-07). */
+.paginacion {
+  margin-top: var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.paginacion span {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 /* ---------- 11. Ilustraciones de equipos ---------- */
 
 /* Dibujo de reemplazo mientras la herramienta no tenga foto (las fotos llegan con #42 y #43). */
