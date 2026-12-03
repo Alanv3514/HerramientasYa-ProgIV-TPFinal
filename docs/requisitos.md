@@ -196,7 +196,7 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 | `POST /herramientas`, `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
 | `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Fotos | PROPIETARIO dueño |
 | `PATCH /herramientas/{id}/moderacion` | Ocultar o mostrar | ADMIN |
-| `GET /me/herramientas` | Mis herramientas | PROPIETARIO |
+| `GET /me/herramientas?offset=&limit=` | Mis herramientas | PROPIETARIO |
 | `POST /alquileres` | Solicitar | CLIENTE validado |
 | `GET /alquileres?como=cliente\|propietario&estado=` | Mis alquileres | autenticado |
 | `POST /alquileres/{id}/confirmar`, `/rechazar`, `/entregar`, `/devolver` | Transiciones del propietario | PROPIETARIO dueño |

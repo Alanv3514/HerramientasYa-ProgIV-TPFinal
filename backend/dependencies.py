@@ -34,6 +34,22 @@ def get_current_user(request: Request, repo: UsuarioRepositoryDep) -> Usuario:
 CurrentUserDep = Annotated[Usuario, Depends(get_current_user)]
 
 
+def get_current_user_optional(
+    request: Request, repo: UsuarioRepositoryDep, jwt: JWTServiceDep
+) -> Usuario | None:
+    # Ruta pública que necesita saber si quien mira es el dueño (RF-14, RF-23).
+    authorization = request.headers.get("Authorization")
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    payload = jwt.decode_token(authorization.removeprefix("Bearer "))
+    if payload is None:
+        return None
+    return repo.get_by_email(payload["sub"])
+
+
+OptionalUserDep = Annotated[Usuario | None, Depends(get_current_user_optional)]
+
+
 def get_current_user_id(usuario: CurrentUserDep) -> int:
     return usuario.id
 

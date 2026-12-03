@@ -10,10 +10,11 @@ from api.model.herramientas import (
     CreateHerramientaRequest,
     CreateHerramientaResponse,
     HerramientaCatalogoResponse,
+    MiHerramientaResponse,
     UpdateHerramientaRequest,
 )
 from api.permisos import permission_check, usuario_habilitado
-from dependencies import CurrentUserIdDep, HerramientaServiceDep
+from dependencies import CurrentUserIdDep, HerramientaServiceDep, OptionalUserDep
 from model import permisos as P
 from model.herramientas import Herramienta, HerramientaBase
 
@@ -47,6 +48,30 @@ def get_catalogo(
         offset=offset,
         limit=limit,
     )
+
+
+# Público (RF-14): detalle. Si la publicación está oculta, solo la ve el dueño (RF-23).
+@router.get("/herramientas/{herramienta_id}", response_model=HerramientaCatalogoResponse)
+def get_detalle(
+    herramienta_id: int, service: HerramientaServiceDep, usuario: OptionalUserDep
+) -> Herramienta:
+    return service.get_detalle(herramienta_id, usuario.id if usuario else None)
+
+
+# RF-11: las propias, incluidas inactivas y ocultas. Paginado (RNF-07).
+@router.get(
+    "/me/herramientas",
+    response_model=Sequence[MiHerramientaResponse],
+    dependencies=propietario_habilitado,
+)
+@protected
+def get_mis_herramientas(
+    service: HerramientaServiceDep,
+    me_id: CurrentUserIdDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> Sequence[Herramienta]:
+    return service.get_mis_herramientas(me_id, offset=offset, limit=limit)
 
 
 @router.post(

@@ -26,6 +26,14 @@ class HerramientaServiceInterface(ABC):
     ) -> Sequence[Herramienta]: ...
 
     @abstractmethod
+    def get_detalle(self, herramienta_id: int, usuario_id: int | None = None) -> Herramienta: ...
+
+    @abstractmethod
+    def get_mis_herramientas(
+        self, propietario_id: int, *, offset: int = 0, limit: int = 20
+    ) -> Sequence[Herramienta]: ...
+
+    @abstractmethod
     def crear(
         self, base: HerramientaBase, propietario_id: int, carreras_ids: Sequence[int]
     ) -> Herramienta: ...
@@ -75,6 +83,20 @@ class HerramientaService(HerramientaServiceInterface):
             offset=offset,
             limit=limit,
         )
+
+    def get_detalle(self, herramienta_id: int, usuario_id: int | None = None) -> Herramienta:
+        herramienta = self.repo.get_by_id(herramienta_id)
+        if herramienta is None:
+            raise NoEncontradoError("Herramienta no encontrada")
+        # RF-23/RNF-03: una publicación oculta no se revela; solo la ve su dueño.
+        if herramienta.oculta and herramienta.propietario_id != usuario_id:
+            raise NoEncontradoError("Herramienta no encontrada")
+        return herramienta
+
+    def get_mis_herramientas(
+        self, propietario_id: int, *, offset: int = 0, limit: int = 20
+    ) -> Sequence[Herramienta]:
+        return self.repo.get_by_propietario(propietario_id, offset=offset, limit=limit)
 
     def _validar_categoria(self, categoria_id: int) -> None:
         if self.categorias.get_by_id(categoria_id) is None:

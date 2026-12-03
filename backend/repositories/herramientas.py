@@ -16,7 +16,16 @@ class HerramientaRepository:
         self.session = session
 
     def get_by_id(self, herramienta_id: int) -> Herramienta | None:
-        return self.session.get(Herramienta, herramienta_id)
+        statement = (
+            select(Herramienta)
+            .where(Herramienta.id == herramienta_id)
+            .options(
+                selectinload(Herramienta.categoria),
+                selectinload(Herramienta.carreras),
+                selectinload(Herramienta.propietario),
+            )
+        )
+        return self.session.exec(statement).first()
 
     def create_herramienta(
         self, base: HerramientaBase, propietario_id: int, carreras: Sequence[Carrera]
@@ -88,6 +97,23 @@ class HerramientaRepository:
             statement = statement.where(Herramienta.precio_dia >= precio_min)
         if precio_max is not None:
             statement = statement.where(Herramienta.precio_dia <= precio_max)
+        return self.session.exec(statement).all()
+
+    def get_by_propietario(
+        self, propietario_id: int, *, offset: int = 0, limit: int = 20
+    ) -> Sequence[Herramienta]:
+        # RF-11: todas las del dueño, incluidas las inactivas y las ocultas.
+        statement = (
+            select(Herramienta)
+            .where(Herramienta.propietario_id == propietario_id)
+            .options(
+                selectinload(Herramienta.categoria),
+                selectinload(Herramienta.carreras),
+            )
+            .order_by(Herramienta.creado_en.desc(), Herramienta.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
         return self.session.exec(statement).all()
 
     def contar_por_categoria(self, categoria_id: int) -> int:

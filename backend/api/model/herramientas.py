@@ -57,3 +57,19 @@ class HerramientaCatalogoResponse(BaseModel):
     categoria: CategoriaResumen
     carreras: list[CarreraResumen]
     propietario: PropietarioResumen
+
+
+# RF-11: lo que ve el dueño en «Mis herramientas», con estado y motivo de moderación.
+class MiHerramientaResponse(BaseModel):
+    id: int
+    nombre: str
+    descripcion: str
+    materias: str | None
+    conservacion: Conservacion
+    precio_dia: Decimal
+    deposito: Decimal
+    estado: EstadoHerramienta
+    oculta: bool
+    motivo_oculta: str | None
+    categoria: CategoriaResumen
+    carreras: list[CarreraResumen]
