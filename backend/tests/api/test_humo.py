@@ -58,3 +58,11 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     solicitud = client.post("/alquileres", headers=cliente, json={
         "herramienta_id": publicada.json()["id"], "fecha_inicio": hoy, "fecha_fin": hoy})
     assert solicitud.status_code == 201, solicitud.text
+
+    ruta = f"/alquileres/{solicitud.json()['id']}"
+    for accion in ("confirmar", "entregar"):
+        assert client.post(f"{ruta}/{accion}", headers=propietario).status_code == 204
+    devolucion = client.post(f"{ruta}/devolver", headers=propietario)
+    assert devolucion.status_code == 200
+    assert devolucion.json()["dias_atraso"] == 0
+    assert client.get(ruta, headers=cliente).json()["estado"] == "FINALIZADO"

@@ -199,7 +199,8 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 | `GET /me/herramientas?offset=&limit=` | Mis herramientas con solicitudes pendientes | PROPIETARIO |
 | `POST /alquileres` | Solicitar | CLIENTE validado |
 | `GET /alquileres?como=cliente\|propietario&estado=` | Mis alquileres | autenticado |
-| `POST /alquileres/{id}/confirmar`, `/rechazar`, `/entregar`, `/devolver` | Transiciones del propietario | PROPIETARIO dueño |
+| `POST /alquileres/{id}/confirmar`, `/rechazar`, `/entregar` | Transiciones del propietario | PROPIETARIO dueño |
+| `POST /alquileres/{id}/devolver` | Sin cuerpo. Registra la fecha de hoy y devuelve `dias_atraso`, `recargo`, `deposito_devuelto` y `deuda` (200). Requiere alquiler `EN_CURSO`. | PROPIETARIO dueño validado |
 | `POST /alquileres/{id}/cancelar` | Cancelar | CLIENTE dueño |
 | `POST /alquileres/{id}/calificaciones` | Calificar | parte del alquiler |
 | `GET /usuarios/{id}/reputacion` | Reputación y reseñas | público |
