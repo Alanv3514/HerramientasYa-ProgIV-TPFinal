@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 from sqlmodel import select
@@ -99,3 +100,49 @@ def test_propiedad_y_conflicto(client, session, pedir, cliente, propietario, otr
     # Otro cliente validado, con permiso para cancelar pero ajeno al alquiler.
     client.post("/me/roles", headers=otro_propietario, json={"rol": "CLIENTE"}).raise_for_status()
     assert client.post(f"/alquileres/{id_}/cancelar", headers=otro_propietario).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "atraso,recargo,devuelto,deuda",
+    [
+        (0, 0, 3000, 0),
+        (1, 1500, 1500, 0),
+        (3, 4500, 0, 1500),
+    ],
+)
+def test_devolucion(client, session, pedir, propietario, cliente, otro_propietario, atraso, recargo, devuelto, deuda):
+    alquiler_id = pedir()
+    ruta = f"/alquileres/{alquiler_id}"
+    devolver = f"{ruta}/devolver"
+    assert client.post(devolver, headers=propietario).status_code == 400
+    for accion in ("confirmar", "entregar"):
+        assert client.post(f"{ruta}/{accion}", headers=propietario).status_code == 204
+    alquiler = session.get(Alquiler, alquiler_id)
+    alquiler.fecha_fin = date.today() - timedelta(days=atraso)
+    alquiler.fecha_inicio = alquiler.fecha_fin - timedelta(days=2)
+    session.commit()
+    for headers, codigo in [({}, 401), (cliente, 403), (otro_propietario, 403)]:
+        assert client.post(devolver, headers=headers).status_code == codigo
+
+    respuesta = client.post(devolver, headers=propietario)
+    assert respuesta.status_code == 200, respuesta.text
+    resultado = respuesta.json()
+    assert resultado["dias_atraso"] == atraso
+    assert tuple(Decimal(resultado[k]) for k in ("recargo", "deposito_devuelto", "deuda")) == (recargo, devuelto, deuda)
+    session.expire_all()
+    assert alquiler.estado == E.FINALIZADO
+    assert alquiler.fecha_devolucion == date.today()
+    assert (alquiler.dias_atraso, alquiler.recargo, alquiler.deposito_devuelto, alquiler.deuda) == (
+        atraso,
+        recargo,
+        devuelto,
+        deuda,
+    )
+    assert client.post(devolver, headers=propietario).status_code == 400
+    actor = client.get("/me", headers=propietario).json()["id"]
+    historial = session.exec(
+        select(HistorialEstadoAlquiler).where(
+            HistorialEstadoAlquiler.alquiler_id == alquiler_id, HistorialEstadoAlquiler.estado_nuevo == E.FINALIZADO
+        )
+    ).one()
+    assert (historial.estado_anterior, historial.usuario_id) == (E.EN_CURSO, actor)

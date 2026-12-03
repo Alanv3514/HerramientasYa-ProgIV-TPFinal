@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from pydantic import BaseModel
 
@@ -11,3 +12,10 @@ class SolicitudAlquiler(BaseModel):
 
 class AlquilerCreado(BaseModel):
     id: int
+
+
+class DevolucionResponse(BaseModel):
+    dias_atraso: int
+    recargo: Decimal
+    deposito_devuelto: Decimal
+    deuda: Decimal

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
+from api.model.alquileres import DevolucionResponse
 from api.permisos import permission_check, usuario_habilitado
 from dependencies import CurrentUserIdDep, TransicionServiceDep
 from model import permisos as P
@@ -34,3 +35,9 @@ def entregar(alquiler_id: int, servicio: TransicionServiceDep, me: CurrentUserId
 @protected
 def cancelar(alquiler_id: int, servicio: TransicionServiceDep, me: CurrentUserIdDep):
     servicio.cambiar_estado(alquiler_id, me, EstadoAlquiler.CANCELADO)
+
+
+@router.post("/{alquiler_id}/devolver", response_model=DevolucionResponse, dependencies=gestionar)
+@protected
+def devolver(alquiler_id: int, servicio: TransicionServiceDep, me: CurrentUserIdDep):
+    return servicio.devolver(alquiler_id, me)
