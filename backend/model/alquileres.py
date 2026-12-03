@@ -2,6 +2,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from enum import Enum
 
+from sqlalchemy import Index
 from sqlmodel import Field, SQLModel
 
 
@@ -14,8 +15,14 @@ class EstadoAlquiler(str, Enum):
     FINALIZADO = "FINALIZADO"
 
 
+# RN-04/RN-11: los estados que ocupan la herramienta en un rango de fechas.
+OCUPADOS = (EstadoAlquiler.CONFIRMADO, EstadoAlquiler.EN_CURSO)
+
+
 class Alquiler(SQLModel, table=True):
     __tablename__ = "alquiler"
+    # Acelera el filtro de disponibilidad por herramienta y rango (RF-13, RF-14).
+    __table_args__ = (Index("ix_alquiler_herramienta_fechas", "herramienta_id", "fecha_inicio", "fecha_fin"),)
 
     id: int | None = Field(default=None, primary_key=True)
     herramienta_id: int = Field(foreign_key="herramienta.id", index=True)

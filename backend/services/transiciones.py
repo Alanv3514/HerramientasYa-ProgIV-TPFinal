@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 
 from dependencies import TransicionRepositoryDep
+from model.alquileres import OCUPADOS
 from model.alquileres import EstadoAlquiler as E
-from services.alquileres import OCUPADOS
 from services.errores import ConflictoError, NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 
 ORIGENES = {

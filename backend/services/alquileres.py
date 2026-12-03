@@ -2,13 +2,11 @@ from abc import ABC, abstractmethod
 from datetime import date
 
 from dependencies import AlquilerRepositoryDep
-from model.alquileres import Alquiler, EstadoAlquiler
+from model.alquileres import OCUPADOS, Alquiler
 from model.herramientas import EstadoHerramienta
 from model.usuarios import EstadoUsuario
 from services.errores import ConflictoError, NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 from services.reglas_alquileres import calcular_costo, validar_fechas
-
-OCUPADOS = (EstadoAlquiler.CONFIRMADO, EstadoAlquiler.EN_CURSO)
 
 
 class AlquilerServiceInterface(ABC):
