@@ -35,3 +35,14 @@ class Usuario(UsuarioBase, table=True):
     creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
     roles: list[Role] = Relationship(back_populates="usuarios", link_model=UsuarioRol)
     herramientas: list["Herramienta"] = Relationship(back_populates="propietario")
+
+class CambioEstadoUsuario(SQLModel, table=True):
+    __tablename__ = "cambio_estado_usuario"
+
+    id: int | None = Field(default=None, primary_key=True)
+    usuario_id: int = Field(foreign_key="usuario.id", index=True)
+    admin_id: int = Field(foreign_key="usuario.id")
+    estado_anterior: EstadoUsuario
+    estado_nuevo: EstadoUsuario
+    motivo: str | None = None
+    fecha: datetime = Field(default_factory=lambda: datetime.now(UTC))

@@ -1,5 +1,7 @@
 # Backend
 
+GET /usuarios lista estudiantes con carrera y legajo. Admite estado, offset y limit. PATCH /usuarios/{id}/estado recibe estado y motivo (obligatorio al suspender o reactivar); devuelve 204. Ambas rutas requieren los permisos de administración. Se aceptan también las rutas /users documentadas en los requisitos.
+
 `POST /alquileres/{id}/confirmar`, `/rechazar` y `/entregar` corresponden al propietario. El cliente usa `/cancelar` desde SOLICITADO o CONFIRMADO. Devuelven 204 y registran la transición.
 
 API de Herramientas Ya con FastAPI y SQLModel, en capas, como la API `clase-1-sqlmodel` de la cátedra.
