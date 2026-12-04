@@ -74,3 +74,22 @@ def test_superposicion_inclusiva(client, session, solicitud, cliente, estado):
     session.commit()
     solicitud["fecha_inicio"] = solicitud["fecha_fin"]
     assert client.post("/alquileres", headers=cliente, json=solicitud).status_code == 409
+
+
+def test_listado_privado_por_vista(client, solicitud, cliente, propietario, otro_propietario):
+    ids = []
+    for _ in range(2):
+        r = client.post("/alquileres", json=solicitud, headers=cliente)
+        assert r.status_code == 201
+        ids.append(r.json()["id"])
+    for como, persona, otra in [("cliente", cliente, propietario), ("propietario", propietario, cliente)]:
+        ruta = f"/alquileres?como={como}"
+        filas = client.get(ruta, headers=persona).json()
+        assert [f["id"] for f in filas] == ids[::-1]
+        perfil = client.get("/me", headers=otra).json()
+        assert filas[0]["otra_parte"] == {"id": perfil["id"], "nombre": perfil["nombre"]}
+        assert filas[0]["herramienta"]["id"] == solicitud["herramienta_id"]
+        assert client.get(ruta + "&limit=1&offset=1", headers=persona).json() == filas[1:]
+        assert client.get(ruta + "&estado=FINALIZADO", headers=persona).json() == []
+        assert client.get(ruta, headers=otro_propietario).json() == []
+        assert client.get(ruta).status_code == 401
