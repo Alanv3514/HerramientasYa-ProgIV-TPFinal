@@ -7,6 +7,7 @@ from sqlmodel import col, select
 from dependencies import SessionDep
 from model.alquileres import OCUPADOS, Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.herramientas import Herramienta
+from model.usuarios import Usuario
 
 
 class AlquilerRepository:
@@ -87,3 +88,17 @@ class AlquilerRepository:
             .group_by(Alquiler.herramienta_id)
         )
         return {herramienta_id: cantidad for herramienta_id, cantidad in self.session.exec(consulta).all()}
+
+    def listar_propios(self, usuario_id, como, estado, offset, limit):
+        propietario = como == "propietario"
+        parte = Alquiler.cliente_id if propietario else Herramienta.propietario_id
+        titular = Herramienta.propietario_id if propietario else Alquiler.cliente_id
+        consulta = (
+            select(Alquiler, Herramienta.nombre, Usuario.id, Usuario.nombre)
+            .join(Herramienta, Herramienta.id == Alquiler.herramienta_id)
+            .join(Usuario, Usuario.id == parte)
+            .where(titular == usuario_id)
+        )
+        if estado is not None:
+            consulta = consulta.where(Alquiler.estado == estado)
+        return self.session.exec(consulta.order_by(Alquiler.id.desc()).offset(offset).limit(limit)).all()

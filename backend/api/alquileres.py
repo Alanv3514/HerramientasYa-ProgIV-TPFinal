@@ -1,12 +1,14 @@
-from fastapi import APIRouter, Depends
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
-from api.model.alquileres import AlquilerCreado, SolicitudAlquiler
+from api.model.alquileres import AlquilerCreado, AlquilerListado, ReferenciaResponse, SolicitudAlquiler
 from api.permisos import permission_check, usuario_habilitado
 from dependencies import AlquilerServiceDep, CurrentUserIdDep
 from model import permisos as P
-from model.alquileres import Alquiler
+from model.alquileres import Alquiler, EstadoAlquiler
 
 router = APIRouter(prefix="/alquileres", tags=["Alquileres"], dependencies=[Depends(HTTPBearer())])
 cliente_habilitado = [Depends(permission_check(P.SOLICITAR_ALQUILERES)), Depends(usuario_habilitado)]
@@ -22,3 +24,24 @@ def solicitar(datos: SolicitudAlquiler, servicio: AlquilerServiceDep, me: Curren
 @protected
 def detalle(alquiler_id: int, servicio: AlquilerServiceDep, me: CurrentUserIdDep):
     return servicio.detalle(alquiler_id, me)
+
+
+@router.get("", response_model=list[AlquilerListado])
+@protected
+def listar(
+    servicio: AlquilerServiceDep,
+    me: CurrentUserIdDep,
+    como: Literal["cliente", "propietario"],
+    estado: EstadoAlquiler | None = None,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+):
+    filas = servicio.listar_propios(me, como, estado, offset, limit)
+    return [
+        AlquilerListado(
+            **a.model_dump(),
+            herramienta=ReferenciaResponse(id=a.herramienta_id, nombre=h),
+            otra_parte=ReferenciaResponse(id=parte_id, nombre=nombre),
+        )
+        for a, h, parte_id, nombre in filas
+    ]

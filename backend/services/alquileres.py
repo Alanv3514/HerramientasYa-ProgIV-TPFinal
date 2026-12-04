@@ -11,6 +11,9 @@ from services.reglas_alquileres import calcular_costo, validar_fechas
 
 class AlquilerServiceInterface(ABC):
     @abstractmethod
+    def listar_propios(self, usuario_id, como, estado, offset, limit): ...
+
+    @abstractmethod
     def solicitar(self, herramienta_id: int, inicio: date, fin: date, cliente_id: int) -> Alquiler: ...
 
     @abstractmethod
@@ -49,6 +52,9 @@ class AlquilerService(AlquilerServiceInterface):
                 deposito=herramienta.deposito,
             )
         )
+
+    def listar_propios(self, usuario_id, como, estado, offset, limit):
+        return self.repo.listar_propios(usuario_id, como, estado, offset, limit)
 
     def detalle(self, alquiler_id: int, usuario_id: int) -> Alquiler:
         alquiler = self.repo.obtener(alquiler_id)
