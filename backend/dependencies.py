@@ -102,3 +102,11 @@ TransicionServiceDep = Annotated[TransicionServiceInterface, Depends(TransicionS
 from services.perfil import PerfilService, PerfilServiceInterface  # noqa: E402
 
 PerfilServiceDep = Annotated[PerfilServiceInterface, Depends(PerfilService)]
+
+from repositories.administracion import AdministracionRepository  # noqa: E402
+
+AdministracionRepositoryDep = Annotated[AdministracionRepository, Depends(AdministracionRepository)]
+
+from services.administracion import AdministracionService, AdministracionServiceInterface  # noqa: E402
+
+AdministracionServiceDep = Annotated[AdministracionServiceInterface, Depends(AdministracionService)]
