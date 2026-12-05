@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str  # RNF-02: sin valor por defecto
     jwt_expire_minutes: int = 30
     cors_origin: str = "http://localhost:5174"  # RNF-05
+    seed_demo: bool = False  # datos de prueba, con un ADMIN de contraseña conocida: solo para local y la mesa
 
 
 @lru_cache

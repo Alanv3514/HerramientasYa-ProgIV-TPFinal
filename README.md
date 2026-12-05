@@ -46,6 +46,23 @@ docker compose up --build
 | `api` | Backend FastAPI | <http://localhost:8000/docs> |
 | `db` | PostgreSQL 16 | Solo dentro de Docker: `docker compose exec db psql -U herramientas` |
 
+### Usuarios de prueba
+
+Con `SEED_DEMO=true` (así viene en `.env.example`), la primera vez se cargan 22 herramientas, alquileres en todos los estados y calificaciones. La contraseña de todos es **`demo1234`**:
+
+| Email | Quién es | Para mostrar |
+| --- | --- | --- |
+| `admin@example.com` | ADMIN | Validar a `pendiente`, categorías y carreras |
+| `propietario1@example.com` | Propietaria | Un alquiler atrasado para devolver con recargo |
+| `propietario2@example.com` | Propietario | Dos solicitudes superpuestas: al confirmar una, la otra se rechaza |
+| `cliente1@example.com` | Cliente | Un alquiler para calificar y otro para cancelar |
+| `cliente2@example.com` | Cliente | Una devolución con recargo en el historial |
+| `pendiente@example.com` | Cliente sin validar | Puede buscar, pero no alquilar |
+
+Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan de nuevo. **No lo actives en un sitio público:** la contraseña del ADMIN está a la vista.
+
+### Comandos útiles
+
 - **Apagar:** `docker compose down`. Los datos quedan en el volumen `pgdata`.
 - **Empezar con la base vacía:** `docker compose down -v`. Hace falta cuando una tarjeta cambia columnas de una tabla que ya existe, porque las tablas se crean al iniciar pero no se modifican.
 - **Desarrollar sin Docker:** ver [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
