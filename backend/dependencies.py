@@ -110,3 +110,11 @@ AdministracionRepositoryDep = Annotated[AdministracionRepository, Depends(Admini
 from services.administracion import AdministracionService, AdministracionServiceInterface  # noqa: E402
 
 AdministracionServiceDep = Annotated[AdministracionServiceInterface, Depends(AdministracionService)]
+
+from repositories.calificaciones import CalificacionRepository  # noqa: E402
+
+CalificacionRepositoryDep = Annotated[CalificacionRepository, Depends(CalificacionRepository)]
+
+from services.calificaciones import CalificacionService, CalificacionServiceInterface  # noqa: E402
+
+CalificacionServiceDep = Annotated[CalificacionServiceInterface, Depends(CalificacionService)]

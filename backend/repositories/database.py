@@ -2,7 +2,7 @@ import os
 
 from sqlmodel import Session, SQLModel, create_engine
 
-from model import alquileres, carreras, categorias, herramientas, usuarios  # noqa: F401  # Registra las tablas antes de create_all.
+from model import alquileres, calificaciones, carreras, categorias, herramientas, usuarios  # noqa: F401  # Registra las tablas antes de create_all.
 from repositories.seed import seed_carreras, seed_roles_y_permisos
 
 

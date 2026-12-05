@@ -10,7 +10,18 @@ from fastapi import Depends, FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from api import administracion, alquileres, carreras, categorias, health, herramientas, login, perfil, registro  # noqa: E402
+from api import (  # noqa: E402
+    administracion,
+    alquileres,
+    calificaciones,
+    carreras,
+    categorias,
+    health,
+    herramientas,
+    login,
+    perfil,
+    registro,
+)
 from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from api.transiciones import router as transiciones_router  # noqa: E402
 from config import get_settings  # noqa: E402
@@ -70,3 +81,4 @@ app.include_router(herramientas.router)
 app.include_router(perfil.router)
 app.include_router(alquileres.router)
 app.include_router(administracion.router)
+app.include_router(calificaciones.router)
