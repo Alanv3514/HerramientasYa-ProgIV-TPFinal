@@ -152,6 +152,7 @@ export function StyleGuidePage() {
         </div>
         {confirmado && <p className="success" role="status">Acción confirmada.</p>}
         <Code>{'<ConfirmButton label="Cancelar alquiler" onConfirm={...} />  (components/ui)'}</Code>
+        <Code>{'Varios en pantalla: confirmLabel="Confirmar pausa" + confirming y onConfirmingChange, así la página deja uno solo abierto'}</Code>
       </section>
 
       <section className="muestra-seccion" aria-labelledby="m-campos">
