@@ -1238,8 +1238,22 @@ textarea[aria-invalid='true'] {
   font-size: 12px;
 }
 
+/* En la tarjeta, la descripción ocupa como mucho tres líneas, así una larga no estira la grilla.
+   El texto completo está en el detalle (#30) y en el formulario de edición (#31). */
 .tool-model {
   margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Un nombre o una descripción con una palabra muy larga baja de línea en vez de cortarse en el borde
+   (la tarjeta tiene overflow: hidden, así que no se vería). */
+.card-content h3,
+.tool-model {
+  overflow-wrap: anywhere;
 }
 
 .tool-meta {
