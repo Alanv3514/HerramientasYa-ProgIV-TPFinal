@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import event
 from sqlmodel import select
 
@@ -93,6 +94,23 @@ def test_catalogo_filtra_por_texto(client, admin, propietario):
     assert ids(client.get("/herramientas", params={"q": "TALADRO"})) == [taladro]
     assert len(ids(client.get("/herramientas", params={"q": "estaño"}))) == 1
     assert len(ids(client.get("/herramientas", params={"q": "electrónica"}))) == 1
+
+
+@pytest.mark.parametrize(
+    ("q", "esperadas"),
+    [
+        ("100%", {"Llave 100%"}),
+        ("_", {"Pinza_corte"}),
+        ("3/4", {"Tubo 3/4"}),
+        ("\\", set()),
+        ("LLAVE", {"Llave 100%", "Llave 100 mm"}),  # una búsqueda común sigue funcionando
+    ],
+)
+def test_catalogo_busca_los_simbolos_tal_cual(client, admin, propietario, q, esperadas):
+    categoria_id, carreras = preparar(client, admin)
+    for nombre in ("Llave 100%", "Llave 100 mm", "Pinza_corte", "Tubo 3/4"):
+        publicar(client, propietario, categoria_id, carreras, nombre=nombre, descripcion="d", materias=None)
+    assert {h["nombre"] for h in client.get("/herramientas", params={"q": q}).json()} == esperadas
 
 
 def test_catalogo_filtra_por_categoria(client, admin, propietario):

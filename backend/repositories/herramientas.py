@@ -84,12 +84,12 @@ class HerramientaRepository:
             .limit(limit)
         )
         if q:
-            patron = f"%{q}%"
+            # autoescape: un % o un _ que escribe el usuario se busca tal cual, no como comodín de SQL.
             statement = statement.where(
                 or_(
-                    Herramienta.nombre.ilike(patron),
-                    Herramienta.descripcion.ilike(patron),
-                    Herramienta.materias.ilike(patron),
+                    Herramienta.nombre.icontains(q, autoescape=True),
+                    Herramienta.descripcion.icontains(q, autoescape=True),
+                    Herramienta.materias.icontains(q, autoescape=True),
                 )
             )
         if categoria_id is not None:
