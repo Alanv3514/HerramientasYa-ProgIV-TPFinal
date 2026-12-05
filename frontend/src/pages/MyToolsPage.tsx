@@ -99,7 +99,7 @@ export function MyToolsPage() {
       <h1>Mis herramientas</h1>
       <p className="text-secondary">Publicá, editá y pausá tus herramientas. Las pausadas no aparecen en el catálogo.</p>
       {/* btn-primary: el naranja de «Publicar herramienta» ya está en la barra. */}
-      <div className="row">
+      <div className="row pagina-acciones">
         <Link to="/mis-herramientas/nueva" className="btn btn-primary">Publicar herramienta</Link>
       </div>
 

@@ -145,6 +145,7 @@ export function StyleGuidePage() {
           <button type="button" className="icon-button" aria-label="Cerrar"><Icon name="close" /></button>
         </div>
         <Code>{'"btn-cta" (una por pantalla) · "btn-primary" · sin clase · "danger" · disabled · "icon-button" + aria-label'}</Code>
+        <Code>{'Acciones de la cabecera, separadas del listado: <div className="row pagina-acciones">'}</Code>
 
         <h3>Confirmación antes de una acción irreversible (RNF-11)</h3>
         <div className="row">
