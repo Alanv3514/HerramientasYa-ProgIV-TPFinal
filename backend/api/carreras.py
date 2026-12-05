@@ -24,7 +24,9 @@ solo_admin = [Depends(HTTPBearer()), Depends(permission_check(P.GESTIONAR_CARRER
 # Pública: el registro la usa antes de que exista una sesión (RF-01).
 @router.get("/carreras", response_model=Sequence[GetCarreraResponse])
 def get_carreras(
-    service: CarreraServiceDep, offset: int = 0, limit: Annotated[int, Query(le=100)] = 20
+    service: CarreraServiceDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Sequence[Carrera]:
     return service.get_carreras(offset, limit)
 

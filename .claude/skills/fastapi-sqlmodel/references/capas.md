@@ -48,9 +48,7 @@ class Categoria(CategoriaBase, table=True):
 
 ```python
 from collections.abc import Sequence
-from typing import Annotated
 
-from fastapi import Query
 from sqlmodel import col, func, select
 
 from dependencies import SessionDep
@@ -62,7 +60,7 @@ class CategoriaRepository:
     def __init__(self, session: SessionDep):
         self.session = session
 
-    def fetch_categorias(self, offset: int = 0, limit: Annotated[int, Query(le=100)] = 20) -> Sequence[Categoria]:
+    def fetch_categorias(self, offset: int = 0, limit: int = 20) -> Sequence[Categoria]:
         statement = select(Categoria).order_by(Categoria.nombre).offset(offset).limit(limit)
         return self.session.exec(statement).all()
 
@@ -226,7 +224,9 @@ bearer = [Depends(HTTPBearer())]  # muestra el candado en /docs solo en las ruta
 
 @router.get("/categorias", response_model=Sequence[GetCategoriaResponse])
 def get_categorias(
-    service: CategoriaServiceDep, offset: int = 0, limit: Annotated[int, Query(le=100)] = 20
+    service: CategoriaServiceDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Sequence[Categoria]:
     return service.get_categorias(offset, limit)
 

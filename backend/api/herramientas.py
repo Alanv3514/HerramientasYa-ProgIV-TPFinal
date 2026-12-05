@@ -55,8 +55,8 @@ def get_catalogo(
     carrera: int | None = None,
     precio_min: Annotated[Decimal | None, Query(alias="min")] = None,
     precio_max: Annotated[Decimal | None, Query(alias="max")] = None,
-    offset: int = 0,
-    limit: Annotated[int, Query(le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Sequence[Herramienta]:
     return service.get_catalogo(
         q=q,

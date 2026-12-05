@@ -73,7 +73,7 @@ Son a propósito; si te preguntan, esta es la justificación:
 
 ## Rendimiento (RNF-07, RNF-08, RNF-09)
 
-- Los listados aceptan `offset` y `limit: Annotated[int, Query(le=100)] = 20`, como `fetch_users` de la cátedra.
+- Los listados aceptan `offset: Annotated[int, Query(ge=0)] = 0` y `limit: Annotated[int, Query(ge=1, le=100)] = 20`, en el router. La cátedra usa solo `le=100`; sin el mínimo, PostgreSQL responde 500 a un valor negativo.
 - Filtros, superposición de fechas y promedios se resuelven en el `select`, nunca trayendo todo y filtrando en Python.
 - Para listar con datos relacionados, como propietario, primera foto o reputación, usá `selectinload` o un `join` en el repositorio. Si no, cada fila dispara otra consulta (el problema N+1).
 - Índices con `Field(index=True)` en las columnas que se filtran: `estado`, `categoria_id`, `herramienta_id`, fechas.
