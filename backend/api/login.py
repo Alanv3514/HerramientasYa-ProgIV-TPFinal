@@ -1,13 +1,9 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from api.model.login import Login, LoginResponse
-from dependencies import JWTServiceDep
-from services.login import LoginService
+from dependencies import JWTServiceDep, LoginServiceDep
 
 router = APIRouter(tags=["Auth"])
-LoginServiceDep = Annotated[LoginService, Depends(LoginService)]
 
 
 @router.post("/auth/login", response_model=LoginResponse)

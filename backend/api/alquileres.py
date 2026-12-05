@@ -4,7 +4,13 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
-from api.model.alquileres import AlquilerCreado, AlquilerListado, ReferenciaResponse, SolicitudAlquiler
+from api.model.alquileres import (
+    AlquilerCreado,
+    AlquilerListado,
+    GetAlquilerResponse,
+    ReferenciaResponse,
+    SolicitudAlquiler,
+)
 from api.permisos import permission_check, usuario_habilitado
 from dependencies import AlquilerServiceDep, CurrentUserIdDep
 from model import permisos as P
@@ -20,9 +26,9 @@ def solicitar(datos: SolicitudAlquiler, servicio: AlquilerServiceDep, me: Curren
     return servicio.solicitar(datos.herramienta_id, datos.fecha_inicio, datos.fecha_fin, me)
 
 
-@router.get("/{alquiler_id}", response_model=Alquiler)
+@router.get("/{alquiler_id}", response_model=GetAlquilerResponse)
 @protected
-def detalle(alquiler_id: int, servicio: AlquilerServiceDep, me: CurrentUserIdDep):
+def detalle(alquiler_id: int, servicio: AlquilerServiceDep, me: CurrentUserIdDep) -> Alquiler:
     return servicio.detalle(alquiler_id, me)
 
 
