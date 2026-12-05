@@ -2,7 +2,7 @@
 // Los filtros y la página viven en la URL (?q=&categoria=&pagina=…): al volver del detalle se mantienen,
 // y el buscador del inicio llega acá con ?q=.
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getCarreras } from '../api/carreras'
 import { getCategorias } from '../api/categorias'
 import { getCatalogo } from '../api/herramientas'
@@ -10,14 +10,12 @@ import type { Carrera, Categoria, CatalogoFiltros, HerramientaCatalogo } from '.
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
-import type { ToolDrawing, ToolTone } from '../components/tools/ToolArt'
+import { toolArtFor } from '../components/tools/toolArtFor'
 import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
 import { useFetch } from '../hooks/useFetch'
 
 const POR_PAGINA = 20 // RNF-07
 const FILTROS: (keyof CatalogoFiltros)[] = ['q', 'categoria', 'carrera', 'min', 'max', 'desde', 'hasta']
-const DIBUJOS: ToolDrawing[] = ['oscilloscope', 'arduino', 'multimeter', 'drill']
-const TONOS: ToolTone[] = ['blue', 'copper', 'slate', 'green']
 
 // Lee los filtros de la URL. Lo que no está queda como texto vacío (= sin filtro).
 function leerFiltros(params: URLSearchParams): CatalogoFiltros {
@@ -42,6 +40,7 @@ function aTarjeta(h: HerramientaCatalogo): ToolCardData {
 
 export function CatalogPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const filtros = leerFiltros(searchParams)
   const pagina = Math.max(1, Number(searchParams.get('pagina')) || 1)
@@ -113,10 +112,10 @@ export function CatalogPage() {
               key={h.id}
               herramienta={aTarjeta(h)}
               actionLabel="Ver detalle"
-              onAction={() => navigate(`/herramientas/${h.id}`)}
+              // El detalle recibe esta URL, con filtros y página, para que «Volver» la restaure (#30).
+              onAction={() => navigate(`/herramientas/${h.id}`, { state: { volverA: location.pathname + location.search } })}
               // Sin foto todavía (#42): la ilustración varía para que la grilla no se vea repetida.
-              drawing={DIBUJOS[h.id % DIBUJOS.length]}
-              tone={TONOS[h.id % TONOS.length]}
+              {...toolArtFor(h.id)}
             />
           ))}
         </div>
