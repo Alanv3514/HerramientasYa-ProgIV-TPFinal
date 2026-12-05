@@ -11,6 +11,7 @@ import pytest
         ("post", "/alquileres/{alquiler_id}/rechazar"),
         ("post", "/alquileres/{alquiler_id}/entregar"),
         ("post", "/alquileres/{alquiler_id}/cancelar"),
+        ("post", "/alquileres/{alquiler_id}/calificaciones"),
     ],
 )
 def test_swagger_permite_enviar_token(client, metodo, ruta):

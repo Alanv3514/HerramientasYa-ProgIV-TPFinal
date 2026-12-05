@@ -66,3 +66,10 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     assert devolucion.status_code == 200
     assert devolucion.json()["dias_atraso"] == 0
     assert client.get(ruta, headers=cliente).json()["estado"] == "FINALIZADO"
+
+    # Cada parte califica a la otra, y la reputación queda a la vista (#28).
+    for headers_parte in (cliente, propietario):
+        assert client.post(f"{ruta}/calificaciones", headers=headers_parte, json={"puntaje": 5}).status_code == 201
+    propietario_id = client.get("/me", headers=propietario).json()["id"]
+    reputacion = client.get(f"/usuarios/{propietario_id}/reputacion")
+    assert reputacion.json()["como_propietario"] == {"promedio": 5.0, "cantidad": 1}
