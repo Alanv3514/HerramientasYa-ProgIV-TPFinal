@@ -9,6 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RequestsPage } from './pages/RequestsPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
+import { ToolDetailPage } from './pages/ToolDetailPage'
 
 // Qué pantalla va en cada URL. Las tarjetas de cada módulo suman sus rutas acá.
 export default function App() {
@@ -22,6 +23,8 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             {/* Público (RF-12): el catálogo lo ve cualquiera, con o sin sesión. */}
             <Route path="/herramientas" element={<CatalogPage />} />
+            {/* Público (RF-14): el detalle también, para que el link se pueda compartir. */}
+            <Route path="/herramientas/:id" element={<ToolDetailPage />} />
             {/* Dentro de Layout para que se vea el aviso «Tu sesión venció» al volver a ingresar. */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />

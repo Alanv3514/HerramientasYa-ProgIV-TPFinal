@@ -79,6 +79,17 @@ export interface HerramientaCatalogo {
   propietario: { id: number; nombre: string; apellido: string }
 }
 
+// GET /herramientas/{id} (RF-14): un rango ocupado por un alquiler activo, desde hoy. Fechas "aaaa-mm-dd".
+export interface RangoOcupado {
+  fecha_inicio: string
+  fecha_fin: string
+}
+
+// GET /herramientas/{id} (RF-14): lo mismo que el catálogo, más las fechas ocupadas.
+export interface HerramientaDetalle extends HerramientaCatalogo {
+  ocupados: RangoOcupado[]
+}
+
 // Filtros del catálogo (RF-13), tal como quedan en la URL: todos texto, vacío = sin filtro.
 // desde y hasta van juntos (aaaa-mm-dd): si falta uno, la API responde 422.
 export interface CatalogoFiltros {

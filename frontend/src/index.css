@@ -1839,6 +1839,149 @@ legend {
   letter-spacing: -0.04em;
 }
 
+/* Detalle de herramienta (#30, RF-14). Mobile-first: todo en una columna, con el precio antes de la descripción.
+   Desde 821 px el precio y el propietario pasan a una columna a la derecha.
+   Los textos los escribe el usuario: overflow-wrap corta una palabra larga en vez de romper el ancho. */
+.volver {
+  margin-bottom: var(--space-5);
+}
+
+/* La misma flecha de «Siguiente», dada vuelta. */
+.volver svg {
+  transform: rotate(180deg);
+}
+
+.detalle {
+  display: grid;
+  grid-template-areas: 'media' 'cabecera' 'lateral' 'info';
+  gap: var(--space-5);
+}
+
+/* min-width: 0 deja que una columna se achique menos que su contenido; sin eso, un texto largo la estira. */
+.detalle > * {
+  min-width: 0;
+}
+
+.detalle-media {
+  grid-area: media;
+  height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.detalle-cabecera {
+  grid-area: cabecera;
+}
+
+.detalle-cabecera h1 {
+  margin-top: var(--space-2);
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.detalle-lateral {
+  grid-area: lateral;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.detalle-lateral .note {
+  margin-top: var(--space-4);
+}
+
+.detalle-info {
+  grid-area: info;
+}
+
+.detalle h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.detalle-info h2:first-child,
+.detalle-propietario h2 {
+  margin-top: 0;
+}
+
+.detalle-propietario .owner-row {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* pre-line respeta los saltos de línea que puso quien publicó. */
+.detalle-texto {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Carreras: tantas como tenga la herramienta. Bajan de línea y cada nombre largo se corta dentro de su etiqueta. */
+.detalle-etiquetas {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.detalle-etiquetas li {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.detalle-etiquetas svg {
+  flex-shrink: 0;
+}
+
+/* Fechas ocupadas: el ícono y el rango juntos a la izquierda, no separados como en las otras listas. */
+.detalle-ocupados > li {
+  justify-content: flex-start;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.detalle-ocupados svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.detalle-ver-mas {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 821px) {
+  .detalle {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'media lateral'
+      'cabecera lateral'
+      'info lateral';
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-6);
+  }
+
+  .detalle-media {
+    height: 340px;
+  }
+}
+
 /* ---------- 16. Página de muestra ---------- */
 
 .muestra-seccion {
