@@ -16,18 +16,22 @@ El sistema gestiona las publicaciones, las reservas por fecha, el cálculo del c
 
 Un mismo usuario puede ser propietario y cliente. Solo los usuarios validados por el ADMIN pueden publicar o alquilar.
 
+### Dónde está cada cosa
+
+| Qué | Dónde |
+| --- | --- |
+| La aplicación publicada | <https://herramientas-ya.vercel.app> |
+| Documentación de la API (Swagger) | <http://localhost:8000/docs>, con el proyecto levantado |
+| Propuesta aprobada | [`docs/propuesta.txt`](docs/propuesta.txt) |
+| Requisitos, reglas de negocio, modelo de datos y API | [`docs/requisitos.md`](docs/requisitos.md) |
+| Cómo desplegarla | [`docs/despliegue-vercel.md`](docs/despliegue-vercel.md) |
+
 ## Integrantes
 
 - Federico Saenz
 - Santiago Ansa
 - Manuel Almarante
 - Eric Alan Vinzón
-
-## Propuesta
-
-La propuesta enviada a la cátedra está en [`docs/propuesta.txt`](docs/propuesta.txt): problema que resuelve, usuarios, funcionalidades principales y reglas de negocio.
-
-El detalle técnico (requisitos, reglas de negocio, modelo de datos, API, pantallas y gestión) está en [`docs/requisitos.md`](docs/requisitos.md).
 
 ## Cómo se levanta
 
@@ -68,48 +72,72 @@ Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan
 - **Desarrollar sin Docker:** ver [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
 - **Puerto 8000 o 5174 ocupado:** si otra app usa el puerto, el navegador le habla a ella y el error que aparece es de CORS. Cerrala antes de levantar.
 
-## Demo en Vercel
+## Arquitectura
 
-La demo pública es un proyecto de Vercel con dos servicios, definidos en [`vercel.json`](vercel.json). La base es PostgreSQL en [Neon](https://neon.tech). Docker Compose sigue siendo la forma de trabajar en local.
+Cada capa usa solo la de abajo. El frontend repite la misma idea que el backend.
 
-| Ruta pública | Servicio | Qué recibe |
+```
+FRONTEND (React + TypeScript)
+
+  pages/  components/       lo que se ve: datos, formularios y botones
+        │
+  context/  hooks/          quién ingresó y qué puede hacer; cargando, error y datos
+        │
+  api/<recurso>.ts          una función por cada ruta de la API
+        │
+  api/client.ts             el único fetch: dirección, token y errores
+        │
+        │  HTTP + JSON, con el token JWT
+        ▼
+BACKEND (FastAPI + SQLModel)
+
+  api/<recurso>.py          recibe el pedido y controla token y permisos
+        │
+  services/                 reglas de negocio y de quién es cada cosa
+        │
+  repositories/             consultas a la base
+        │
+  model/                    tablas
+        │
+        ▼
+  PostgreSQL
+```
+
+Por ejemplo, para pedir un alquiler: `ToolDetailPage` llama a `solicitarAlquiler()`, que hace `POST /alquileres`. El router controla el permiso, `AlquilerService` aplica las reglas (fechas, disponibilidad, costo) y `AlquilerRepository` lo guarda.
+
+- **Seguridad:** la interfaz oculta lo que un usuario no puede hacer, pero eso es comodidad. El control lo hace siempre la API: token, permiso del rol y dueño del recurso.
+- **Pruebas:** el backend tiene tests de cada ruta y de cada regla de negocio. En cada pull request, GitHub Actions corre los tests, el lint y el build.
+
+## Decisiones y diferencias con el código de la cátedra
+
+Seguimos la forma en que se dio cada tecnología. Donde nos apartamos, fue por esto:
+
+| En la cátedra | En este proyecto | Por qué |
 | --- | --- | --- |
-| `/api/...` | `backend` (FastAPI, desde `backend/`) | La ruta sin `/api`: `/api/health` llega como `/health`, igual que en Docker |
-| Todo lo demás | `frontend` (Vite, desde `frontend/`) | Los archivos del build. Cualquier otra ruta devuelve `index.html` para React Router |
+| Las reglas están en el router | Están en `services/`, y las de fechas y montos son funciones sin base de datos | Se prueban solas, y son muchas |
+| La clave del JWT está en el código | Sale de `.env`, que no se sube | Con la clave, cualquiera podría firmar un token |
+| Cualquier sitio puede llamar a la API | Solo el frontend | Otras páginas no pueden leer sus respuestas desde el navegador |
+| Los montos son `int` | Son `Decimal` | Hay centavos, y `float` redondea mal |
+| La sesión se arma con varios pedidos | Con uno solo, `GET /me` | Menos espera al entrar |
+| Los permisos son textos sueltos | Son constantes, iguales en los dos lados | Un error de tipeo se detecta al compilar |
+| Mensajes en inglés | En español | Los lee quien usa el sistema |
 
-El navegador llama a la API en el mismo dominio, así que no hay CORS entre servicios.
+Otras decisiones:
 
-**Primera vez** (con la [CLI de Vercel](https://vercel.com/docs/cli), 48.1.8 o más nueva):
-
-1. `vercel login` y, desde la raíz, `vercel link`. Crea el proyecto y lo conecta al repo de GitHub.
-2. `vercel integration add neon --meta region=iad1 --meta auth=false`: crea la base y carga `DATABASE_URL`. No hace falta cambiarle el esquema, porque el backend pasa `postgresql://` a `postgresql+psycopg://`.
-3. Cargá estas variables en Production y en Preview (`vercel env add <NOMBRE> -e production`):
-
-   | Variable | Valor |
-   | --- | --- |
-   | `DB_ENGINE` | `postgresql` |
-   | `JWT_SECRET_KEY` | Una clave nueva, distinta de la de tu `.env`, como secreto (`--sensitive`) |
-   | `VITE_API_URL` | `/api` (se usa al compilar el frontend) |
-
-   `CORS_ORIGIN` no hace falta: la web y la API comparten dominio.
-4. `vercel deploy`. Ojo: el **primer** deploy de un proyecto nuevo va a producción. Al iniciar, la API crea las tablas y carga roles y permisos.
-5. Probar `https://<proyecto>.vercel.app/api/health` y la web.
-
-**Después:** con el repo conectado, cada push a una rama genera una vista previa, protegida con login de Vercel, y cada merge a `main` publica en producción. `.vercelignore` evita que `vercel deploy` suba el `.env`.
-
-**Dependencias de Python:** Vercel instala desde `backend/requirements.txt`. No agregues un `pyproject.toml` en `backend/`: Vercel le daría prioridad y, sin dependencias listadas, la API no arrancaría. La configuración de ruff está en `ruff.toml`, la de pytest en `pytest.ini` y la versión de Python en `.python-version`.
-
-**Limitaciones de la demo**
-
-- **Fotos:** las funciones de Vercel no tienen disco persistente, así que las fotos no se pueden guardar en la demo. Dónde guardarlas se decide con la #42.
-- **Swagger:** `/api/docs` no carga, porque busca `/openapi.json` fuera de `/api`. Para ver la documentación de la API, usá Docker.
+- **No hay pagos.** El sistema calcula y registra los montos, pero el cobro se acuerda entre las partes.
+- **Nada se borra del historial.** Una herramienta se da de baja pasándola a inactiva.
+- **«Hoy» es el día de Argentina,** aunque el servidor esté en otro huso horario. Si no, una devolución a la noche pagaría un día de recargo.
+- **Las tablas se crean al iniciar, sin migraciones.** Alcanza para este trabajo; si cambia una tabla, hay que recrear la base.
 
 ## Cómo trabajamos
 
-- Tablero: GitHub Project «Herramientas Ya». Cada tarjeta es un issue; la guía está fijada en el issue #1 y en [`docs/gestion/como-trabajamos.md`](docs/gestion/como-trabajamos.md).
-- Claude Code: [`CLAUDE.md`](CLAUDE.md) y las skills de [`.claude/skills/`](.claude/skills/). Hay una por cada tecnología que dio la cátedra y otras para el ciclo de cada tarjeta.
+Cada tarea es una tarjeta del tablero de GitHub, con su rama y su pull request. Las reglas están en [`docs/gestion/como-trabajamos.md`](docs/gestion/como-trabajamos.md).
 
-## Tecnologías
+### Uso de IA
 
-- **Backend:** FastAPI, SQLModel, autenticación con JWT, roles y permisos, tests con pytest.
-- **Frontend:** React, TypeScript y Vite.
+Usamos [Claude Code](https://claude.com/claude-code) para planificar, escribir y revisar código, correr las pruebas y mantener el tablero. Trabaja con instrucciones que están en el repo:
+
+- [`CLAUDE.md`](CLAUDE.md): las reglas del proyecto (arquitectura, seguridad, estilo y forma de trabajo).
+- [`.claude/skills/`](.claude/skills/): una guía por tecnología, armada a partir del material de la cátedra, para que el código salga como se enseñó. Otras ordenan el ciclo de cada tarjeta.
+
+La regla del equipo es que quien entrega una tarjeta entiende el código y puede explicarlo.
