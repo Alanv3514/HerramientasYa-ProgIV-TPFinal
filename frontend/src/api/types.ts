@@ -90,6 +90,40 @@ export interface HerramientaDetalle extends HerramientaCatalogo {
   ocupados: RangoOcupado[]
 }
 
+// Estado de una herramienta (RF-09, backend/model/herramientas.py). INACTIVA es la baja lógica (RF-10).
+export type EstadoHerramienta = 'ACTIVA' | 'INACTIVA' | 'FUERA_DE_SERVICIO'
+
+// GET /me/herramientas (RF-11): lo que ve el dueño, con estado, moderación y solicitudes pendientes.
+export interface MiHerramienta {
+  id: number
+  nombre: string
+  descripcion: string
+  materias: string | null
+  conservacion: Conservacion
+  precio_dia: string
+  deposito: string
+  estado: EstadoHerramienta
+  oculta: boolean
+  motivo_oculta: string | null
+  categoria: { id: number; nombre: string }
+  carreras: Carrera[]
+  solicitudes_pendientes: number
+}
+
+// POST /herramientas (RF-07) y PATCH /herramientas/{id} (RF-09). Los montos van como string
+// ("1500.00"): el backend los valida como Decimal. El PATCH pide el cuerpo completo, más el estado.
+export interface HerramientaRequest {
+  nombre: string
+  descripcion: string
+  materias: string | null
+  conservacion: Conservacion
+  precio_dia: string
+  deposito: string
+  categoria_id: number
+  carreras: number[] // al menos una (RF-07)
+  estado?: EstadoHerramienta
+}
+
 // Filtros del catálogo (RF-13), tal como quedan en la URL: todos texto, vacío = sin filtro.
 // desde y hasta van juntos (aaaa-mm-dd): si falta uno, la API responde 422.
 export interface CatalogoFiltros {
