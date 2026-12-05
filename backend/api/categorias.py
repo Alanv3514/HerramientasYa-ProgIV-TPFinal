@@ -24,7 +24,9 @@ solo_admin = [Depends(HTTPBearer()), Depends(permission_check(P.GESTIONAR_CATEGO
 # Pública: el catálogo la usa para filtrar (RF-12, RF-13).
 @router.get("/categorias", response_model=Sequence[GetCategoriaResponse])
 def get_categorias(
-    service: CategoriaServiceDep, offset: int = 0, limit: Annotated[int, Query(le=100)] = 20
+    service: CategoriaServiceDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Sequence[Categoria]:
     return service.get_categorias(offset, limit)
 
