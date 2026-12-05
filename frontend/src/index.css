@@ -1860,6 +1860,19 @@ legend {
   background: var(--brand-primary-soft);
 }
 
+/* Muchas opciones cortas (las carreras de una herramienta, #31): tantas columnas como entren.
+   En el celular, una abajo de la otra. */
+.opciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-2);
+}
+
+.opciones-grid .check span {
+  min-width: 0;
+  overflow-wrap: anywhere; /* un nombre de carrera largo baja de línea */
+}
+
 /* «¿Todavía no tenés cuenta? Registrate», debajo del formulario. */
 .pie-formulario {
   margin-top: var(--space-5);
