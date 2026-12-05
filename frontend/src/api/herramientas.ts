@@ -1,5 +1,12 @@
 import { apiFetch } from './client'
-import type { CatalogoFiltros, HerramientaCatalogo, HerramientaDetalle } from './types'
+import type {
+  CatalogoFiltros,
+  CreatedResponse,
+  HerramientaCatalogo,
+  HerramientaDetalle,
+  HerramientaRequest,
+  MiHerramienta,
+} from './types'
 
 // GET /herramientas: catálogo público (RF-12, RF-13). Solo se mandan los filtros con valor.
 // URLSearchParams codifica el texto que escribe el usuario (práctica 3).
@@ -16,3 +23,19 @@ export const getCatalogo = (filtros: CatalogoFiltros, offset: number, limit: num
 // GET /herramientas/{id}: detalle público con las fechas ocupadas (RF-14).
 // Responde 404 si no existe o si está oculta y quien pide no es el dueño (RF-23).
 export const getHerramienta = (id: number) => apiFetch<HerramientaDetalle>(`/herramientas/${id}`)
+
+// GET /me/herramientas: las publicaciones del propietario logueado (RF-11).
+// 403 si no tiene PUBLICAR_HERRAMIENTAS o no está VALIDADO (RN-10).
+export const getMisHerramientas = (offset: number, limit: number) => {
+  const params = new URLSearchParams({ offset: String(offset), limit: String(limit) })
+  return apiFetch<MiHerramienta[]>(`/me/herramientas?${params}`)
+}
+
+// POST /herramientas: publica una herramienta (RF-07). Responde 201 con el id.
+export const crearHerramienta = (datos: HerramientaRequest) =>
+  apiFetch<CreatedResponse>('/herramientas', { method: 'POST', body: datos })
+
+// PATCH /herramientas/{id}: edita y cambia el estado (RF-09, RF-10). Pide el cuerpo completo.
+// 403 si no es el dueño (RNF-03); 400 si RN-11 impide pausar o sacar de servicio.
+export const editarHerramienta = (id: number, datos: HerramientaRequest) =>
+  apiFetch<CreatedResponse>(`/herramientas/${id}`, { method: 'PATCH', body: datos })

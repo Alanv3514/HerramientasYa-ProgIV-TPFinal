@@ -68,7 +68,7 @@ export function Navbar() {
         </button>
         {/* Sin sesión también se muestra: invita a publicar, y la ruta privada lleva al login. */}
         {(!isAuthenticated || can(P.PUBLICAR_HERRAMIENTAS)) && (
-          <Link to="/mis-herramientas" className="btn btn-cta publish-button" aria-label="Publicar herramienta">
+          <Link to="/mis-herramientas/nueva" className="btn btn-cta publish-button" aria-label="Publicar herramienta">
             <span>Publicar herramienta</span><Icon name="arrow" size={17} />
           </Link>
         )}

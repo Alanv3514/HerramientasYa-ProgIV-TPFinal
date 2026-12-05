@@ -1,14 +1,17 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
+import { ValidatedRoute } from './components/layout/ValidatedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { MyToolsPage } from './pages/MyToolsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RentalsPage } from './pages/RentalsPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
+import { ToolFormPage } from './pages/ToolFormPage'
 import { ToolDetailPage } from './pages/ToolDetailPage'
 
 // Qué pantalla va en cada URL. Las tarjetas de cada módulo suman sus rutas acá.
@@ -35,7 +38,13 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               {/* La misma pantalla para las dos partes. key: al pasar de una a otra, arranca de cero. */}
               <Route path="/mis-alquileres" element={<RentalsPage key="cliente" como="cliente" />} />
-              <Route path="/mis-herramientas" element={<NotFoundPage />} />
+              {/* RN-10: solo una cuenta VALIDADO publica; el resto ve un aviso en lugar de la pantalla (#31). */}
+              <Route element={<ValidatedRoute accion="publicar herramientas" />}>
+                <Route path="/mis-herramientas" element={<MyToolsPage />} />
+                {/* Un solo formulario para publicar y editar, como UserFormPage de la cátedra. */}
+                <Route path="/mis-herramientas/nueva" element={<ToolFormPage />} />
+                <Route path="/mis-herramientas/:id/editar" element={<ToolFormPage />} />
+              </Route>
               <Route path="/solicitudes" element={<RentalsPage key="propietario" como="propietario" />} />
               <Route path="/admin" element={<NotFoundPage />} />
             </Route>

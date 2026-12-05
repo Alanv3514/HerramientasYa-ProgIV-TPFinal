@@ -1,6 +1,8 @@
 // Tarjeta de una herramienta en un listado (RF-12): ilustración o foto, estado, carreras, reputación del
 // propietario, precio y una acción. No sabe de dónde salen los datos: la pantalla del catálogo (#29) arma
 // el objeto a partir de GET /herramientas y le pasa la acción (Solicitar, Editar…).
+// En «Mis herramientas» (#31) no hay propietario (es quien mira) y las acciones llegan como children.
+import type { ReactNode } from 'react'
 import { formatearConservacion, formatearFecha, formatearMonto } from '../../utils/formato'
 import { Icon } from '../icons/Icon'
 import { StatusChip } from '../ui/StatusChip'
@@ -17,20 +19,25 @@ export interface ToolCardData {
   deposito: string
   estado: string
   ocupada_hasta?: string | null // fin del alquiler en curso, si hay
-  propietario: { nombre: string; reputacion: number | null; calificaciones: number }
+  // Sin propietario no se muestran la reputación ni «Publicado por» (en «Mis herramientas» es quien mira).
+  propietario?: { nombre: string; reputacion: number | null; calificaciones: number }
 }
 
 interface Props {
   herramienta: ToolCardData
-  actionLabel: string
-  onAction: () => void
+  // La acción junto al precio. Sin ella, la tarjeta no lleva botón ahí.
+  actionLabel?: string
+  onAction?: () => void
   drawing?: ToolDrawing // ilustración mientras no haya foto
   tone?: ToolTone
+  children?: ReactNode // contenido extra al pie: avisos y acciones de quien publica
 }
 
-export function ToolCard({ herramienta: h, actionLabel, onAction, drawing = 'multimeter', tone = 'blue' }: Props) {
+export function ToolCard({
+  herramienta: h, actionLabel, onAction, drawing = 'multimeter', tone = 'blue', children,
+}: Props) {
   const disponible = h.estado === 'ACTIVA'
-  const { reputacion, calificaciones } = h.propietario
+  const propietario = h.propietario
 
   return (
     <article className="tool-card">
@@ -48,29 +55,38 @@ export function ToolCard({ herramienta: h, actionLabel, onAction, drawing = 'mul
         {h.conservacion && <p className="tool-conservation">Conservación: <b>{formatearConservacion(h.conservacion)}</b></p>}
         <div className="tool-meta">
           <span><Icon name="cap" size={15} />{h.carreras.join(', ')}</span>
-          {reputacion === null ? (
+          {propietario && (propietario.reputacion === null ? (
             <span className="rating"><small>Sin calificaciones</small></span>
           ) : (
-            <span className="rating" aria-label={`Reputación ${reputacion} de 5, ${calificaciones} calificaciones`}>
-              <Icon name="star" size={15} filled />{reputacion.toFixed(1)} <small>({calificaciones})</small>
+            <span
+              className="rating"
+              aria-label={`Reputación ${propietario.reputacion} de 5, ${propietario.calificaciones} calificaciones`}
+            >
+              <Icon name="star" size={15} filled />{propietario.reputacion.toFixed(1)}{' '}
+              <small>({propietario.calificaciones})</small>
             </span>
-          )}
+          ))}
         </div>
-        <div className="owner-row">
-          <span className="owner-avatar" aria-hidden="true">{h.propietario.nombre.slice(0, 1)}</span>
-          <span>Publicado por <b>{h.propietario.nombre}</b></span>
-          <span className="verified" title="Usuario validado"><Icon name="check" size={12} /></span>
-        </div>
+        {propietario && (
+          <div className="owner-row">
+            <span className="owner-avatar" aria-hidden="true">{propietario.nombre.slice(0, 1)}</span>
+            <span>Publicado por <b>{propietario.nombre}</b></span>
+            <span className="verified" title="Usuario validado"><Icon name="check" size={12} /></span>
+          </div>
+        )}
         <div className="price-row">
           <div>
             <strong>{formatearMonto(h.precio_dia)}</strong><span>/ día</span>
             <small>Depósito {formatearMonto(h.deposito)}</small>
           </div>
           {/* Naranja solo si está disponible: es la acción principal de la tarjeta. */}
-          <button type="button" className={disponible ? 'btn-cta' : undefined} onClick={onAction}>
-            {actionLabel}
-          </button>
+          {actionLabel && onAction && (
+            <button type="button" className={disponible ? 'btn-cta' : undefined} onClick={onAction}>
+              {actionLabel}
+            </button>
+          )}
         </div>
+        {children && <div className="card-extra">{children}</div>}
       </div>
     </article>
   )

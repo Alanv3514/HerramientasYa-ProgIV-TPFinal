@@ -317,6 +317,11 @@ button:disabled:hover {
   gap: var(--space-2);
 }
 
+/* Acciones de la cabecera de una pantalla (Publicar herramienta, #31): separadas del listado de abajo. */
+.pagina-acciones {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
 /* ---------- 4. Formularios ---------- */
 
 .field {
@@ -1233,8 +1238,22 @@ textarea[aria-invalid='true'] {
   font-size: 12px;
 }
 
+/* En la tarjeta, la descripción ocupa como mucho tres líneas, así una larga no estira la grilla.
+   El texto completo está en el detalle (#30) y en el formulario de edición (#31). */
 .tool-model {
   margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Un nombre o una descripción con una palabra muy larga baja de línea en vez de cortarse en el borde
+   (la tarjeta tiene overflow: hidden, así que no se vería). */
+.card-content h3,
+.tool-model {
+  overflow-wrap: anywhere;
 }
 
 .tool-meta {
@@ -1336,6 +1355,21 @@ textarea[aria-invalid='true'] {
   margin-top: 2px;
   color: var(--text-secondary);
   font-size: 11px;
+}
+
+/* Pie extra de la tarjeta (children de ToolCard): avisos y acciones de quien publica (#31). */
+.card-extra {
+  margin-top: 14px;
+  padding-top: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.card-extra p {
+  margin: 0;
+  overflow-wrap: anywhere; /* un motivo de moderación largo no ensancha la tarjeta */
 }
 
 .price-row button {
@@ -1843,6 +1877,19 @@ legend {
 .check.opcion:has(input:checked) {
   border-color: var(--brand-text);
   background: var(--brand-primary-soft);
+}
+
+/* Muchas opciones cortas (las carreras de una herramienta, #31): tantas columnas como entren.
+   En el celular, una abajo de la otra. */
+.opciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-2);
+}
+
+.opciones-grid .check span {
+  min-width: 0;
+  overflow-wrap: anywhere; /* un nombre de carrera largo baja de línea */
 }
 
 /* «¿Todavía no tenés cuenta? Registrate», debajo del formulario. */
