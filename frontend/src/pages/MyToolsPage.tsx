@@ -61,7 +61,9 @@ export function MyToolsPage() {
   const location = useLocation()
   const [pagina, setPagina] = useState(1)
   const [enviando, setEnviando] = useState<number | null>(null) // la herramienta con un cambio en camino
-  const [actionError, setActionError] = useState<string | null>(null)
+  // El resultado del último cambio de estado. Se muestra en la tarjeta que lo hizo: en el celular,
+  // un mensaje arriba de todo queda fuera de la vista y parece que no pasó nada.
+  const [aviso, setAviso] = useState<{ id: number; ok: boolean; texto: string } | null>(null)
   // La única confirmación abierta en la pantalla: abrir otra cierra esta.
   const [confirmando, setConfirmando] = useState<{ id: number; estado: EstadoHerramienta } | null>(null)
   // El formulario vuelve acá con el mensaje de lo que guardó (state de navigate).
@@ -79,15 +81,16 @@ export function MyToolsPage() {
 
   async function cambiarEstado(h: MiHerramienta, estado: EstadoHerramienta) {
     setConfirmando(null)
-    setActionError(null)
+    setAviso(null)
     setMensaje(null)
     setEnviando(h.id)
     try {
       await editarHerramienta(h.id, aRequest(h, estado))
-      setMensaje(`«${h.nombre}» ${COMO_QUEDA[estado]}.`)
+      setAviso({ id: h.id, ok: true, texto: `«${h.nombre}» ${COMO_QUEDA[estado]}.` })
       reload()
     } catch (e) {
-      setActionError((e as Error).message) // por ejemplo, 400 por RN-11 si tiene alquileres confirmados
+      // Por ejemplo, 400 por RN-11 si tiene alquileres confirmados.
+      setAviso({ id: h.id, ok: false, texto: (e as Error).message })
     } finally {
       setEnviando(null)
     }
@@ -103,8 +106,9 @@ export function MyToolsPage() {
         <Link to="/mis-herramientas/nueva" className="btn btn-primary">Publicar herramienta</Link>
       </div>
 
+      {/* Lo que guardó el formulario: la página recién se carga, así que arriba se ve. */}
       {mensaje && <p className="success" role="status">{mensaje}</p>}
-      <ErrorMessage message={error ?? actionError} />
+      <ErrorMessage message={error} />
       {loading && !data && <Loading />}
       {!loading && !error && herramientas.length === 0 && (
         <EmptyState
@@ -137,6 +141,9 @@ export function MyToolsPage() {
                 onConfirmando={(estado) => setConfirmando(estado ? { id: h.id, estado } : null)}
                 onCambiar={(estado) => cambiarEstado(h, estado)}
               />
+              {aviso?.id === h.id && (aviso.ok
+                ? <p className="success" role="status">{aviso.texto}</p>
+                : <ErrorMessage message={aviso.texto} />)}
             </ToolCard>
           ))}
         </div>
