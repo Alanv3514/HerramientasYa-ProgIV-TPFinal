@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
-from datetime import date
 
 from dependencies import TransicionRepositoryDep
 from model.alquileres import OCUPADOS, Alquiler
 from model.alquileres import EstadoAlquiler as E
 from services.errores import ConflictoError, NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 from services.reglas_alquileres import ResultadoRecargo, calcular_recargo
+from utils.fechas import fecha_de_hoy
 
 ORIGENES = {
     E.CONFIRMADO: (E.SOLICITADO,),
@@ -42,7 +42,7 @@ class TransicionService(TransicionServiceInterface):
 
     def devolver(self, alquiler_id: int, usuario_id: int) -> ResultadoRecargo:
         alquiler = self._alquiler_para_transicion(alquiler_id, usuario_id, E.FINALIZADO)
-        hoy = date.today()
+        hoy = fecha_de_hoy()
         importes = calcular_recargo(alquiler.fecha_fin, hoy, alquiler.precio_dia, alquiler.deposito)
         alquiler.fecha_devolucion = hoy
         alquiler.dias_atraso = importes.dias_atraso

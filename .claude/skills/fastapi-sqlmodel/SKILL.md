@@ -43,6 +43,7 @@ Es el orden de la guía de la cátedra. No lo saltees: cada paso deja algo que s
 | Un `403` por permiso | `permission_check` | `Depends(permission_check("publicar_herramientas"))` |
 | Un `403` porque no es el dueño | servicio, el router lo traduce | `RNF-03` |
 | Una regla `RN-xx` (fechas, costo, estados) | servicio, como función pura | `calcular_costo(inicio, fin, precio_dia)` |
+| La fecha de hoy | `utils/fechas.py`, nunca `date.today()` (el servidor corre en UTC) | `fecha_de_hoy()` |
 | Un filtro o un conteo | repositorio, en SQL | `where(Herramienta.precio_dia <= maximo)` |
 | Validar el formato de un dato | `api/model` con `Field(...)` | `Field(min_length=8)`, `EmailStr` → 422 automático |
 

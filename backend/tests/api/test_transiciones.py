@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -7,6 +7,7 @@ from sqlmodel import select
 from model.alquileres import Alquiler, HistorialEstadoAlquiler
 from model.alquileres import EstadoAlquiler as E
 from tests.api.test_herramientas import datos, preparar
+from utils.fechas import fecha_de_hoy
 
 
 @pytest.fixture
@@ -16,7 +17,7 @@ def pedir(client, admin, propietario, cliente):
     assert publicada.status_code == 201
 
     def solicitud(inicio=0, fin=2):
-        hoy = date.today()
+        hoy = fecha_de_hoy()
         r = client.post(
             "/alquileres",
             headers=cliente,
@@ -118,7 +119,7 @@ def test_devolucion(client, session, pedir, propietario, cliente, otro_propietar
     for accion in ("confirmar", "entregar"):
         assert client.post(f"{ruta}/{accion}", headers=propietario).status_code == 204
     alquiler = session.get(Alquiler, alquiler_id)
-    alquiler.fecha_fin = date.today() - timedelta(days=atraso)
+    alquiler.fecha_fin = fecha_de_hoy() - timedelta(days=atraso)
     alquiler.fecha_inicio = alquiler.fecha_fin - timedelta(days=2)
     session.commit()
     for headers, codigo in [({}, 401), (cliente, 403), (otro_propietario, 403)]:
@@ -131,7 +132,7 @@ def test_devolucion(client, session, pedir, propietario, cliente, otro_propietar
     assert tuple(Decimal(resultado[k]) for k in ("recargo", "deposito_devuelto", "deuda")) == (recargo, devuelto, deuda)
     session.expire_all()
     assert alquiler.estado == E.FINALIZADO
-    assert alquiler.fecha_devolucion == date.today()
+    assert alquiler.fecha_devolucion == fecha_de_hoy()
     assert (alquiler.dias_atraso, alquiler.recargo, alquiler.deposito_devuelto, alquiler.deuda) == (
         atraso,
         recargo,

@@ -1,4 +1,3 @@
-from datetime import date
 
 import pytest
 
@@ -7,6 +6,7 @@ from model.alquileres import Alquiler, EstadoAlquiler
 from model.calificaciones import Calificacion
 from services.calificaciones import a_quien_califica
 from tests.api.test_herramientas import datos, preparar
+from utils.fechas import fecha_de_hoy
 
 
 @pytest.fixture
@@ -16,7 +16,7 @@ def alquilar(client, admin, propietario, cliente):
     herramienta_id = client.post("/herramientas", headers=propietario, json=datos(categoria_id, carreras)).json()["id"]
 
     def crear(*acciones) -> str:
-        hoy = str(date.today())
+        hoy = str(fecha_de_hoy())
         body = {"herramienta_id": herramienta_id, "fecha_inicio": hoy, "fecha_fin": hoy}
         ruta = f"/alquileres/{client.post('/alquileres', headers=cliente, json=body).json()['id']}"
         for accion in acciones:

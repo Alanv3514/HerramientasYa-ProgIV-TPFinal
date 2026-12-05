@@ -1,8 +1,8 @@
-from datetime import date
 from decimal import Decimal
 
 from model import permisos as P
 from tests.conftest import PASSWORD
+from utils.fechas import fecha_de_hoy
 
 
 # Test de humo (regla 5 de «Cómo trabajamos»): recorre el flujo principal como un usuario.
@@ -55,7 +55,7 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     )
     assert publicada.status_code == 201, publicada.text
 
-    hoy = str(date.today())
+    hoy = str(fecha_de_hoy())
     solicitud = client.post("/alquileres", headers=cliente, json={
         "herramienta_id": publicada.json()["id"], "fecha_inicio": hoy, "fecha_fin": hoy})
     assert solicitud.status_code == 201, solicitud.text

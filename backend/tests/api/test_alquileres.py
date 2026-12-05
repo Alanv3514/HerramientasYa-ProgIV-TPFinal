@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -8,6 +8,7 @@ from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.herramientas import EstadoHerramienta, Herramienta
 from model.usuarios import EstadoUsuario, Usuario
 from tests.api.test_herramientas import datos, preparar
+from utils.fechas import fecha_de_hoy
 
 
 @pytest.fixture
@@ -15,7 +16,7 @@ def solicitud(client, admin, propietario):
     categoria, carreras = preparar(client, admin)
     creada = client.post("/herramientas", headers=propietario, json=datos(categoria, carreras))
     assert creada.status_code == 201
-    hoy = date.today()
+    hoy = fecha_de_hoy()
     return {"herramienta_id": creada.json()["id"], "fecha_inicio": str(hoy), "fecha_fin": str(hoy + timedelta(days=2))}
 
 
@@ -51,11 +52,11 @@ def test_rechaza_solicitud(client, session, solicitud, cliente, caso):
     elif caso == "suspendido":
         herramienta.propietario.estado = EstadoUsuario.SUSPENDIDO
     elif caso == "pasado":
-        solicitud["fecha_inicio"] = str(date.today() - timedelta(days=1))
+        solicitud["fecha_inicio"] = str(fecha_de_hoy() - timedelta(days=1))
     elif caso == "fin_anterior":
-        solicitud["fecha_fin"] = str(date.today() - timedelta(days=1))
+        solicitud["fecha_fin"] = str(fecha_de_hoy() - timedelta(days=1))
     else:
-        solicitud["fecha_fin"] = str(date.today() + timedelta(days=30))
+        solicitud["fecha_fin"] = str(fecha_de_hoy() + timedelta(days=30))
     session.commit()
     assert client.post("/alquileres", headers=cliente, json=solicitud).status_code == 400
     assert not session.exec(select(Alquiler)).all()
