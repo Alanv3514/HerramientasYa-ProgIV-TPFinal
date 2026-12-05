@@ -1,10 +1,17 @@
+from abc import ABC, abstractmethod
+
 from dependencies import UsuarioRepositoryDep
 from model.usuarios import EstadoUsuario, Usuario
 from services.errores import CuentaNoHabilitadaError
 from utils.hash import verify_password
 
 
-class LoginService:
+class LoginServiceInterface(ABC):
+    @abstractmethod
+    def login(self, email: str, pwd: str) -> Usuario | None: ...
+
+
+class LoginService(LoginServiceInterface):
     def __init__(self, repo: UsuarioRepositoryDep):
         self.repo = repo
 

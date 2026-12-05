@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel
@@ -14,6 +14,26 @@ class SolicitudAlquiler(BaseModel):
 
 class AlquilerCreado(BaseModel):
     id: int
+
+
+class GetAlquilerResponse(BaseModel):
+    id: int
+    herramienta_id: int
+    cliente_id: int
+    estado: EstadoAlquiler
+    fecha_inicio: date
+    fecha_fin: date
+    dias: int
+    precio_dia: Decimal
+    costo: Decimal
+    deposito: Decimal
+    creado_en: datetime
+    # En null hasta que se registra la devolución (RF-18).
+    fecha_devolucion: date | None
+    dias_atraso: int | None
+    recargo: Decimal | None
+    deposito_devuelto: Decimal | None
+    deuda: Decimal | None
 
 
 class DevolucionResponse(BaseModel):

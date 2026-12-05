@@ -126,3 +126,15 @@ HistorialRepositoryDep = Annotated[HistorialRepository, Depends(HistorialReposit
 from services.historial import HistorialService, HistorialServiceInterface  # noqa: E402
 
 HistorialServiceDep = Annotated[HistorialServiceInterface, Depends(HistorialService)]
+
+from repositories.registro import RegistroRepository  # noqa: E402
+
+RegistroRepositoryDep = Annotated[RegistroRepository, Depends(RegistroRepository)]
+
+from services.registro import RegistroService, RegistroServiceInterface  # noqa: E402
+
+RegistroServiceDep = Annotated[RegistroServiceInterface, Depends(RegistroService)]
+
+from services.login import LoginService, LoginServiceInterface  # noqa: E402
+
+LoginServiceDep = Annotated[LoginServiceInterface, Depends(LoginService)]

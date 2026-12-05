@@ -3,9 +3,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 
 from api.model.registro import RegistroRequest, RegistroResponse
-from dependencies import SessionDep
-from repositories.registro import RegistroRepository
-from services.registro import registrar_usuario
+from dependencies import RegistroServiceDep
+from model.usuarios import Usuario, UsuarioBase
 
 
 class RutaRegistro(APIRoute):
@@ -28,6 +27,7 @@ class RutaRegistro(APIRoute):
 router = APIRouter(tags=["Auth"], route_class=RutaRegistro)
 
 
-@router.post("/auth/register", status_code=201)
-def registrar(datos: RegistroRequest, session: SessionDep) -> RegistroResponse:
-    return RegistroResponse(id=registrar_usuario(datos, RegistroRepository(session)))
+@router.post("/auth/register", response_model=RegistroResponse, status_code=201)
+def registrar(datos: RegistroRequest, service: RegistroServiceDep) -> Usuario:
+    base = UsuarioBase(**datos.model_dump(exclude={"roles", "password"}))
+    return service.registrar(base, datos.password.get_secret_value(), datos.roles)

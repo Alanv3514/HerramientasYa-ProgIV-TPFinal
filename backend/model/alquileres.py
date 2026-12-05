@@ -19,22 +19,28 @@ class EstadoAlquiler(str, Enum):
 OCUPADOS = (EstadoAlquiler.CONFIRMADO, EstadoAlquiler.EN_CURSO)
 
 
-class Alquiler(SQLModel, table=True):
-    __tablename__ = "alquiler"
-    # Acelera el filtro de disponibilidad por herramienta y rango (RF-13, RF-14).
-    __table_args__ = (Index("ix_alquiler_herramienta_fechas", "herramienta_id", "fecha_inicio", "fecha_fin"),)
-
-    id: int | None = Field(default=None, primary_key=True)
+# Nivel de negocio. Los montos se copian al solicitar: no cambian si después cambia el precio (RN-05).
+class AlquilerBase(SQLModel):
     herramienta_id: int = Field(foreign_key="herramienta.id", index=True)
-    cliente_id: int = Field(foreign_key="usuario.id", index=True)
     fecha_inicio: date = Field(index=True)
     fecha_fin: date = Field(index=True)
     dias: int
     precio_dia: Decimal = Field(max_digits=10, decimal_places=2)
     costo: Decimal = Field(max_digits=12, decimal_places=2)
     deposito: Decimal = Field(max_digits=10, decimal_places=2)
+
+
+# Nivel de base de datos
+class Alquiler(AlquilerBase, table=True):
+    __tablename__ = "alquiler"
+    # Acelera el filtro de disponibilidad por herramienta y rango (RF-13, RF-14).
+    __table_args__ = (Index("ix_alquiler_herramienta_fechas", "herramienta_id", "fecha_inicio", "fecha_fin"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    cliente_id: int = Field(foreign_key="usuario.id", index=True)
     estado: EstadoAlquiler = Field(default=EstadoAlquiler.SOLICITADO, index=True)
     creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    # Se completan al registrar la devolución (RF-18).
     fecha_devolucion: date | None = None
     dias_atraso: int | None = None
     recargo: Decimal | None = Field(default=None, decimal_places=2)
