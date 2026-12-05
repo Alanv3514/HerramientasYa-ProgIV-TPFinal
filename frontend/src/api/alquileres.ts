@@ -1,8 +1,12 @@
 import { apiFetch } from './client'
-import type { AlquilerDetalle, AlquilerListado, EstadoAlquiler } from './types'
+import type { AlquilerDetalle, AlquilerListado, CreatedResponse, EstadoAlquiler } from './types'
 
 // Transiciones que hace el propietario (RF-16). Cada una es una ruta: POST /alquileres/{id}/confirmar.
 export type Transicion = 'confirmar' | 'rechazar' | 'entregar' | 'devolver'
+
+// Fechas "aaaa-mm-dd". El costo definitivo lo calcula y guarda el backend (RN-05).
+export const solicitarAlquiler = (herramienta_id: number, fecha_inicio: string, fecha_fin: string) =>
+  apiFetch<CreatedResponse>('/alquileres', { method: 'POST', body: { herramienta_id, fecha_inicio, fecha_fin } })
 
 export const getAlquileres = (
   como: 'cliente' | 'propietario', estado: EstadoAlquiler | '', offset: number, limit: number,
