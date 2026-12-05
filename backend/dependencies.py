@@ -118,3 +118,11 @@ CalificacionRepositoryDep = Annotated[CalificacionRepository, Depends(Calificaci
 from services.calificaciones import CalificacionService, CalificacionServiceInterface  # noqa: E402
 
 CalificacionServiceDep = Annotated[CalificacionServiceInterface, Depends(CalificacionService)]
+
+from repositories.historial import HistorialRepository  # noqa: E402
+
+HistorialRepositoryDep = Annotated[HistorialRepository, Depends(HistorialRepository)]
+
+from services.historial import HistorialService, HistorialServiceInterface  # noqa: E402
+
+HistorialServiceDep = Annotated[HistorialServiceInterface, Depends(HistorialService)]

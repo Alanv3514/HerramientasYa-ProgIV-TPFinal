@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from model import permisos as P
 from tests.conftest import PASSWORD
@@ -73,3 +74,8 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     propietario_id = client.get("/me", headers=propietario).json()["id"]
     reputacion = client.get(f"/usuarios/{propietario_id}/reputacion")
     assert reputacion.json()["como_propietario"] == {"promedio": 5.0, "cantidad": 1}
+
+    # El alquiler terminado queda en el historial de las dos partes (#35).
+    for headers_parte, como in ((propietario, "propietario"), (cliente, "cliente")):
+        historial = client.get("/me/historial", headers=headers_parte, params={"como": como}).json()
+        assert (historial["cantidad"], Decimal(historial["total"])) == (1, 1500)

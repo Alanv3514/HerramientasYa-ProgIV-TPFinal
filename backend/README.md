@@ -49,3 +49,5 @@ Con Docker (`docker compose up --build` desde la raíz) la API usa PostgreSQL. E
 GET /alquileres requiere token y el parámetro como=cliente o como=propietario. Admite estado, offset y limit (1 a 100). Cada fila contiene herramienta y otra_parte con id y nombre.
 
 `POST /alquileres/{id}/calificaciones` recibe `puntaje` (1 a 5) y `comentario` opcional. Cada parte califica a la otra una sola vez, con el alquiler FINALIZADO. `GET /usuarios/{id}/reputacion` es pública: promedio y cantidad como propietario y como cliente, y las últimas 5 reseñas.
+
+`GET /me/historial?como=propietario|cliente` devuelve los alquileres finalizados y el total de ingresos o de gastos (costo más recargo, sin el depósito). `GET /herramientas/{id}/historial` da lo mismo para una herramienta, solo a su dueño. Las dos admiten `offset` y `limit`.

@@ -18,6 +18,7 @@ from api import (  # noqa: E402
     categorias,
     health,
     herramientas,
+    historial,
     login,
     perfil,
     registro,
@@ -82,3 +83,4 @@ app.include_router(perfil.router)
 app.include_router(alquileres.router)
 app.include_router(administracion.router)
 app.include_router(calificaciones.router)
+app.include_router(historial.router)
