@@ -90,3 +90,36 @@ export interface CatalogoFiltros {
   desde?: string
   hasta?: string
 }
+
+// Estado de un alquiler (RF-16, backend/model/alquileres.py).
+export type EstadoAlquiler = 'SOLICITADO' | 'CONFIRMADO' | 'EN_CURSO' | 'FINALIZADO' | 'RECHAZADO' | 'CANCELADO'
+
+// GET /alquileres?como=cliente|propietario. otra_parte es el cliente o el propietario, según quién mira.
+export interface AlquilerListado {
+  id: number
+  estado: EstadoAlquiler
+  fecha_inicio: string
+  fecha_fin: string
+  dias: number
+  costo: string
+  deposito: string
+  herramienta: { id: number; nombre: string }
+  otra_parte: { id: number; nombre: string }
+}
+
+// GET /alquileres/{id}. Lo de la devolución llega en null hasta que el alquiler está FINALIZADO (RF-18).
+export interface AlquilerDetalle {
+  id: number
+  estado: EstadoAlquiler
+  fecha_inicio: string
+  fecha_fin: string
+  dias: number
+  precio_dia: string
+  costo: string
+  deposito: string
+  fecha_devolucion: string | null
+  dias_atraso: number | null
+  recargo: string | null
+  deposito_devuelto: string | null
+  deuda: string | null
+}

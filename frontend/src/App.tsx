@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { RequestsPage } from './pages/RequestsPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
 
 // Qué pantalla va en cada URL. Las tarjetas de cada módulo suman sus rutas acá.
@@ -31,7 +32,7 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/mis-alquileres" element={<NotFoundPage />} />
               <Route path="/mis-herramientas" element={<NotFoundPage />} />
-              <Route path="/solicitudes" element={<NotFoundPage />} />
+              <Route path="/solicitudes" element={<RequestsPage />} />
               <Route path="/admin" element={<NotFoundPage />} />
             </Route>
 
