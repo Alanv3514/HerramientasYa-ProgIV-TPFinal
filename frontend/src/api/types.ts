@@ -116,6 +116,7 @@ export interface AlquilerListado {
   deposito: string
   herramienta: { id: number; nombre: string }
   otra_parte: { id: number; nombre: string }
+  calificado: boolean // si quien mira ya calificó a la otra parte (RN-09)
 }
 
 // GET /alquileres/{id}. Lo de la devolución llega en null hasta que el alquiler está FINALIZADO (RF-18).

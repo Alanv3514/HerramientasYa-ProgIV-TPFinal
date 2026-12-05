@@ -58,6 +58,17 @@ def test_calificar_dos_veces_devuelve_409(client, alquilar, cliente, propietario
     assert reputacion["como_propietario"] == {"promedio": 5.0, "cantidad": 1}
 
 
+def test_el_listado_dice_si_ya_califique(client, alquilar, cliente, propietario):
+    def calificado(headers, como):
+        return [a["calificado"] for a in client.get("/alquileres", headers=headers, params={"como": como}).json()]
+
+    ruta = alquilar(*FINALIZAR)
+    assert calificado(cliente, "cliente") == [False]
+    client.post(ruta, headers=cliente, json={"puntaje": 5}).raise_for_status()
+    assert calificado(cliente, "cliente") == [True]
+    assert calificado(propietario, "propietario") == [False]  # el propietario todavía puede calificar
+
+
 @pytest.mark.parametrize("acciones", [(), ("confirmar",), ("confirmar", "entregar"), ("rechazar",)])
 def test_solo_se_califica_un_alquiler_finalizado(client, alquilar, cliente, acciones):
     respuesta = client.post(alquilar(*acciones), headers=cliente, json={"puntaje": 5})

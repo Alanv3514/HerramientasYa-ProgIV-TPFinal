@@ -6,6 +6,7 @@ from sqlmodel import col, select
 
 from dependencies import SessionDep
 from model.alquileres import OCUPADOS, Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
+from model.calificaciones import Calificacion
 from model.herramientas import Herramienta
 from model.usuarios import Usuario
 
@@ -93,8 +94,14 @@ class AlquilerRepository:
         propietario = como == "propietario"
         parte = Alquiler.cliente_id if propietario else Herramienta.propietario_id
         titular = Herramienta.propietario_id if propietario else Alquiler.cliente_id
+        # RN-09: si quien mira ya calificó. Va en la misma consulta, no una por fila (RNF-09).
+        calificado = (
+            select(Calificacion.id)
+            .where(Calificacion.alquiler_id == Alquiler.id, Calificacion.autor_id == usuario_id)
+            .exists()
+        )
         consulta = (
-            select(Alquiler, Herramienta.nombre, Usuario.id, Usuario.nombre)
+            select(Alquiler, Herramienta.nombre, Usuario.id, Usuario.nombre, calificado)
             .join(Herramienta, Herramienta.id == Alquiler.herramienta_id)
             .join(Usuario, Usuario.id == parte)
             .where(titular == usuario_id)

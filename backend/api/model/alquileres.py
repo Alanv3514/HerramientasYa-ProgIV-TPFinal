@@ -58,3 +58,4 @@ class AlquilerListado(BaseModel):
     deposito: Decimal
     herramienta: ReferenciaResponse
     otra_parte: ReferenciaResponse
+    calificado: bool  # si quien mira ya calificó a la otra parte (RN-09)
