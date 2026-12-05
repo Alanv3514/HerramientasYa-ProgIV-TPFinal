@@ -14,6 +14,7 @@ from model.alquileres import Alquiler
 from model.carreras import Carrera
 from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase
 from services.errores import NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
+from utils.fechas import fecha_de_hoy
 
 # RN-11: pasar a estos estados exige que la herramienta no tenga alquileres activos.
 ESTADOS_SIN_ALQUILER_ACTIVO = (EstadoHerramienta.INACTIVA, EstadoHerramienta.FUERA_DE_SERVICIO)
@@ -127,7 +128,7 @@ class HerramientaService(HerramientaServiceInterface):
         if herramienta.oculta and herramienta.propietario_id != usuario_id:
             raise NoEncontradoError("Herramienta no encontrada")
         # RF-14: calendario de fechas ocupadas desde hoy (RN-04).
-        ocupados = self.alquileres.ocupados_desde(herramienta_id, date.today())
+        ocupados = self.alquileres.ocupados_desde(herramienta_id, fecha_de_hoy())
         return DetalleHerramienta(herramienta, ocupados)
 
     def get_mis_herramientas(

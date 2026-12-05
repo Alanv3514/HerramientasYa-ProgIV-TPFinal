@@ -10,8 +10,9 @@ from model.herramientas import Conservacion, EstadoHerramienta, Herramienta
 from model.usuarios import Usuario
 from tests.api.test_catalogo import datos, ids, preparar, publicar
 from tests.conftest import USUARIOS
+from utils.fechas import fecha_de_hoy
 
-HOY = date.today()
+HOY = fecha_de_hoy()
 
 
 def cliente_id(session) -> int:

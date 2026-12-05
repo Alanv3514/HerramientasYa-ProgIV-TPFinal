@@ -1,10 +1,11 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
 
 from model.alquileres import Alquiler
 from tests.api.test_herramientas import datos, preparar
+from utils.fechas import fecha_de_hoy
 
 
 @pytest.fixture
@@ -23,7 +24,7 @@ def alquilar(client, session, propietario, cliente):
     """Alquila una herramienta un día y, si se pide, la devuelve con días de atraso."""
 
     def crear(herramienta_id: int, atraso: int | None = 0) -> int:
-        hoy = str(date.today())
+        hoy = str(fecha_de_hoy())
         body = {"herramienta_id": herramienta_id, "fecha_inicio": hoy, "fecha_fin": hoy}
         id_ = client.post("/alquileres", headers=cliente, json=body).json()["id"]
         if atraso is None:
@@ -31,7 +32,7 @@ def alquilar(client, session, propietario, cliente):
         for accion in ("confirmar", "entregar"):
             client.post(f"/alquileres/{id_}/{accion}", headers=propietario).raise_for_status()
         alquiler = session.get(Alquiler, id_)
-        alquiler.fecha_inicio = alquiler.fecha_fin = date.today() - timedelta(days=atraso)
+        alquiler.fecha_inicio = alquiler.fecha_fin = fecha_de_hoy() - timedelta(days=atraso)
         session.commit()
         client.post(f"/alquileres/{id_}/devolver", headers=propietario).raise_for_status()
         return id_

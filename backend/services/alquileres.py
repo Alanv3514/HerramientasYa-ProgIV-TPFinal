@@ -7,6 +7,7 @@ from model.herramientas import EstadoHerramienta
 from model.usuarios import EstadoUsuario
 from services.errores import ConflictoError, NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 from services.reglas_alquileres import calcular_costo, validar_fechas
+from utils.fechas import fecha_de_hoy
 
 
 class AlquilerServiceInterface(ABC):
@@ -36,7 +37,7 @@ class AlquilerService(AlquilerServiceInterface):
             or herramienta.propietario.estado != EstadoUsuario.VALIDADO
         ):
             raise ReglaDeNegocioError("La herramienta no está disponible para alquilar")
-        validar_fechas(inicio, fin, date.today())
+        validar_fechas(inicio, fin, fecha_de_hoy())
         if self.repo.superpuestos(herramienta_id, inicio, fin, OCUPADOS):
             raise ConflictoError("La herramienta ya está reservada para esas fechas")
         dias, costo = calcular_costo(inicio, fin, herramienta.precio_dia)
