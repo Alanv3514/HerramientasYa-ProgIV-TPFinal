@@ -204,7 +204,8 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 | `POST /alquileres/{id}/cancelar` | Cancelar | CLIENTE dueño |
 | `POST /alquileres/{id}/calificaciones` | Calificar | parte del alquiler |
 | `GET /usuarios/{id}/reputacion` | Reputación y reseñas | público |
-| `GET /me/historial` | Historial e ingresos o gastos | autenticado |
+| `GET /me/historial?como=propietario\|cliente&offset=&limit=` | Alquileres finalizados y total de ingresos o gastos (costo más recargo) | autenticado |
+| `GET /herramientas/{id}/historial?offset=&limit=` | Lo mismo, para una herramienta | PROPIETARIO dueño |
 
 Los errores siguen el formato de FastAPI (`{"detail": "..."}`) con códigos coherentes: 400 regla de negocio, 401 sin token o vencido, 403 sin permiso o no es el dueño, 404 no existe, 409 conflicto de fechas, 422 validación.
 
