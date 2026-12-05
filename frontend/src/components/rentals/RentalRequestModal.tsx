@@ -1,17 +1,21 @@
 // Ventana para pedir una herramienta (RF-15): fechas, costo estimado y confirmación.
-// No sabe de la API: la pantalla que la abre (#32) le pasa onSubmit, que llama a POST /alquileres.
+// No sabe de la API: la pantalla que la abre le pasa onSubmit, que llama a POST /alquileres.
 // El costo de acá es una vista previa; el definitivo lo calcula y guarda el backend (RN-05).
 import { type SubmitEvent, useState } from 'react'
-import { formatearMonto } from '../../utils/formato'
+import type { RangoOcupado } from '../../api/types'
+import { formatearFecha, formatearMonto } from '../../utils/formato'
 import { ErrorMessage } from '../feedback/ErrorMessage'
 import { Icon } from '../icons/Icon'
 import { Modal } from '../ui/Modal'
 
 interface Props {
   herramienta: { nombre: string; precio_dia: string; deposito: string; propietario: string }
+  ocupados?: RangoOcupado[] // de la más próxima a la más lejana, como los manda la API
   onSubmit: (fechaInicio: string, fechaFin: string) => Promise<void>
   onClose: () => void
 }
+
+const MAX_DIAS = 30 // RN-03
 
 // Hoy como "aaaa-mm-dd" en la hora local (toISOString daría la fecha UTC, que de noche ya es mañana).
 function hoy(): string {
@@ -26,15 +30,39 @@ function diasEntre(inicio: string, fin: string): number {
   return Math.round(ms / 86_400_000) + 1
 }
 
-export function RentalRequestModal({ herramienta, onSubmit, onClose }: Props) {
-  const [fechaInicio, setFechaInicio] = useState(hoy())
-  const [fechaFin, setFechaFin] = useState(hoy())
+function sumarDias(fecha: string, dias: number): string {
+  return new Date(Date.parse(`${fecha}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10)
+}
+
+// La ventana abre en el primer día libre, así no arranca mostrando un error.
+// Las fechas "aaaa-mm-dd" se comparan como texto: el orden alfabético es el cronológico.
+function primerDiaLibre(ocupados: RangoOcupado[]): string {
+  let dia = hoy()
+  for (const o of ocupados) {
+    if (o.fecha_inicio <= dia && dia <= o.fecha_fin) dia = sumarDias(o.fecha_fin, 1)
+  }
+  return dia
+}
+
+// Qué impide pedir esas fechas, o null. Son las mismas reglas del backend, que es el que decide (RN-03, RN-04).
+function problemaCon(inicio: string, fin: string, ocupados: RangoOcupado[]): string | null {
+  if (!inicio || !fin) return 'Elegí las dos fechas.'
+  if (fin < inicio) return 'La fecha de fin no puede ser anterior al inicio.'
+  if (diasEntre(inicio, fin) > MAX_DIAS) return `El alquiler puede durar hasta ${MAX_DIAS} días.`
+  const choque = ocupados.find((o) => o.fecha_inicio <= fin && inicio <= o.fecha_fin)
+  if (choque) return `Está reservada del ${formatearFecha(choque.fecha_inicio)} al ${formatearFecha(choque.fecha_fin)}.`
+  return null
+}
+
+export function RentalRequestModal({ herramienta, ocupados = [], onSubmit, onClose }: Props) {
+  const [fechaInicio, setFechaInicio] = useState(() => primerDiaLibre(ocupados))
+  const [fechaFin, setFechaFin] = useState(fechaInicio)
   const [enviando, setEnviando] = useState(false)
   const [enviada, setEnviada] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const problema = problemaCon(fechaInicio, fechaFin, ocupados)
   const dias = fechaInicio && fechaFin ? diasEntre(fechaInicio, fechaFin) : 0
-  const fechasValidas = dias >= 1
   const costo = dias * Number(herramienta.precio_dia)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -81,15 +109,13 @@ export function RentalRequestModal({ herramienta, onSubmit, onClose }: Props) {
             <div className="field">
               <label htmlFor="solicitud-fin">Hasta</label>
               <input id="solicitud-fin" type="date" value={fechaFin} min={fechaInicio} required
-                aria-invalid={!fechasValidas} aria-describedby="solicitud-fin-error"
+                max={fechaInicio ? sumarDias(fechaInicio, MAX_DIAS - 1) : undefined} aria-invalid={problema !== null} aria-describedby="solicitud-fin-error"
                 onChange={(event) => setFechaFin(event.target.value)} />
-              {!fechasValidas && (
-                <span id="solicitud-fin-error" className="field-error">La fecha de fin no puede ser anterior al inicio.</span>
-              )}
+              {problema && <span id="solicitud-fin-error" className="field-error">{problema}</span>}
             </div>
           </div>
 
-          {fechasValidas && (
+          {dias >= 1 && dias <= MAX_DIAS && (
             <dl className="summary">
               <div><dt>{dias} {dias === 1 ? 'día' : 'días'} × {formatearMonto(herramienta.precio_dia)}</dt><dd>{formatearMonto(costo)}</dd></div>
               <div><dt>Depósito en garantía</dt><dd>{formatearMonto(herramienta.deposito)}</dd></div>
@@ -102,7 +128,7 @@ export function RentalRequestModal({ herramienta, onSubmit, onClose }: Props) {
             La plataforma no cobra nada: el pago y la entrega se acuerdan entre ustedes.
           </p>
           <ErrorMessage message={error} />
-          <button type="submit" className="btn-cta btn-block" disabled={!fechasValidas || enviando}>
+          <button type="submit" className="btn-cta btn-block" disabled={problema !== null || enviando}>
             {enviando ? 'Enviando…' : 'Solicitar alquiler'} <Icon name="arrow" size={18} />
           </button>
         </form>

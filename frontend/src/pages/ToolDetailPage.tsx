@@ -1,17 +1,20 @@
 // Detalle público de una herramienta (RF-14): todo lo que hay que saber antes de pedirla.
-// Hay lugares reservados que se completan en otras tarjetas: fotos (#43), reputación y reseñas (#37),
-// y el calendario con el formulario de solicitud (#32).
+// Hay lugares reservados que se completan en otras tarjetas: fotos (#43), y reputación y reseñas (#37).
 import { useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { solicitarAlquiler } from '../api/alquileres'
 import { ApiError } from '../api/client'
 import { getHerramienta } from '../api/herramientas'
+import { P } from '../api/permisos'
 import type { HerramientaDetalle, RangoOcupado } from '../api/types'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { Icon } from '../components/icons/Icon'
+import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
 import { ToolArt } from '../components/tools/ToolArt'
 import { toolArtFor } from '../components/tools/toolArtFor'
+import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 import { formatearConservacion, formatearFecha, formatearMonto } from '../utils/formato'
 
@@ -106,7 +109,7 @@ export function ToolDetailPage() {
               <div><dt>Precio por día</dt><dd>{formatearMonto(h.precio_dia)}</dd></div>
               <div><dt>Depósito en garantía</dt><dd>{formatearMonto(h.deposito)}</dd></div>
             </dl>
-            {/* #32: acá va «Solicitar alquiler», que abre RentalRequestModal con el calendario. */}
+            <RequestAction herramienta={h} />
             <div className="note">
               <Icon name="shield" size={18} />
               <p>La plataforma no cobra nada: el pago y la entrega se acuerdan con quien la publica.</p>
@@ -148,7 +151,45 @@ export function ToolDetailPage() {
   )
 }
 
-// RF-14: los alquileres activos desde hoy, como lista. El calendario visual llega con #32.
+// RF-15: pedir la herramienta. Qué se ve depende de quién mira; el control real lo hace la API.
+function RequestAction({ herramienta: h }: { herramienta: HerramientaDetalle }) {
+  const { user, isAuthenticated, can } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [abierto, setAbierto] = useState(false)
+  const [pedida, setPedida] = useState(false)
+
+  if (!isAuthenticated) {
+    return (
+      <Link to="/login" state={{ from: location.pathname }} className="btn btn-cta btn-block">
+        Ingresá para solicitarla
+      </Link>
+    )
+  }
+  if (user?.id === h.propietario.id) return <p className="text-secondary">Es una publicación tuya.</p> // RN-01
+  if (!can(P.SOLICITAR_ALQUILERES)) return null
+
+  async function solicitar(fechaInicio: string, fechaFin: string) {
+    await solicitarAlquiler(h.id, fechaInicio, fechaFin) // un 400 o un 409 lo muestra la ventana
+    setPedida(true)
+  }
+
+  return (
+    <>
+      <button type="button" className="btn-cta btn-block" onClick={() => setAbierto(true)}>Solicitar alquiler</button>
+      {abierto && (
+        <RentalRequestModal
+          herramienta={{ ...h, propietario: h.propietario.nombre }}
+          ocupados={h.ocupados}
+          onSubmit={solicitar}
+          onClose={() => (pedida ? navigate('/mis-alquileres') : setAbierto(false))}
+        />
+      )}
+    </>
+  )
+}
+
+// RF-14: los alquileres activos desde hoy, como lista.
 // Pueden ser muchos: se ven los primeros y el resto con «Ver todas», así el largo no desarma la pantalla.
 function OccupiedDates({ ocupados }: { ocupados: RangoOcupado[] }) {
   const [todas, setTodas] = useState(false)
