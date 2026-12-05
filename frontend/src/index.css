@@ -1338,6 +1338,21 @@ textarea[aria-invalid='true'] {
   font-size: 11px;
 }
 
+/* Pie extra de la tarjeta (children de ToolCard): avisos y acciones de quien publica (#31). */
+.card-extra {
+  margin-top: 14px;
+  padding-top: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.card-extra p {
+  margin: 0;
+  overflow-wrap: anywhere; /* un motivo de moderación largo no ensancha la tarjeta */
+}
+
 .price-row button {
   min-width: 83px;
   padding: 0 12px;

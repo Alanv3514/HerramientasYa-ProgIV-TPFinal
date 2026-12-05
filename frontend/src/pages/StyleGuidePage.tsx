@@ -67,6 +67,18 @@ const EJEMPLO_EN_USO: ToolCardData = {
   propietario: { nombre: 'Otro propietario', reputacion: null, calificaciones: 0 },
 }
 
+// En «Mis herramientas» la tarjeta va sin propietario: es quien mira.
+const EJEMPLO_MIA: ToolCardData = {
+  nombre: 'Taladro percutor (ejemplo)',
+  descripcion: '750 W, con juego de mechas',
+  categoria: 'Mecánica',
+  carreras: ['Ing. Mecánica', 'Ing. Civil'],
+  conservacion: 'BUENA',
+  precio_dia: '1800.00',
+  deposito: '9000.00',
+  estado: 'INACTIVA',
+}
+
 function Code({ children }: { children: string }) {
   return <pre className="muestra-codigo"><code>{children}</code></pre>
 }
@@ -223,8 +235,16 @@ export function StyleGuidePage() {
             drawing="oscilloscope" tone="blue" />
           <ToolCard herramienta={EJEMPLO_EN_USO} actionLabel="Ver fechas" onAction={() => undefined}
             drawing="multimeter" tone="slate" />
+          <ToolCard herramienta={EJEMPLO_MIA} drawing="drill" tone="slate">
+            <p className="text-secondary">2 solicitudes pendientes</p>
+            <div className="row">
+              <button type="button" className="btn-primary">Editar</button>
+              <button type="button">Activar</button>
+            </div>
+          </ToolCard>
         </div>
         <Code>{'<div className="tool-grid"><ToolCard herramienta={...} actionLabel="Solicitar" onAction={...} drawing tone /></div>  (components/tools)'}</Code>
+        <Code>{'Mis herramientas: <ToolCard herramienta={...sin propietario}>avisos y <div className="row">acciones</div></ToolCard>  →  .card-extra'}</Code>
         <p className="text-secondary">«Solicitar» abre el modal de solicitud de ejemplo (no llama a la API).</p>
       </section>
 
@@ -291,7 +311,7 @@ export function StyleGuidePage() {
       )}
       {modalAbierto && (
         <RentalRequestModal
-          herramienta={{ ...EJEMPLO_DISPONIBLE, propietario: EJEMPLO_DISPONIBLE.propietario.nombre }}
+          herramienta={{ ...EJEMPLO_DISPONIBLE, propietario: 'Propietario de ejemplo' }}
           onSubmit={() => new Promise((resolve) => setTimeout(resolve, 600))}
           onClose={() => setModalAbierto(false)}
         />
