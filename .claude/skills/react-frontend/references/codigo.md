@@ -407,7 +407,7 @@ export function ConfirmButton({ label, onConfirm }: Props) {
   return (
     <>
       <button type="button" className="danger" onClick={onConfirm}>Confirmar</button>
-      <button type="button" onClick={() => setConfirming(false)}>Cancelar</button>
+      <button type="button" onClick={() => setConfirming(false)}>Volver</button>
     </>
   )
 }

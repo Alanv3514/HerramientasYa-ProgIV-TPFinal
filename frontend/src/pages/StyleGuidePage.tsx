@@ -10,6 +10,7 @@ import { Loading } from '../components/feedback/Loading'
 import { Icon } from '../components/icons/Icon'
 import { RentalDetailModal } from '../components/rentals/RentalDetailModal'
 import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
+import { RatingModal } from '../components/reviews/RatingModal'
 import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { StatusChip } from '../components/ui/StatusChip'
@@ -73,6 +74,7 @@ function Code({ children }: { children: string }) {
 const EJEMPLO_ALQUILER: AlquilerListado = {
   id: 1, estado: 'FINALIZADO', fecha_inicio: '2026-12-03', fecha_fin: '2026-12-05', dias: 3, costo: '4500.00',
   deposito: '3000.00', herramienta: { id: 1, nombre: 'Multímetro (ejemplo)' }, otra_parte: { id: 2, nombre: 'Cliente de ejemplo' },
+  calificado: false,
 }
 
 export function StyleGuidePage() {
@@ -81,6 +83,7 @@ export function StyleGuidePage() {
   const [confirmado, setConfirmado] = useState(false)
   const [modalAbierto, setModalAbierto] = useState(false)
   const [detalleAbierto, setDetalleAbierto] = useState(false)
+  const [calificarAbierto, setCalificarAbierto] = useState(false)
   const nombreInvalido = nombre.length > 0 && nombre.length < 3
   // Comprueba que el frontend llega a la API (apiFetch + CORS).
   const salud = useFetch(getHealth, [])
@@ -247,6 +250,8 @@ export function StyleGuidePage() {
         <Code>{'<ul className="lista"><li>…</li></ul> · <dl className="summary"><div><dt/><dd/></div></dl>'}</Code>
         <button type="button" onClick={() => setDetalleAbierto(true)}>Ver el detalle de un alquiler</button>
         <Code>{'<RentalDetailModal alquiler detalle error otraParte onClose />  (components/rentals)'}</Code>
+        <button type="button" onClick={() => setCalificarAbierto(true)}>Calificar</button>
+        <Code>{'<RatingModal nombre onSubmit onClose />  (components/reviews)'}</Code>
       </section>
 
       <section className="muestra-seccion" aria-labelledby="m-mensajes">
@@ -265,6 +270,13 @@ export function StyleGuidePage() {
         <Code>{'Sesión vencida: <div className="aviso-sesion"><ErrorMessage /></div>, que ya pone layout/Layout'}</Code>
       </section>
 
+      {calificarAbierto && (
+        <RatingModal
+          nombre="Cliente de ejemplo"
+          onSubmit={async () => setCalificarAbierto(false)}
+          onClose={() => setCalificarAbierto(false)}
+        />
+      )}
       {detalleAbierto && (
         <RentalDetailModal
           alquiler={EJEMPLO_ALQUILER}

@@ -29,7 +29,8 @@ src/components/
 ├── feedback/   estados de una pantalla: Loading, ErrorMessage, EmptyState
 ├── icons/      Icon (SVG dibujados a mano, sin librería)
 ├── tools/      del dominio herramientas: ToolCard, ToolArt
-└── rentals/    del dominio alquileres: RentalRequestModal, RentalDetailModal
+├── rentals/    del dominio alquileres: RentalRequestModal, RentalDetailModal
+└── reviews/    de las calificaciones: RatingModal
 ```
 
 | Componente | Para qué | Uso |
@@ -45,6 +46,7 @@ src/components/
 | `tools/ToolArt` | Ilustración mientras la herramienta no tiene foto | `<ToolArt drawing="multimeter" tone="blue" />` |
 | `rentals/RentalRequestModal` | Pedir una herramienta con vista previa del costo | `<RentalRequestModal herramienta={...} onSubmit={...} onClose={...} />` |
 | `rentals/RentalDetailModal` | El detalle de un alquiler, para el cliente o el propietario | `<RentalDetailModal alquiler={a} detalle={data} error={error} otraParte="Cliente" onClose={...} />` |
+| `reviews/RatingModal` | Calificar a la otra parte de un alquiler | `<RatingModal nombre="Clara" onSubmit={...} onClose={...} />` |
 
 **Dónde va uno nuevo:** si sirve en cualquier pantalla y no sabe del dominio, `ui/`; si es un estado (cargando, vacío, error), `feedback/`; si es de un dominio, la carpeta del dominio (`tools/`, `rentals/`, y la que haga falta: `users/`, `reviews/`). No hace falta un `index.ts` por carpeta: se importa el archivo directo.
 

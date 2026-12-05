@@ -46,7 +46,7 @@ Con Docker (`docker compose up --build` desde la raíz) la API usa PostgreSQL. E
 `POST /alquileres` recibe herramienta_id, fecha_inicio y fecha_fin y devuelve el id (201). Las partes consultan el detalle en `GET /alquileres/{id}`.
 `POST /alquileres/{id}/devolver` registra la devolución en la fecha del servidor, sin cuerpo. El propietario validado de la herramienta puede finalizar un alquiler EN_CURSO. Devuelve 200 con dias_atraso, recargo, deposito_devuelto y deuda, calculados con los montos guardados al solicitar.
 
-GET /alquileres requiere token y el parámetro como=cliente o como=propietario. Admite estado, offset y limit (1 a 100). Cada fila contiene herramienta y otra_parte con id y nombre.
+GET /alquileres requiere token y el parámetro como=cliente o como=propietario. Admite estado, offset y limit (1 a 100). Cada fila contiene herramienta y otra_parte con id y nombre, y `calificado`: si quien mira ya calificó ese alquiler.
 
 `POST /alquileres/{id}/calificaciones` recibe `puntaje` (1 a 5) y `comentario` opcional. Cada parte califica a la otra una sola vez, con el alquiler FINALIZADO. `GET /usuarios/{id}/reputacion` es pública: promedio y cantidad como propietario y como cliente, y las últimas 5 reseñas.
 

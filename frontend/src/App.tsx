@@ -7,7 +7,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
-import { RequestsPage } from './pages/RequestsPage'
+import { RentalsPage } from './pages/RentalsPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
 import { ToolDetailPage } from './pages/ToolDetailPage'
 
@@ -33,9 +33,10 @@ export default function App() {
 
             {/* Privadas: sin sesión llevan al login. Cada tarjeta cambia NotFoundPage por su pantalla. */}
             <Route element={<ProtectedRoute />}>
-              <Route path="/mis-alquileres" element={<NotFoundPage />} />
+              {/* La misma pantalla para las dos partes. key: al pasar de una a otra, arranca de cero. */}
+              <Route path="/mis-alquileres" element={<RentalsPage key="cliente" como="cliente" />} />
               <Route path="/mis-herramientas" element={<NotFoundPage />} />
-              <Route path="/solicitudes" element={<RequestsPage />} />
+              <Route path="/solicitudes" element={<RentalsPage key="propietario" como="propietario" />} />
               <Route path="/admin" element={<NotFoundPage />} />
             </Route>
 

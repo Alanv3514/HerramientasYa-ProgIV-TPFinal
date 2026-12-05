@@ -48,6 +48,7 @@ def listar(
             **a.model_dump(),
             herramienta=ReferenciaResponse(id=a.herramienta_id, nombre=h),
             otra_parte=ReferenciaResponse(id=parte_id, nombre=nombre),
+            calificado=calificado,
         )
-        for a, h, parte_id, nombre in filas
+        for a, h, parte_id, nombre, calificado in filas
     ]
