@@ -6,6 +6,7 @@ os.environ["DB_ENGINE"] = "sqlite"
 os.environ["SQLITE_FILE"] = ":memory:"
 os.environ["JWT_SECRET_KEY"] = "clave-solo-para-tests"
 os.environ["CORS_ORIGIN"] = "http://localhost:5174"
+os.environ["SEED_DEMO"] = "false"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
