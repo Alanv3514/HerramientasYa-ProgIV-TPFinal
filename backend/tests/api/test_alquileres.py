@@ -8,6 +8,7 @@ from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.herramientas import EstadoHerramienta, Herramienta
 from model.usuarios import EstadoUsuario, Usuario
 from tests.api.test_herramientas import datos, preparar
+from tests.conftest import USUARIOS, login
 from utils.fechas import fecha_de_hoy
 
 
@@ -37,6 +38,9 @@ def test_solicitud_y_detalle(client, session, solicitud, cliente, propietario, o
     h = session.exec(select(HistorialEstadoAlquiler)).one()
     assert (h.estado_anterior, h.estado_nuevo, h.usuario_id) == (None, EstadoAlquiler.SOLICITADO, info["cliente_id"])
     assert client.get(ruta, headers=otro_propietario).status_code == 403
+    ajeno = login(client, USUARIOS["otro_cliente"][0])
+    assert client.get(ruta, headers=ajeno).status_code == 403
+    assert client.post(ruta + "/cancelar", headers=ajeno).status_code == 403
     assert client.get(ruta).status_code == 401
 
 
