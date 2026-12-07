@@ -31,6 +31,7 @@ USUARIOS = {
     "propietario": ("prop@email.com", P.PROPIETARIO, EstadoUsuario.VALIDADO),
     "otro_propietario": ("prop2@email.com", P.PROPIETARIO, EstadoUsuario.VALIDADO),  # 403 de propiedad (RNF-03)
     "cliente": ("cliente@email.com", P.CLIENTE, EstadoUsuario.VALIDADO),
+    "otro_cliente": ("otro@email.com", P.CLIENTE, EstadoUsuario.VALIDADO),
     "pendiente": ("pendiente@email.com", P.CLIENTE, EstadoUsuario.PENDIENTE),  # RN-10
     "propietario_pendiente": ("prop.pendiente@email.com", P.PROPIETARIO, EstadoUsuario.PENDIENTE),  # RN-10
 }

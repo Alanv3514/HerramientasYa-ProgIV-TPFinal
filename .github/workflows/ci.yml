@@ -36,9 +36,9 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
-      # La cobertura se informa, no bloquea: el 70 % en services/ lo exige la tarjeta de calidad (RNF-13).
+      # RNF-13 exige al menos 70 % de cobertura en la capa de servicios.
       - name: Tests con cobertura
-        run: pytest --cov=services --cov=api --cov=repositories --cov-report=term-missing
+        run: pytest --cov=services --cov-fail-under=70 --cov-report=term-missing
 
   frontend:
     runs-on: ubuntu-latest
