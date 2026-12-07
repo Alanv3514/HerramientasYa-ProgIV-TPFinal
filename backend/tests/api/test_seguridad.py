@@ -1,0 +1,63 @@
+from fastapi.routing import APIRoute
+
+from api.login import get_intentos
+from config import get_settings
+from main import app
+from services.intentos_login import IntentosLogin
+
+
+def test_login_limita_quinto_fallo_y_expira(client, monkeypatch):
+    tiempo = [0]
+    intentos = IntentosLogin(lambda: tiempo[0])
+    monkeypatch.setitem(app.dependency_overrides, get_intentos, lambda: intentos)
+    datos = {"email": "inexistente@example.org", "password": "incorrecta"}
+    for esperado in (401, 401, 401, 401, 429, 429):
+        assert client.post("/auth/login", json=datos).status_code == esperado
+    assert not intentos.bloqueada("otra-ip")
+    tiempo[0] = 900
+    assert client.post("/auth/login", json=datos).status_code == 401
+
+
+def test_cors_solo_origen_configurado(client):
+    permitido = get_settings().cors_origin
+    for origen, codigo in [(permitido, 200), ("https://ajeno.example", 400)]:
+        r = client.options("/auth/login", headers={"Origin": origen, "Access-Control-Request-Method": "POST"})
+        assert r.status_code == codigo
+        assert r.headers.get("access-control-allow-origin") == (permitido if codigo == 200 else None)
+
+
+def rutas_api(routes):
+    for ruta in routes:
+        if isinstance(ruta, APIRoute):
+            yield ruta
+        elif hasattr(ruta, "original_router"):
+            yield from rutas_api(ruta.original_router.routes)
+
+
+def test_rutas_privadas_marcadas():
+    publicas = {
+        ("GET", "/health"),
+        ("POST", "/auth/login"),
+        ("POST", "/auth/register"),
+        ("GET", "/carreras"),
+        ("GET", "/categorias"),
+        ("GET", "/herramientas"),
+        ("GET", "/herramientas/{herramienta_id}"),
+        ("GET", "/usuarios/{usuario_id}/reputacion"),
+    }
+    observadas = set()
+    for ruta in rutas_api(app.routes):
+        for metodo in ruta.methods:
+            clave = (metodo, ruta.path)
+            if clave in publicas:
+                observadas.add(clave)
+            else:
+                assert getattr(ruta.endpoint, "__protected__", False), clave
+    assert observadas == publicas
+
+
+def test_respuestas_de_usuario_sin_hash(client, admin):
+    for ruta in ["/me", "/usuarios", "/users"]:
+        r = client.get(ruta, headers=admin)
+        assert r.status_code == 200
+        assert "password_hash" not in r.text
