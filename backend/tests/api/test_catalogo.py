@@ -226,6 +226,6 @@ def test_catalogo_no_tiene_n_plus_1(client, session, admin, propietario):
 
     crear(1)
     con_una = contar_selects()
-    crear(4)
-    con_cinco = contar_selects()
-    assert con_una == con_cinco
+    crear(19)
+    con_veinte = contar_selects()
+    assert con_una == con_veinte == 4
