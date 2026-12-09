@@ -6,6 +6,7 @@ from sqlmodel import Field, SQLModel
 
 # #130: el documento que acredita a un usuario como parte de la comunidad UTN (RF-01, RF-04).
 # Tabla propia y no una columna de usuario: create_all crea las tablas nuevas, pero no agrega columnas.
+# Nivel de base de datos. No tiene Base: el usuario no la escribe, se arma desde el archivo (reglas_constancias).
 class Constancia(SQLModel, table=True):
     __tablename__ = "constancia"
 
