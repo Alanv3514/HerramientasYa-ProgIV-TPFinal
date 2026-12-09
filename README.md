@@ -27,6 +27,7 @@ Un mismo usuario puede ser propietario y cliente. Solo los usuarios validados po
 | Qué test cubre cada regla de negocio | [`docs/tests.md`](docs/tests.md) |
 | Consultas del catálogo y paginación | [`docs/rendimiento.md`](docs/rendimiento.md) |
 | Revisión de usabilidad, accesibilidad y responsive | [`docs/usabilidad.md`](docs/usabilidad.md) |
+| Auditoría de la estructura según la cátedra | [`docs/auditoria-catedra.md`](docs/auditoria-catedra.md) |
 | Guion de la defensa | [`docs/defensa.md`](docs/defensa.md) |
 | Cómo desplegarla | [`docs/despliegue-vercel.md`](docs/despliegue-vercel.md) |
 
@@ -146,6 +147,10 @@ Seguimos la forma en que se dio cada tecnología. Donde nos apartamos, fue por e
 | La sesión se arma con varios pedidos | Con uno solo, `GET /me` | Menos espera al entrar |
 | Los permisos son textos sueltos | Son constantes, iguales en los dos lados | Un error de tipeo se detecta al compilar |
 | Mensajes en inglés | En español | Los lee quien usa el sistema |
+| Toda ruta privada lleva `permission_check` | Las de los datos propios (`/me…`, mis alquileres) solo piden sesión | Son de cualquier usuario; el servicio filtra por el usuario del token (`RNF-03`), y un test controla la lista |
+| Reglas y validaciones fuera del router | El router valida `desde` y `hasta` juntos y aplica el límite de intentos | Lo primero es validación de entrada (422); lo segundo depende de la IP, que solo conoce la capa HTTP |
+
+El detalle de cada desvío, corregido o mantenido, está en [`docs/auditoria-catedra.md`](docs/auditoria-catedra.md).
 
 Otras decisiones:
 
