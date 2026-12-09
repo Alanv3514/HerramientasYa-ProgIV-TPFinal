@@ -14,12 +14,14 @@ from model.alquileres import EstadoAlquiler as E
 from model.calificaciones import Calificacion
 from model.carreras import Carrera
 from model.categorias import Categoria
+from model.constancias import Constancia
 from model.herramientas import Conservacion, EstadoHerramienta, Herramienta
 from model.roles import Role
 from model.usuarios import EstadoUsuario, Usuario
 from services.reglas_alquileres import calcular_costo, calcular_recargo
 from utils.fechas import fecha_de_hoy
 from utils.hash import hash_password
+from utils.pdf import pdf_con_texto
 
 PASSWORD = "demo1234"
 ADMIN = "admin@example.com"  # example.com está reservado para ejemplos: no es el email de nadie
@@ -127,6 +129,7 @@ def cargar_demo(session: Session) -> None:
         return
     carreras = {c.nombre: c for c in session.exec(select(Carrera)).all()}
     usuarios = crear_usuarios(session, next(iter(carreras.values())).id)
+    crear_constancia_de_ejemplo(session, usuarios["pendiente"])
     herramientas = crear_herramientas(session, usuarios, carreras)
     session.flush()  # asigna los ids que necesitan los alquileres
     alquileres = [crear_alquiler(session, usuarios, herramientas, *datos) for datos in ALQUILERES]
@@ -157,6 +160,20 @@ def crear_usuarios(session: Session, carrera_id: int) -> dict[str, Usuario]:
         usuarios[clave] = usuario
     session.flush()
     return usuarios
+
+
+def crear_constancia_de_ejemplo(session: Session, usuario: Usuario) -> None:
+    # #130: el pendiente tiene una constancia para que el ADMIN la abra en la mesa. Es ficticia y lo dice.
+    texto = [
+        "CONSTANCIA DE EJEMPLO - FICTICIA",
+        "Datos de prueba de Herramientas Ya. No es un documento real.",
+        "",
+        f"Alumno: {usuario.nombre} {usuario.apellido}",
+        f"Legajo: {usuario.legajo}",
+        "Condicion: alumno regular",
+    ]
+    session.add(Constancia(usuario_id=usuario.id, archivo="constancia-de-ejemplo.pdf", tipo="application/pdf",
+                           datos=pdf_con_texto(texto)))
 
 
 def crear_herramientas(

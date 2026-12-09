@@ -3,6 +3,7 @@ from sqlmodel import col, select
 
 from dependencies import SessionDep
 from model.carreras import Carrera
+from model.constancias import Constancia
 from model.roles import Role
 from model.usuarios import Usuario
 
@@ -17,10 +18,14 @@ class RegistroRepository:
     def roles_por_nombre(self, nombres: set[str]) -> list[Role]:
         return list(self.session.exec(select(Role).where(col(Role.name).in_(nombres))).all())
 
-    def create_usuario(self, usuario: Usuario) -> Usuario | None:
-        """None si el email ya existe. Lo detecta la base, así vale también con dos registros a la vez."""
+    def create_usuario(self, usuario: Usuario, constancia: Constancia) -> Usuario | None:
+        """None si el email ya existe. Lo detecta la base, así vale también con dos registros a la vez.
+        El usuario y su constancia se guardan juntos: si algo falla, no queda ninguno (#130)."""
         self.session.add(usuario)
         try:
+            self.session.flush()  # asigna el id del usuario; el email repetido falla acá
+            constancia.usuario_id = usuario.id
+            self.session.add(constancia)
             self.session.commit()
         except IntegrityError:
             self.session.rollback()

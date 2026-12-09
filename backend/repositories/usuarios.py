@@ -13,6 +13,9 @@ class UsuarioRepository:
     def __init__(self, session: Annotated[Session, Depends(get_session)]):
         self.session = session
 
+    def get_by_id(self, usuario_id: int) -> Usuario | None:
+        return self.session.get(Usuario, usuario_id)
+
     def get_by_email(self, email: str) -> Usuario | None:
         return self.session.exec(select(Usuario).where(Usuario.email == email)).first()
 
