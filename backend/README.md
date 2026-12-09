@@ -42,6 +42,7 @@ La lista completa, para probarlas, está en <http://localhost:8000/docs>. El con
 | Ruta | A tener en cuenta |
 | --- | --- |
 | `GET /health` | Responde `{"status": "ok"}` cuando la API está arriba |
+| `GET /herramientas` | Pública. El total de resultados con esos filtros va en el encabezado `X-Total-Count`, expuesto en CORS |
 | `POST /auth/register` | El usuario queda `PENDIENTE` hasta que lo valida el ADMIN |
 | `POST /auth/login` | Devuelve el token. En las rutas privadas va en el encabezado `Authorization: Bearer <token>` |
 | `GET /me`, `PATCH /me`, `POST /me/roles` | El perfil trae los permisos. Solo se editan nombre, apellido y teléfono. Se puede sumar el rol `CLIENTE` o `PROPIETARIO` |

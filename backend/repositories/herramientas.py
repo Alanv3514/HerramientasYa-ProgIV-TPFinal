@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
@@ -17,6 +18,59 @@ FOTOS_SIN_BYTES = selectinload(Herramienta.fotos).load_only(
     FotoHerramienta.id, FotoHerramienta.archivo, FotoHerramienta.orden
 )
 
+
+
+@dataclass(frozen=True)
+class FiltrosCatalogo:
+    q: str | None = None
+    categoria_id: int | None = None
+    carrera_id: int | None = None
+    precio_min: Decimal | None = None
+    precio_max: Decimal | None = None
+    desde: date | None = None
+    hasta: date | None = None
+
+
+def condiciones_catalogo(filtros: FiltrosCatalogo) -> list:
+    """Las condiciones del catálogo, compartidas por el listado y por el total (#84)."""
+    # RF-12/RN-02: solo ACTIVA, no ocultas y de propietarios VALIDADO.
+    condiciones = [
+        Herramienta.estado == EstadoHerramienta.ACTIVA,
+        Herramienta.oculta.is_(False),
+        Herramienta.propietario.has(Usuario.estado == EstadoUsuario.VALIDADO),
+    ]
+    if filtros.q:
+        # autoescape: un % o un _ que escribe el usuario se busca tal cual, no como comodín de SQL.
+        condiciones.append(
+            or_(
+                Herramienta.nombre.icontains(filtros.q, autoescape=True),
+                Herramienta.descripcion.icontains(filtros.q, autoescape=True),
+                Herramienta.materias.icontains(filtros.q, autoescape=True),
+            )
+        )
+    if filtros.categoria_id is not None:
+        condiciones.append(Herramienta.categoria_id == filtros.categoria_id)
+    if filtros.carrera_id is not None:
+        # EXISTS: la relación N-N no duplica filas (RNF-08).
+        condiciones.append(Herramienta.carreras.any(Carrera.id == filtros.carrera_id))
+    if filtros.precio_min is not None:
+        condiciones.append(Herramienta.precio_dia >= filtros.precio_min)
+    if filtros.precio_max is not None:
+        condiciones.append(Herramienta.precio_dia <= filtros.precio_max)
+    if filtros.desde is not None and filtros.hasta is not None:
+        # RF-13: descarta las que tienen un alquiler activo que pisa el rango (RN-04).
+        ocupada = (
+            select(Alquiler.id)
+            .where(
+                Alquiler.herramienta_id == Herramienta.id,
+                Alquiler.fecha_inicio <= filtros.hasta,
+                Alquiler.fecha_fin >= filtros.desde,
+                col(Alquiler.estado).in_(OCUPADOS),
+            )
+            .exists()
+        )
+        condiciones.append(~ocupada)
+    return condiciones
 
 class HerramientaRepository:
     def __init__(self, session: SessionDep):
@@ -61,25 +115,10 @@ class HerramientaRepository:
         self.session.refresh(herramienta)
         return herramienta
 
-    def get_catalogo(
-        self,
-        *,
-        q: str | None = None,
-        categoria_id: int | None = None,
-        carrera_id: int | None = None,
-        precio_min: Decimal | None = None,
-        precio_max: Decimal | None = None,
-        desde: date | None = None,
-        hasta: date | None = None,
-        offset: int = 0,
-        limit: int = 20,
-    ) -> Sequence[Herramienta]:
-        # RF-12/RN-02: solo ACTIVA, no ocultas y de propietarios VALIDADO.
+    def get_catalogo(self, filtros: FiltrosCatalogo, *, offset: int = 0, limit: int = 20) -> Sequence[Herramienta]:
         statement = (
             select(Herramienta)
-            .where(Herramienta.estado == EstadoHerramienta.ACTIVA)
-            .where(Herramienta.oculta.is_(False))
-            .where(Herramienta.propietario.has(Usuario.estado == EstadoUsuario.VALIDADO))
+            .where(*condiciones_catalogo(filtros))
             .options(
                 selectinload(Herramienta.categoria),
                 selectinload(Herramienta.carreras),
@@ -90,38 +129,12 @@ class HerramientaRepository:
             .offset(offset)
             .limit(limit)
         )
-        if q:
-            # autoescape: un % o un _ que escribe el usuario se busca tal cual, no como comodín de SQL.
-            statement = statement.where(
-                or_(
-                    Herramienta.nombre.icontains(q, autoescape=True),
-                    Herramienta.descripcion.icontains(q, autoescape=True),
-                    Herramienta.materias.icontains(q, autoescape=True),
-                )
-            )
-        if categoria_id is not None:
-            statement = statement.where(Herramienta.categoria_id == categoria_id)
-        if carrera_id is not None:
-            # EXISTS: la relación N-N no duplica filas (RNF-08).
-            statement = statement.where(Herramienta.carreras.any(Carrera.id == carrera_id))
-        if precio_min is not None:
-            statement = statement.where(Herramienta.precio_dia >= precio_min)
-        if precio_max is not None:
-            statement = statement.where(Herramienta.precio_dia <= precio_max)
-        if desde is not None and hasta is not None:
-            # RF-13: descarta las que tienen un alquiler activo que pisa el rango (RN-04).
-            ocupada = (
-                select(Alquiler.id)
-                .where(
-                    Alquiler.herramienta_id == Herramienta.id,
-                    Alquiler.fecha_inicio <= hasta,
-                    Alquiler.fecha_fin >= desde,
-                    col(Alquiler.estado).in_(OCUPADOS),
-                )
-                .exists()
-            )
-            statement = statement.where(~ocupada)
         return self.session.exec(statement).all()
+
+    def contar_catalogo(self, filtros: FiltrosCatalogo) -> int:
+        # RNF-08: COUNT en SQL con las mismas condiciones que el listado, sin traer las filas.
+        statement = select(func.count()).select_from(Herramienta).where(*condiciones_catalogo(filtros))
+        return self.session.exec(statement).one()
 
     def get_by_propietario(
         self, propietario_id: int, *, offset: int = 0, limit: int = 20

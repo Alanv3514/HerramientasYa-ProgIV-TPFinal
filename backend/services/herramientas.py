@@ -13,6 +13,7 @@ from dependencies import (
 from model.alquileres import Alquiler
 from model.carreras import Carrera
 from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase
+from repositories.herramientas import FiltrosCatalogo
 from services.errores import NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 from utils.fechas import fecha_de_hoy
 
@@ -30,6 +31,12 @@ class RangoFechas:
 class DetalleHerramienta:
     herramienta: Herramienta
     ocupados: Sequence[Alquiler]
+
+
+@dataclass(frozen=True)
+class PaginaCatalogo:
+    herramientas: Sequence[Herramienta]
+    total: int  # todas las que cumplen los filtros, no solo las de esta página
 
 
 @dataclass(frozen=True)
@@ -54,7 +61,7 @@ class HerramientaServiceInterface(ABC):
         rango: RangoFechas | None = None,
         offset: int = 0,
         limit: int = 20,
-    ) -> Sequence[Herramienta]: ...
+    ) -> PaginaCatalogo: ...
 
     @abstractmethod
     def get_detalle(self, herramienta_id: int, usuario_id: int | None = None) -> DetalleHerramienta: ...
@@ -107,8 +114,8 @@ class HerramientaService(HerramientaServiceInterface):
         rango: RangoFechas | None = None,
         offset: int = 0,
         limit: int = 20,
-    ) -> Sequence[Herramienta]:
-        return self.repo.get_catalogo(
+    ) -> PaginaCatalogo:
+        filtros = FiltrosCatalogo(
             q=q,
             categoria_id=categoria_id,
             carrera_id=carrera_id,
@@ -116,8 +123,10 @@ class HerramientaService(HerramientaServiceInterface):
             precio_max=precio_max,
             desde=rango.desde if rango else None,
             hasta=rango.hasta if rango else None,
-            offset=offset,
-            limit=limit,
+        )
+        # El total no depende de offset ni limit: es para mostrar «N resultados» y las páginas.
+        return PaginaCatalogo(
+            self.repo.get_catalogo(filtros, offset=offset, limit=limit), self.repo.contar_catalogo(filtros)
         )
 
     def get_detalle(self, herramienta_id: int, usuario_id: int | None = None) -> DetalleHerramienta:
