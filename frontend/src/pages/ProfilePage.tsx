@@ -81,7 +81,8 @@ function ProfileForm({ user }: { user: Me }) {
       </div>
       <div className="field">
         <label htmlFor="perfil-telefono">Teléfono</label>
-        <input id="perfil-telefono" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" required />
+        <input id="perfil-telefono" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel"
+          placeholder="Ej.: 351 555 1234" required />
         <span className="field-help">Lo ve quien te alquila o te pide una herramienta, para coordinar la entrega.</span>
       </div>
       <div className="row">
@@ -98,17 +99,21 @@ function RolesCard({ user }: { user: Me }) {
   const [abierto, setAbierto] = useState<RolElegible | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState<RolElegible | null>(null) // el rol que se está sumando
   const faltan = ROLES.filter((r) => !user.roles.includes(r.rol))
 
   async function sumar(rol: RolElegible, nombre: string) {
     setAbierto(null)
     setError(null)
+    setEnviando(rol)
     try {
       await sumarRol(rol)
       await refreshSession() // RF-03: llegan los permisos nuevos y el menú se actualiza
       setMensaje(`Ahora también sos ${nombre}.`)
     } catch (e) {
       setError((e as Error).message)
+    } finally {
+      setEnviando(null)
     }
   }
 
@@ -121,13 +126,16 @@ function RolesCard({ user }: { user: Me }) {
           <p className="text-secondary">Como {r.nombre}: {r.habilita}</p>
           {/* Sumar un rol no se deshace desde la app: por eso pide confirmación. */}
           <div className="row">
-            <ConfirmButton
-              label={`Sumar el rol ${r.nombre}`}
-              confirmLabel={`Confirmar: ser ${r.nombre}`}
-              confirming={abierto === r.rol}
-              onConfirmingChange={(abrir) => setAbierto(abrir ? r.rol : null)}
-              onConfirm={() => sumar(r.rol, r.nombre)}
-            />
+            {/* Mientras se envía, un botón deshabilitado: así no se manda dos veces. */}
+            {enviando === r.rol ? <button type="button" disabled>Guardando…</button> : (
+              <ConfirmButton
+                label={`Sumar el rol ${r.nombre}`}
+                confirmLabel={`Confirmar: ser ${r.nombre}`}
+                confirming={abierto === r.rol}
+                onConfirmingChange={(abrir) => setAbierto(abrir ? r.rol : null)}
+                onConfirm={() => sumar(r.rol, r.nombre)}
+              />
+            )}
           </div>
         </div>
       ))}

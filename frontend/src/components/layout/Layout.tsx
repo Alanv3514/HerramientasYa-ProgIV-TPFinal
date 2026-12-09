@@ -10,8 +10,10 @@ export function Layout() {
 
   return (
     <>
+      {/* Con teclado, el primer Tab ofrece saltear el menú (RNF-10). tabIndex deja que main reciba el foco. */}
+      <a href="#contenido" className="skip-link">Saltar al contenido</a>
       <Navbar />
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {/* "Tu sesión venció": se ve en cualquier pantalla, también en las públicas. Se borra al volver a ingresar. */}
         {sessionMessage && (
           <div className="aviso-sesion">

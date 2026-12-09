@@ -178,6 +178,34 @@ code {
   outline-offset: 2px;
 }
 
+/* La ventana modal recibe el foco al abrirse, pero no es un control: no lleva el marco. */
+.modal:focus-visible {
+  outline: none;
+}
+
+/* «Saltar al contenido»: el primer Tab de cada pantalla, para no recorrer todo el menú (RNF-10).
+   Fuera de la vista hasta que recibe el foco. */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 /* Texto solo para lectores de pantalla (por ejemplo, el label del buscador). */
 .sr-only {
   position: absolute;

@@ -56,7 +56,8 @@ export function ModerationPanel() {
       <form className="form-grid" onSubmit={buscar} role="search">
         <div className="field">
           <label htmlFor="moderacion-q">Nombre</label>
-          <input id="moderacion-q" type="search" value={texto} onChange={(event) => setTexto(event.target.value)} />
+          <input id="moderacion-q" type="search" value={texto} placeholder="Ej.: taladro"
+            onChange={(event) => setTexto(event.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="moderacion-oculta">Visibilidad</label>
