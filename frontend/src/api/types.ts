@@ -169,3 +169,25 @@ export interface AlquilerDetalle {
   deposito_devuelto: string | null
   deuda: string | null
 }
+
+// GET /usuarios (RF-04, RF-05): lo que ve el ADMIN para validar, suspender o reactivar.
+export interface UsuarioListado {
+  id: number
+  nombre: string
+  apellido: string
+  email: string
+  legajo: string
+  estado: EstadoUsuario
+  carrera: Carrera
+}
+
+// GET /moderacion/herramientas y PATCH /herramientas/{id}/moderacion (RF-23).
+export interface HerramientaModerada {
+  id: number
+  nombre: string
+  estado: EstadoHerramienta
+  oculta: boolean
+  motivo_oculta: string | null
+  categoria: { id: number; nombre: string }
+  propietario: { id: number; nombre: string; apellido: string }
+}
