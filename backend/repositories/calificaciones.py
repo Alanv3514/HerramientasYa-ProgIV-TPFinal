@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, func, select
@@ -34,6 +34,17 @@ class CalificacionRepository:
             .group_by(Calificacion.rol_calificado)
         )
         return {rol: (promedio, cantidad) for rol, promedio, cantidad in self.session.exec(consulta).all()}
+
+    def promedios_de(self, usuario_ids: Collection[int], rol: str) -> dict[int, tuple[float, int]]:
+        # #37: la reputación de todos los usuarios de una página en una sola consulta, no una por fila (RNF-09).
+        if not usuario_ids:
+            return {}
+        consulta = (
+            select(Calificacion.calificado_id, func.round(func.avg(Calificacion.puntaje), 1), func.count())
+            .where(col(Calificacion.calificado_id).in_(usuario_ids), Calificacion.rol_calificado == rol)
+            .group_by(Calificacion.calificado_id)
+        )
+        return {usuario: (promedio, cantidad) for usuario, promedio, cantidad in self.session.exec(consulta).all()}
 
     def ultimas(self, usuario_id: int, cantidad: int) -> Sequence[tuple[Calificacion, str]]:
         # Con el nombre del autor en la misma consulta, para no pedirlo fila por fila (RNF-09).

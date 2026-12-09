@@ -18,6 +18,12 @@ class PromedioResponse(BaseModel):
     promedio: float | None  # None: todavía no tiene calificaciones en ese rol
     cantidad: int
 
+    @classmethod
+    def desde(cls, valor: tuple[float, int] | None) -> "PromedioResponse":
+        # Sin calificaciones en ese rol, la base no devuelve fila: promedio None y cantidad 0.
+        promedio, cantidad = valor or (None, 0)
+        return cls(promedio=promedio, cantidad=cantidad)
+
 
 class ResenaResponse(BaseModel):
     puntaje: int

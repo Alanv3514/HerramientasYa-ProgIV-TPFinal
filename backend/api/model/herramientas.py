@@ -6,6 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from api.model.calificaciones import PromedioResponse
 from model.alquileres import Alquiler
 from model.herramientas import Conservacion, EstadoHerramienta, Herramienta
 
@@ -68,7 +69,8 @@ class PropietarioResumen(BaseModel):
     apellido: str
 
 
-class HerramientaCatalogoResponse(BaseModel):
+# Lo público de una herramienta, tal como sale de la base. El catálogo y el detalle le suman lo calculado.
+class HerramientaPublica(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -84,6 +86,14 @@ class HerramientaCatalogoResponse(BaseModel):
     fotos: list[FotoResponse]  # en orden: la primera es la de portada
 
 
+class HerramientaCatalogoResponse(HerramientaPublica):
+    reputacion_propietario: PromedioResponse  # #37: como propietario, para decidir a quién alquilarle
+
+    @classmethod
+    def desde(cls, herramienta: Herramienta, reputacion: PromedioResponse) -> "HerramientaCatalogoResponse":
+        return cls(**HerramientaPublica.model_validate(herramienta).model_dump(), reputacion_propietario=reputacion)
+
+
 # RF-14: un rango de fechas ocupado por un alquiler activo.
 class RangoOcupado(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -96,9 +106,15 @@ class HerramientaDetalleResponse(HerramientaCatalogoResponse):
     ocupados: list[RangoOcupado]
 
     @classmethod
-    def desde(cls, herramienta: Herramienta, ocupados: Sequence[Alquiler]) -> "HerramientaDetalleResponse":
-        base = HerramientaCatalogoResponse.model_validate(herramienta)
-        return cls(**base.model_dump(), ocupados=[RangoOcupado.model_validate(ocupado) for ocupado in ocupados])
+    def desde(
+        cls, herramienta: Herramienta, ocupados: Sequence[Alquiler], reputacion: PromedioResponse
+    ) -> "HerramientaDetalleResponse":
+        base = HerramientaPublica.model_validate(herramienta)
+        return cls(
+            **base.model_dump(),
+            reputacion_propietario=reputacion,
+            ocupados=[RangoOcupado.model_validate(ocupado) for ocupado in ocupados],
+        )
 
 
 # RF-11: lo que ve el dueño en «Mis herramientas», con estado y motivo de moderación.
