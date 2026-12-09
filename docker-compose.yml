@@ -24,6 +24,15 @@ services:
     depends_on:
       db:
         condition: service_healthy # sin esto, la API arranca antes que Postgres y no conecta
+      mailpit:
+        condition: service_started
+
+  # #129: atrapa los emails que manda la API (restablecer la contraseña); no salen a internet.
+  # La bandeja se ve en http://localhost:8025. La API le habla por la red interna: SMTP_HOST=mailpit.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
 
   web:
     build:

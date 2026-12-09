@@ -77,6 +77,7 @@ Además de los permisos por rol, el backend verifica la **propiedad** del recurs
 - **RF-02 Inicio de sesión.** Con email y contraseña. Devuelve un JWT con vencimiento. Un usuario `SUSPENDIDO` no puede entrar.
 - **RF-03 Perfil.** Ver y editar sus datos, ver su reputación y sumar el rol que no tenga.
 - **RF-04 Validación de usuarios.** El ADMIN lista los usuarios pendientes y, después de verificar con la constancia, la carrera y el legajo que sean estudiantes o egresados, los valida o rechaza. Si la constancia no sirve (ilegible, vencida), pide otra con un motivo: la cuenta sigue `PENDIENTE`, el usuario ve el motivo y sube otra desde su perfil. La constancia solo la ven su dueño y el ADMIN, y se conserva después de validar. Un usuario `PENDIENTE` puede entrar y buscar, pero no publicar ni alquilar.
+- **RF-25 Restablecer y cambiar la contraseña.** Desde el login, quien olvidó la contraseña escribe su email y recibe un link para elegir una nueva. La respuesta es la misma exista o no la cuenta, para no revelar quién está registrado. El link lleva un token aleatorio de un solo uso que vence a los 30 minutos; en la base se guarda solo su hash. Al usarlo, el usuario elige la contraseña nueva (mínimo 8 caracteres) y entra directo, y los otros links que haya pedido dejan de servir. Un usuario `SUSPENDIDO` no recibe el link ni puede usarlo (`RF-02`); uno `PENDIENTE` sí. Los pedidos tienen el mismo límite que el login (`RNF-06`). Desde Mi perfil se cambia la contraseña indicando la actual. El email sale por SMTP: en local lo atrapa Mailpit y en producción se configura un servidor real.
 - **RF-26 ADMIN por defecto.** Al iniciar, la API crea un ADMIN validado con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de `.env`, si no existe un usuario con ese email. Si ya existe, no lo modifica. Sin las variables, no crea nada.
 - **RF-05 Suspensión.** El ADMIN suspende o reactiva usuarios, indicando el motivo.
 
@@ -155,6 +156,7 @@ usuario ──< usuario_rol >── rol ──< rol_permiso >── permiso
    │
    ├──> carrera
    ├──── constancia (una por usuario)
+   ├──< token_restablecimiento
    │
    ├──< herramienta >── categoria
    │        ├──< herramienta_carrera >── carrera
@@ -175,6 +177,7 @@ usuario ──< usuario_rol >── rol ──< rol_permiso >── permiso
 | `herramienta` | id, propietario_id, categoria_id, nombre, descripcion, materias (opcional), conservacion, precio_dia, deposito, estado, oculta, motivo_oculta, creado_en |
 | `foto_herramienta` | id, herramienta_id, archivo (nombre generado, único), tipo, orden, datos (bytes de la imagen) |
 | `constancia` | id, usuario_id (único: una por usuario), archivo (nombre generado, único), tipo, datos (bytes), subida_en, motivo_rechazo (el ADMIN pidió otra) |
+| `token_restablecimiento` | id, usuario_id, token_hash (SHA-256, único), vence_en, usado_en (`RF-25`) |
 | `alquiler` | id, herramienta_id, cliente_id, fecha_inicio, fecha_fin, dias, precio_dia, costo, deposito, estado, fecha_devolucion, dias_atraso, recargo, deposito_devuelto, deuda, creado_en |
 | `historial_estado_alquiler` | id, alquiler_id, estado_anterior, estado_nuevo, usuario_id, fecha |
 | `calificacion` | id, alquiler_id, autor_id, calificado_id, rol_calificado (`PROPIETARIO` o `CLIENTE`), puntaje, comentario, fecha. Única por (alquiler_id, autor_id) |
@@ -183,12 +186,15 @@ Los montos se guardan como `Decimal`, no como `float`, para evitar errores de re
 
 ## 7. API (borrador)
 
-Todas las rutas, salvo registro, login y catálogo público, requieren `Authorization: Bearer <token>`.
+Todas las rutas, salvo registro, login, restablecer la contraseña y catálogo público, requieren `Authorization: Bearer <token>`.
 
 | Método y ruta | Descripción | Permiso |
 |---|---|---|
 | `POST /auth/register` | Registro. `multipart/form-data` con los datos y el archivo `constancia` | público |
 | `POST /auth/login` | Login, devuelve JWT | público |
+| `POST /auth/password/olvido` | `{"email"}`. Manda el link para restablecer la contraseña. Siempre 202 con el mismo mensaje; 429 si se pasa del límite | público |
+| `POST /auth/password/restablecer` | `{"token", "password"}`. Cambia la contraseña y devuelve un JWT, como el login | público |
+| `PUT /me/password` | `{"actual", "nueva"}`. Cambiar mi contraseña | autenticado |
 | `GET /me`, `PATCH /me` | Ver y editar mi perfil | autenticado |
 | `GET /users?estado=PENDIENTE` | Listar usuarios | ADMIN |
 | `PATCH /users/{id}/estado` | Validar, suspender o reactivar | ADMIN |
@@ -243,7 +249,7 @@ La cátedra evalúa principalmente seguridad, rendimiento y usabilidad.
 - **RNF-03** Toda acción verifica en el backend el permiso del rol y la propiedad del recurso, para evitar que un usuario opere sobre datos ajenos cambiando el id en la URL.
 - **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original. La constancia (`RF-01`) sigue las mismas reglas y además acepta PDF.
 - **RNF-05** CORS restringido al origen del frontend. Validación de todos los datos de entrada con Pydantic.
-- **RNF-06** Límite de intentos de login por IP para frenar ataques de fuerza bruta.
+- **RNF-06** Límite de intentos de login por IP para frenar ataques de fuerza bruta. Los pedidos para restablecer la contraseña tienen su propio límite, igual al del login (`RF-25`).
 
 ### Rendimiento
 

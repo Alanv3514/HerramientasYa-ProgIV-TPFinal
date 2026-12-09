@@ -29,10 +29,11 @@ Como los tests corren en SQLite y la demo en Postgres, cualquier SQL particular 
 
 1. **`repositories/database.py`**: igual al de la guía. Falla al iniciar si `DB_ENGINE` es desconocido o si falta `DATABASE_URL`.
 2. **Driver**: `psycopg[binary]` en `requirements.txt`. La URL lleva el esquema `postgresql+psycopg://`.
-3. **Compose**: tres servicios.
+3. **Compose**: cuatro servicios.
    - `db`: `postgres:16` con un volumen `pgdata` y un `healthcheck`.
    - `api`: el backend, que depende de `db` sano.
    - `web`: el frontend.
+   - `mailpit`: atrapa los emails de la API (#129). Bandeja en `http://localhost:8025`; la API le manda por `SMTP_HOST=mailpit`, `SMTP_PORT=1025` y `SMTP_STARTTLS=false`.
    - Las credenciales salen de `.env` (hay un `.env.example`).
 4. **Tablas**: `create_all` al iniciar, como en la cátedra. Solo crea las tablas que faltan, no modifica las que existen. Si una tarjeta cambia columnas de una tabla existente, avisalo en el PR: en desarrollo se recrea con `docker compose down -v`. Si el grupo decide sumar Alembic, va en una tarjeta propia.
 5. **Seed**: los roles, los permisos y las carreras se crean siempre al iniciar (idempotente). Los datos de demo (usuarios de prueba, herramientas, alquileres) solo si `SEED_DEMO=true`. El ADMIN por defecto, si están `ADMIN_EMAIL` y `ADMIN_PASSWORD` (#132), sin pisar uno que ya exista.

@@ -39,6 +39,8 @@ def test_rutas_privadas_marcadas():
         ("GET", "/health"),
         ("POST", "/auth/login"),
         ("POST", "/auth/register"),
+        ("POST", "/auth/password/olvido"),  # #129: quien olvidó la contraseña no tiene token
+        ("POST", "/auth/password/restablecer"),
         ("GET", "/carreras"),
         ("GET", "/categorias"),
         ("GET", "/herramientas"),

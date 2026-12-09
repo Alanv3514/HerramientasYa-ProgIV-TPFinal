@@ -65,6 +65,7 @@ export function LoginPage() {
             autoComplete="current-password"
             required
           />
+          <Link to="/recuperar-contrasena" className="field-help">¿Olvidaste tu contraseña?</Link>
         </div>
         <ErrorMessage message={error} />
         <button type="submit" className="btn-primary btn-block" disabled={enviando}>

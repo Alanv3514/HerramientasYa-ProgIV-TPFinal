@@ -18,6 +18,10 @@ export interface LoginResponse {
   token: string
 }
 
+export interface MensajeResponse {
+  msg: string
+}
+
 export type EstadoUsuario = 'PENDIENTE' | 'VALIDADO' | 'SUSPENDIDO'
 
 // GET /carreras

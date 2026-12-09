@@ -5,6 +5,7 @@ import { ValidatedRoute } from './components/layout/ValidatedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { AdminPage } from './pages/AdminPage'
 import { CatalogPage } from './pages/CatalogPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -13,6 +14,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RentalsPage } from './pages/RentalsPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
 import { ToolFormPage } from './pages/ToolFormPage'
 import { ToolDetailPage } from './pages/ToolDetailPage'
@@ -37,6 +39,9 @@ export default function App() {
             {/* Dentro de Layout para que se vea el aviso «Tu sesión venció» al volver a ingresar. */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />
+            {/* #129: restablecer la contraseña. /restablecer es la ruta del link del email. */}
+            <Route path="/recuperar-contrasena" element={<ForgotPasswordPage />} />
+            <Route path="/restablecer" element={<ResetPasswordPage />} />
             {/* La muestra de diseño es para el equipo: no llega al build de producción. */}
             {import.meta.env.DEV && <Route path="/muestra" element={<StyleGuidePage />} />}
 

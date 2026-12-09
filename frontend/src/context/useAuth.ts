@@ -10,6 +10,7 @@ export interface AuthContextValue {
   loadingSession: boolean
   sessionMessage: string | null
   login: (email: string, password: string) => Promise<void>
+  loginWithToken: (token: string) => void
   logout: () => void
   refreshSession: () => Promise<void>
   can: (permission: Permiso) => boolean
