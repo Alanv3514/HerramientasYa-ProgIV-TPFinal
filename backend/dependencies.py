@@ -147,6 +147,14 @@ from services.fotos import FotoService, FotoServiceInterface  # noqa: E402
 
 FotoServiceDep = Annotated[FotoServiceInterface, Depends(FotoService)]
 
+from repositories.constancias import ConstanciaRepository  # noqa: E402
+
+ConstanciaRepositoryDep = Annotated[ConstanciaRepository, Depends(ConstanciaRepository)]
+
+from services.constancias import ConstanciaService, ConstanciaServiceInterface  # noqa: E402
+
+ConstanciaServiceDep = Annotated[ConstanciaServiceInterface, Depends(ConstanciaService)]
+
 from services.moderacion import ModeracionService, ModeracionServiceInterface  # noqa: E402
 
 ModeracionServiceDep = Annotated[ModeracionServiceInterface, Depends(ModeracionService)]

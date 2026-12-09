@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { getHealth } from '../api/health'
 import type { AlquilerListado, Resena } from '../api/types'
+import { CertificateInput } from '../components/certificates/CertificateInput'
 import { textosDeCuenta } from '../components/layout/accountTexts'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
@@ -16,6 +17,7 @@ import { RatingSummary } from '../components/reviews/RatingSummary'
 import { ReviewList } from '../components/reviews/ReviewList'
 import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
+import { DocumentModal } from '../components/ui/DocumentModal'
 import { StatusChip } from '../components/ui/StatusChip'
 import { useFetch } from '../hooks/useFetch'
 import { formatearFecha, formatearMonto } from '../utils/formato'
@@ -92,6 +94,11 @@ function Code({ children }: { children: string }) {
   return <pre className="muestra-codigo"><code>{children}</code></pre>
 }
 
+// Un documento de ejemplo para el visor: un SVG sin colores propios (#130).
+const DOCUMENTO_EJEMPLO = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">'
+  + '<text x="40" y="80" font-size="28" font-family="sans-serif">Constancia (ejemplo)</text>'
+  + '<text x="40" y="130" font-size="18" font-family="sans-serif">Alumno regular · Legajo 40105</text></svg>'
+
 const EJEMPLO_ALQUILER: AlquilerListado = {
   id: 1, estado: 'FINALIZADO', fecha_inicio: '2026-12-03', fecha_fin: '2026-12-05', dias: 3, costo: '4500.00',
   deposito: '3000.00', herramienta: { id: 1, nombre: 'Multímetro (ejemplo)' }, otra_parte: { id: 2, nombre: 'Cliente de ejemplo' },
@@ -105,6 +112,7 @@ export function StyleGuidePage() {
   const [modalAbierto, setModalAbierto] = useState(false)
   const [detalleAbierto, setDetalleAbierto] = useState(false)
   const [calificarAbierto, setCalificarAbierto] = useState(false)
+  const [documentoAbierto, setDocumentoAbierto] = useState(false)
   const nombreInvalido = nombre.length > 0 && nombre.length < 3
   // Comprueba que el frontend llega a la API (apiFetch + CORS).
   const salud = useFetch(getHealth, [])
@@ -321,6 +329,14 @@ export function StyleGuidePage() {
         <Code>{'<p className="resultados" role="status"> arriba de la grilla, con el total de X-Total-Count'}</Code>
       </section>
 
+      <section className="muestra-seccion" aria-labelledby="m-constancia">
+        <h2 id="m-constancia">Constancia y visor de documentos</h2>
+        <CertificateInput id="muestra-constancia" label="Constancia de alumno regular o de egreso" onChange={() => {}} />
+        <Code>{'<CertificateInput id label required onChange />  (components/certificates): avisa tipo y tamaño antes de enviar'}</Code>
+        <button type="button" className="btn" onClick={() => setDocumentoAbierto(true)}>Ver constancia</button>
+        <Code>{'<DocumentModal title load onClose />  (components/ui): un archivo privado, pedido con apiFetchArchivo'}</Code>
+      </section>
+
       <section className="muestra-seccion" aria-labelledby="m-mensajes">
         <h2 id="m-mensajes">Cargando, error, éxito y vacío</h2>
         <Loading />
@@ -337,6 +353,13 @@ export function StyleGuidePage() {
         <Code>{'Sesión vencida: <div className="aviso-sesion"><ErrorMessage /></div>, que ya pone layout/Layout'}</Code>
       </section>
 
+      {documentoAbierto && (
+        <DocumentModal
+          title="Constancia (ejemplo)"
+          load={async () => new Blob([DOCUMENTO_EJEMPLO], { type: 'image/svg+xml' })}
+          onClose={() => setDocumentoAbierto(false)}
+        />
+      )}
       {calificarAbierto && (
         <RatingModal
           nombre="Cliente de ejemplo"

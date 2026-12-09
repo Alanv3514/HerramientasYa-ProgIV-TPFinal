@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from api.model.carreras import GetCarreraResponse
+from api.model.constancias import ConstanciaResumen
 from api.model.registro import Texto
 from model.usuarios import EstadoUsuario
 
@@ -16,6 +17,7 @@ class PerfilResponse(BaseModel):
     carrera: GetCarreraResponse
     roles: list[str]
     permisos: list[str]
+    constancia: ConstanciaResumen | None = None  # #130
 
 
 class EditarPerfil(BaseModel):

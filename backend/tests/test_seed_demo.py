@@ -5,6 +5,7 @@ from sqlmodel import select
 
 from model.alquileres import OCUPADOS, Alquiler, EstadoAlquiler
 from model.calificaciones import Calificacion
+from model.constancias import Constancia
 from model.herramientas import Herramienta
 from model.usuarios import EstadoUsuario, Usuario
 from repositories.seed import seed_carreras, seed_roles_y_permisos
@@ -53,3 +54,11 @@ def test_el_historial_de_la_demo_cierra_con_las_reglas(client, demo):
     historial = client.get("/me/historial", headers=headers, params={"como": "cliente"}).json()
     # Osciloscopio: 3 días × 6500, más 2 de atraso.
     assert (historial["cantidad"], Decimal(historial["total"])) == (1, 32500)
+
+
+def test_el_pendiente_tiene_una_constancia_de_ejemplo(demo):
+    # #130: para mostrar en la mesa cómo el ADMIN revisa la constancia antes de validar.
+    pendiente = demo.exec(select(Usuario).where(Usuario.email == "pendiente@example.com")).one()
+    constancia = demo.exec(select(Constancia).where(Constancia.usuario_id == pendiente.id)).one()
+    assert constancia.tipo == "application/pdf"
+    assert constancia.datos.startswith(b"%PDF-") and b"FICTICIA" in constancia.datos

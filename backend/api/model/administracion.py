@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
 from api.model.carreras import GetCarreraResponse
+from api.model.constancias import ConstanciaResumen
 from model.usuarios import EstadoUsuario
 
 
@@ -18,3 +19,4 @@ class UsuarioListado(BaseModel):
     legajo: str
     estado: EstadoUsuario
     carrera: GetCarreraResponse
+    constancia: ConstanciaResumen | None = None  # #130: None si todavía no subió ninguna

@@ -4,8 +4,9 @@ from fastapi.security import HTTPBearer
 from api.middlewares.protected import protected
 from api.model.administracion import EstadoRequest, UsuarioListado
 from api.model.carreras import GetCarreraResponse
+from api.model.constancias import ConstanciaResumen
 from api.permisos import permission_check, usuario_habilitado
-from dependencies import AdministracionServiceDep, CurrentUserIdDep
+from dependencies import AdministracionServiceDep, ConstanciaServiceDep, CurrentUserIdDep
 from model import permisos as P
 from model.usuarios import EstadoUsuario
 
@@ -19,13 +20,21 @@ validar = [Depends(permission_check(P.VALIDAR_USUARIOS))]
 @protected
 def listar(
     servicio: AdministracionServiceDep,
+    constancias: ConstanciaServiceDep,
     estado: EstadoUsuario | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> list[UsuarioListado]:
+    filas = servicio.listar(estado, offset, limit)
+    # #130: la constancia de toda la página en una sola consulta, sin los archivos.
+    resumenes = constancias.resumen_de([u.id for u, _ in filas])
     return [
-        UsuarioListado(**u.model_dump(), carrera=GetCarreraResponse(id=c.id, nombre=c.nombre))
-        for u, c in servicio.listar(estado, offset, limit)
+        UsuarioListado(
+            **u.model_dump(),
+            carrera=GetCarreraResponse(id=c.id, nombre=c.nombre),
+            constancia=ConstanciaResumen.desde(resumenes.get(u.id)),
+        )
+        for u, c in filas
     ]
 
 

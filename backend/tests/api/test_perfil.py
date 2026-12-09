@@ -16,6 +16,7 @@ def test_editar_y_sumar_rol(client, pendiente):
         "carrera",
         "roles",
         "permisos",
+        "constancia",  # #130: fecha y motivo de rechazo, sin el archivo
     }
     assert set(perfil["carrera"]) == {"id", "nombre"}
     assert perfil["estado"] == "PENDIENTE"

@@ -1,8 +1,9 @@
-// Mi perfil (RF-03): mis datos, sumar el rol que no tengo y mi reputación (RF-21).
+// Mi perfil (RF-03): mis datos, mi constancia (#130), sumar el rol que no tengo y mi reputación (RF-21).
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Me, RolElegible } from '../api/types'
 import { editarPerfil, getReputacion, sumarRol } from '../api/usuarios'
+import { CertificateCard } from '../components/certificates/CertificateCard'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { ReputationSummary } from '../components/reviews/ReputationSummary'
@@ -29,6 +30,7 @@ export function ProfilePage() {
       <p><StatusChip estado={user.estado} /></p>
       {/* key: si la sesión cambia (por ejemplo, otro usuario), el formulario arranca con sus datos. */}
       <ProfileForm key={user.id} user={user} />
+      <CertificateCard user={user} />
       <RolesCard user={user} />
       <MyReputation usuarioId={user.id} />
     </section>

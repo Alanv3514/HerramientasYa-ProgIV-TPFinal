@@ -1747,6 +1747,26 @@ textarea[aria-invalid='true'] {
   animation: subir 0.22s ease;
 }
 
+/* Para mostrar un documento, como la constancia (#130). */
+.modal-ancho {
+  width: min(100%, 860px);
+}
+
+.documento {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  margin: var(--space-3) 0;
+  object-fit: contain;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.documento-pdf {
+  height: 70vh;
+}
+
 .modal-close {
   position: absolute;
   top: 17px;

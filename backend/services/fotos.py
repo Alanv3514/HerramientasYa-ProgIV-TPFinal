@@ -3,26 +3,11 @@ from uuid import uuid4
 
 from dependencies import FotoRepositoryDep, HerramientaRepositoryDep
 from model.herramientas import FotoHerramienta
+from services.archivos import tipo_de_imagen  # el tipo por el contenido, compartido con la constancia (#130)
 from services.errores import NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 
 MAX_BYTES = 2 * 1024 * 1024  # RNF-04: 2 MB por foto
 MAX_FOTOS = 3  # RF-08
-
-# Los primeros bytes de cada formato. La extensión del nombre no prueba nada: cualquiera la cambia.
-FIRMAS = [
-    (b"\xff\xd8\xff", "image/jpeg", "jpg"),
-    (b"\x89PNG\r\n\x1a\n", "image/png", "png"),
-]
-
-
-def tipo_de_imagen(datos: bytes) -> tuple[str, str] | None:
-    """RNF-04: el tipo real por el contenido del archivo, o None si no es JPG, PNG ni WEBP."""
-    for firma, tipo, extension in FIRMAS:
-        if datos.startswith(firma):
-            return tipo, extension
-    if datos[:4] == b"RIFF" and datos[8:12] == b"WEBP":
-        return "image/webp", "webp"
-    return None
 
 
 class FotoServiceInterface(ABC):

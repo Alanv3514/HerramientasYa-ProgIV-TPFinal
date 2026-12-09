@@ -12,9 +12,10 @@ interface Props {
   titleId: string // id del título que está adentro (aria-labelledby)
   onClose: () => void
   children: ReactNode
+  wide?: boolean // más ancha, para mostrar un documento (#130)
 }
 
-export function Modal({ titleId, onClose, children }: Props) {
+export function Modal({ titleId, onClose, children, wide = false }: Props) {
   // Se guarda en un ref para que el efecto no se vuelva a suscribir cada vez que el padre se dibuja.
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -59,7 +60,7 @@ export function Modal({ titleId, onClose, children }: Props) {
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <div
         ref={ventana}
-        className="modal"
+        className={wide ? 'modal modal-ancho' : 'modal'}
         role="dialog"
         tabIndex={-1} // recibe el foco al abrir, pero Tab no se detiene en ella
         aria-modal="true"

@@ -18,7 +18,8 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     for rol, email in personas.items():
         datos = {"nombre": "Humo", "apellido": rol.title(), "email": email, "password": PASSWORD,
                  "telefono": "1100000000", "carrera_id": carrera_id, "legajo": "999", "roles": [rol]}
-        registro = client.post("/auth/register", json=datos)
+        constancia = {"constancia": ("constancia.pdf", b"%PDF-1.4 humo", "application/pdf")}  # #130
+        registro = client.post("/auth/register", data=datos, files=constancia)
         assert registro.status_code == 201, registro.text
 
     # 2. Login de los dos (#11).

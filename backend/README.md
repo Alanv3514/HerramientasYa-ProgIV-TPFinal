@@ -43,9 +43,11 @@ La lista completa, para probarlas, está en <http://localhost:8000/docs>. El con
 | --- | --- |
 | `GET /health` | Responde `{"status": "ok"}` cuando la API está arriba |
 | `GET /herramientas` | Pública. El total de resultados con esos filtros va en el encabezado `X-Total-Count`, expuesto en CORS. Cada herramienta trae `reputacion_propietario` (también el detalle) |
-| `POST /auth/register` | El usuario queda `PENDIENTE` hasta que lo valida el ADMIN |
+| `POST /auth/register` | `multipart/form-data`: los datos y el archivo `constancia` (PDF, JPG, PNG o WEBP, hasta 2 MB), que es obligatorio. El usuario queda `PENDIENTE` hasta que lo valida el ADMIN |
+| `GET /me/constancia`, `PUT /me/constancia` | Ver la propia constancia y, solo con la cuenta `PENDIENTE`, subir otra (campo `constancia`). Se responde con `Cache-Control: no-store` |
+| `GET /usuarios/{id}/constancia`, `POST /usuarios/{id}/constancia/rechazo` | Solo ADMIN. Pedir otra lleva `{"motivo": "..."}`; la cuenta sigue `PENDIENTE` y el usuario ve el motivo en `GET /me` |
 | `POST /auth/login` | Devuelve el token. En las rutas privadas va en el encabezado `Authorization: Bearer <token>` |
-| `GET /me`, `PATCH /me`, `POST /me/roles` | El perfil trae los permisos. Solo se editan nombre, apellido y teléfono. Se puede sumar el rol `CLIENTE` o `PROPIETARIO` |
+| `GET /me`, `PATCH /me`, `POST /me/roles` | El perfil trae los permisos y `constancia` (fecha y motivo de rechazo, sin el archivo). Solo se editan nombre, apellido y teléfono. Se puede sumar el rol `CLIENTE` o `PROPIETARIO` |
 | `GET /usuarios`, `PATCH /usuarios/{id}/estado` | Solo ADMIN. El motivo es obligatorio al suspender o reactivar. También responden en `/users` |
 | `GET /alquileres?como=cliente\|propietario` | Solo los propios. `calificado` dice si quien mira ya calificó. `reputacion_otra_parte`: el cliente como cliente, o el propietario como propietario |
 | `POST /alquileres/{id}/confirmar`, `/rechazar`, `/entregar`, `/devolver` | Las hace el propietario. Devolver no lleva cuerpo: usa la fecha de hoy y responde el recargo, el depósito y la deuda |
