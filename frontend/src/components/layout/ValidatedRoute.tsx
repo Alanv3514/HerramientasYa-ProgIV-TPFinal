@@ -4,6 +4,7 @@
 import { Link, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 import { EmptyState } from '../feedback/EmptyState'
+import { textosDeCuenta } from './accountTexts'
 
 interface Props {
   accion: string // lo que la cuenta todavía no puede hacer, por ejemplo «publicar herramientas»
@@ -14,19 +15,16 @@ export function ValidatedRoute({ accion }: Props) {
 
   // ProtectedRoute ya esperó la sesión, así que acá user está cargado.
   if (user && user.estado !== 'VALIDADO') {
-    const pendiente = user.estado === 'PENDIENTE'
+    const { titulo, detalle } = textosDeCuenta(user.estado, accion)
     return (
       <section className="pagina">
         <EmptyState
-          title={pendiente ? 'Tu cuenta todavía no está validada' : 'Tu cuenta está suspendida'}
+          title={titulo}
           headingLevel="h1"
           icon="shield"
           action={<Link to="/herramientas" className="btn btn-primary">Ver el catálogo</Link>}
         >
-          {pendiente
-            ? `Un administrador tiene que verificar tu carrera y tu legajo. Cuando la valide, vas a poder ${accion}. `
-            : `Mientras esté suspendida no podés ${accion}. `}
-          Mientras tanto podés buscar herramientas en el catálogo.
+          {detalle} Mientras tanto podés buscar herramientas en el catálogo.
         </EmptyState>
       </section>
     )

@@ -8,6 +8,7 @@ import type { AlquilerListado, EstadoAlquiler } from '../api/types'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
+import { AccountNotice } from '../components/layout/AccountNotice'
 import { RentalDetailModal } from '../components/rentals/RentalDetailModal'
 import { RatingModal } from '../components/reviews/RatingModal'
 import { RatingSummary } from '../components/reviews/RatingSummary'
@@ -28,6 +29,7 @@ const TEXTOS = {
     bajada: 'Seguí tus pedidos, cancelalos si hace falta y calificá al terminar.',
     otraParte: 'Propietario',
     vacio: 'Buscá una herramienta en el catálogo y pedila para las fechas que la necesites.',
+    accion: 'gestionar tus alquileres', // para el aviso de cuenta no validada (#103): «vas a poder…» y «no podés…»
   },
   propietario: {
     kicker: 'Propietario',
@@ -35,6 +37,7 @@ const TEXTOS = {
     bajada: 'Confirmá los pedidos de tus herramientas y registrá la entrega y la devolución.',
     otraParte: 'Cliente',
     vacio: 'Cuando alguien pida una de tus herramientas, la vas a ver acá.',
+    accion: 'gestionar las solicitudes de tus herramientas',
   },
 }
 
@@ -76,6 +79,8 @@ export function RentalsPage({ como }: { como: Parte }) {
       <span className="kicker">{textos.kicker}</span>
       <h1>{textos.titulo}</h1>
       <p className="text-secondary">{textos.bajada}</p>
+      {/* #103: la lista se ve, pero las acciones le darían 403 a una cuenta que no está VALIDADO (RN-10). */}
+      <AccountNotice accion={textos.accion} />
 
       <div className="field">
         <label htmlFor="filtro-estado">Estado</label>
@@ -170,7 +175,9 @@ interface ActionsProps {
 
 // Qué se puede hacer según el estado y quién mira. El backend lo controla igual: acá solo vienen los propios.
 function Actions({ alquiler: a, como, enviando, onAccion, onCalificar }: ActionsProps) {
-  const { can } = useAuth()
+  const { can, user, showAllButtons } = useAuth()
+  // #103: sin cuenta VALIDADO no se ofrecen. Con «Mostrar todos los botones» aparecen para ver el 403 de la API.
+  if (user?.estado !== 'VALIDADO' && !showAllButtons) return null
 
   if (a.estado === 'FINALIZADO') {
     if (a.calificado || !can(P.CALIFICAR)) return null // RN-09: una sola vez por parte

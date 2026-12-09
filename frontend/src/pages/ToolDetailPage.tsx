@@ -12,6 +12,7 @@ import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { Icon } from '../components/icons/Icon'
+import { textosDeCuenta } from '../components/layout/accountTexts'
 import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
 import { PhotoGallery } from '../components/tools/PhotoGallery'
 import { ToolArt } from '../components/tools/ToolArt'
@@ -172,7 +173,7 @@ function OwnerReviews({ usuarioId }: { usuarioId: number }) {
 
 // RF-15: pedir la herramienta. Qué se ve depende de quién mira; el control real lo hace la API.
 function RequestAction({ herramienta: h }: { herramienta: HerramientaDetalle }) {
-  const { user, isAuthenticated, can } = useAuth()
+  const { user, isAuthenticated, can, showAllButtons } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [abierto, setAbierto] = useState(false)
@@ -187,6 +188,11 @@ function RequestAction({ herramienta: h }: { herramienta: HerramientaDetalle }) 
   }
   if (user?.id === h.propietario.id) return <p className="text-secondary">Es una publicación tuya.</p> // RN-01
   if (!can(P.SOLICITAR_ALQUILERES)) return null
+  // #103: una cuenta PENDIENTE o SUSPENDIDO recibiría 403 al pedir (RN-10). Se avisa en lugar del botón.
+  if (user && user.estado !== 'VALIDADO' && !showAllButtons) {
+    const { titulo, detalle } = textosDeCuenta(user.estado, 'pedir herramientas')
+    return <p className="text-secondary"><strong>{titulo}.</strong> {detalle}</p>
+  }
 
   async function solicitar(fechaInicio: string, fechaFin: string) {
     await solicitarAlquiler(h.id, fechaInicio, fechaFin) // un 400 o un 409 lo muestra la ventana
