@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Herramientas Ya — Defensa</title>
+  <!-- Las mismas fuentes que el sistema (frontend/index.html). Sin internet, quedan las del sistema operativo. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Paleta y tipografía de frontend/src/index.css (#15) */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --brand-primary: #0f4c81;
+      --brand-primary-soft: #e0f2fe;
+      --accent-cta: #c2410c;
+      --accent-soft: #ffedd5;
+      --status-available-text: #166534;
+      --status-available-bg: #dcfce7;
+      --status-pending-text: #92400e;
+      --status-pending-bg: #fef3c7;
+      --status-late-text: #991b1b;
+      --status-late-bg: #fee2e2;
+      --status-inuse-text: #334155;
+      --status-inuse-bg: #e2e8f0;
+      --hero-bg: #0b2440;
+      --hero-grid: rgba(125, 211, 252, 0.1);
+      --hero-text: #f1f5f9;
+      --hero-text-soft: #b6c4d6;
+      --hero-kicker: #7dd3fc;
+      --hero-accent: #fb923c;
+      --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #020617; font-family: var(--font-sans); color: var(--text-primary); }
+
+    .slide {
+      position: absolute; inset: 0; margin: auto;
+      width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); /* 16:9 */
+      padding: 5.5% 7%;
+      background: var(--bg-app);
+      display: none; flex-direction: column; gap: 2.2vmin;
+      font-size: 2.6vmin; overflow: hidden;
+    }
+    .slide.activa { display: flex; }
+    .slide.oscura {
+      background-color: var(--hero-bg); color: var(--hero-text);
+      background-image: linear-gradient(var(--hero-grid) 1px, transparent 1px), linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px);
+      background-size: 4vmin 4vmin;
+    }
+
+    .kicker { font-family: var(--font-mono); font-size: 0.7em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-primary); }
+    .oscura .kicker { color: var(--hero-kicker); }
+    h1 { font-size: 3.1em; line-height: 1.05; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 1.9em; line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+    p, li { line-height: 1.4; margin: 0; }
+    ul, ol { margin: 0; padding-left: 1.2em; display: grid; gap: 0.5em; }
+    .suave { color: var(--text-secondary); }
+    .oscura .suave { color: var(--hero-text-soft); }
+    .acento { color: var(--accent-cta); }
+    .oscura .acento { color: var(--hero-accent); }
+    code, .mono { font-family: var(--font-mono); font-size: 0.82em; }
+
+    .quien {
+      position: absolute; right: 4%; bottom: 4%;
+      font-family: var(--font-mono); font-size: 0.62em; color: var(--text-secondary);
+    }
+    .oscura .quien { color: var(--hero-text-soft); }
+    .quien b { color: var(--brand-primary); }
+    .oscura .quien b { color: var(--hero-kicker); }
+
+    .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 3vmin; align-items: start; flex: 1; min-height: 0; }
+    .columnas.tres { grid-template-columns: repeat(3, 1fr); }
+    .tarjeta { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 1.6vmin; padding: 2.2vmin 2.6vmin; display: grid; gap: 0.6em; }
+    .oscura .tarjeta { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+    .tarjeta h3 { margin: 0; font-size: 1.05em; }
+    .captura { width: 100%; max-height: 100%; object-fit: contain; object-position: top; border-radius: 1.2vmin; border: 1px solid var(--border-subtle); box-shadow: 0 2vmin 5vmin rgba(15, 23, 42, 0.18); }
+    .figura { min-height: 0; display: flex; }
+
+    .chip { display: inline-block; padding: 0.15em 0.7em; border-radius: 999px; font-size: 0.7em; font-weight: 700; }
+    .chip-pending { background: var(--status-pending-bg); color: var(--status-pending-text); }
+    .chip-available { background: var(--status-available-bg); color: var(--status-available-text); }
+    .chip-late { background: var(--status-late-bg); color: var(--status-late-text); }
+    .chip-inuse { background: var(--status-inuse-bg); color: var(--status-inuse-text); }
+    .flujo { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; font-size: 1.05em; }
+
+    .capas { display: grid; gap: 0.8vmin; font-size: 0.85em; }
+    .capa { display: grid; grid-template-columns: 30% 1fr; gap: 1em; padding: 1vmin 1.6vmin; border-radius: 1vmin; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .capa code { color: var(--brand-primary); font-weight: 700; }
+    .capa.borde { background: var(--brand-primary-soft); border-color: transparent; }
+
+    table { border-collapse: collapse; width: 100%; font-size: 0.8em; }
+    th, td { text-align: left; padding: 0.55em 0.8em; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); }
+
+    .numero { font-size: 2.6em; font-weight: 800; color: var(--brand-primary); line-height: 1; }
+    .oscura .numero { color: var(--hero-accent); }
+
+    .marca { display: flex; align-items: center; gap: 1.6vmin; }
+    .logo { width: 7vmin; height: 7vmin; border-radius: 1.6vmin; background: var(--accent-cta); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.4em; }
+
+    .barra { position: fixed; left: 0; bottom: 0; height: 0.5vmin; background: var(--accent-cta); transition: width 0.2s; }
+    .ayuda { position: fixed; left: 1.5vmin; bottom: 1.2vmin; font: 1.4vmin var(--font-mono); color: #64748b; }
+
+    /* Imprimir o «Guardar como PDF»: una diapositiva por página */
+    @media print {
+      @page { size: 1600px 900px; margin: 0; }
+      html, body { background: none; }
+      .slide { display: flex !important; position: relative; width: 1600px; height: 900px; font-size: 23px; page-break-after: always; break-after: page; }
+      .slide.oscura { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .barra, .ayuda { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1. Portada · Alan -->
+<section class="slide oscura" data-quien="Alan">
+  <div class="marca"><div class="logo">✎</div><span class="kicker">Programación IV · UTN · 2026</span></div>
+  <div style="margin-top:auto">
+    <h1>Herramientas<span class="acento">Ya</span></h1>
+    <p class="suave" style="font-size:1.3em;margin-top:0.6em">Alquiler de herramientas para prácticas, entre estudiantes</p>
+  </div>
+  <p class="suave">Federico Saenz · Santiago Ansa · Manuel Almarante · Eric Alan Vinzón</p>
+</section>
+
+<!-- 2. Problema · Alan · 0:00–1:00 -->
+<section class="slide" data-quien="Alan · 0:00–1:00">
+  <span class="kicker">El problema</span>
+  <h2>Una herramienta cara para usarla una sola materia</h2>
+  <div class="columnas">
+    <div class="tarjeta">
+      <h3>Quien la necesita</h3>
+      <p class="suave">Un multímetro, un osciloscopio o un calibre para un práctico o una entrega. Comprarlo cuesta mucho para pocos días de uso.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Quien la tiene</h3>
+      <p class="suave">Otros estudiantes y egresados la tienen guardada y sin uso. Podrían prestarla y ganar algo.</p>
+    </div>
+  </div>
+  <p>Falta un lugar para encontrarse, <b>con confianza</b>: que sea de la comunidad UTN, que las fechas no se pisen y que las cuentas sean claras.</p>
+</section>
+
+<!-- 3. Solución y roles · Alan -->
+<section class="slide" data-quien="Alan">
+  <span class="kicker">La solución</span>
+  <h2>Publicar, pedir por fechas y calificarse</h2>
+  <div class="columnas tres">
+    <div class="tarjeta"><h3>Cliente</h3><p class="suave">Busca por carrera, precio y fechas libres. Pide, cancela antes de retirar y califica.</p></div>
+    <div class="tarjeta"><h3>Propietario</h3><p class="suave">Publica con fotos, precio por día y depósito. Confirma, entrega y registra la devolución.</p></div>
+    <div class="tarjeta"><h3>Administrador</h3><p class="suave">Valida a cada usuario con su constancia de alumno o de egreso, y modera.</p></div>
+  </div>
+  <div class="flujo">
+    <span class="chip chip-pending">Solicitado</span>→
+    <span class="chip chip-pending">Pendiente de entrega</span>→
+    <span class="chip chip-inuse">En uso</span>→
+    <span class="chip chip-available">Finalizado</span>
+    <span class="suave" style="font-size:0.8em">· o Rechazado / Cancelado</span>
+  </div>
+  <p class="suave">La plataforma calcula costo, depósito y recargo. El pago se acuerda entre las partes.</p>
+</section>
+
+<!-- 4. Demo cliente · Fefe · 1:00–3:00 -->
+<section class="slide" data-quien="Fefe · 1:00–3:00">
+  <span class="kicker">Demo · Cliente</span>
+  <h2>Pedir una herramienta</h2>
+  <div class="columnas">
+    <ol>
+      <li>Ingresar como <code>cliente1@example.com</code>.</li>
+      <li>Buscar en el catálogo una herramienta de <b>propietario1</b>, con fechas libres.</li>
+      <li>Abrir el detalle: fechas ocupadas y reputación del dueño.</li>
+      <li><b>Solicitar alquiler</b>: el sistema calcula días × precio y suma el depósito.</li>
+      <li>En Mis alquileres queda <span class="chip chip-pending">Solicitado</span>. Anotar el número.</li>
+    </ol>
+    <div class="figura"><img class="captura" src="../manual/09-solicitar.jpg" alt="Ventana para solicitar un alquiler con el costo calculado" /></div>
+  </div>
+</section>
+
+<!-- 5. Demo propietario · Manuel · 3:00–5:30 -->
+<section class="slide" data-quien="Manuel · 3:00–5:30">
+  <span class="kicker">Demo · Propietario</span>
+  <h2>Confirmar, entregar y devolver</h2>
+  <div class="columnas">
+    <ol>
+      <li>Ingresar como <code>propietario1@example.com</code> y abrir <b>Solicitudes</b>.</li>
+      <li><b>Confirmar</b> el mismo pedido. Los superpuestos se rechazan solos (RN-06).</li>
+      <li><b>Registrar entrega</b>: pasa a <span class="chip chip-inuse">En uso</span>.</li>
+      <li><b>Registrar devolución</b>: muestra el depósito devuelto y, si hubo atraso, el recargo (RN-07).</li>
+      <li>Queda <span class="chip chip-available">Finalizado</span> y las dos partes pueden calificarse.</li>
+    </ol>
+    <div class="figura"><img class="captura" src="../manual/12-solicitudes.jpg" alt="Solicitudes recibidas con los botones Confirmar y Rechazar" /></div>
+  </div>
+</section>
+
+<!-- 6. Demo admin y seguridad · Santiago · 5:30–7:30 -->
+<section class="slide" data-quien="Santiago · 5:30–7:30">
+  <span class="kicker">Demo · Administración y seguridad</span>
+  <h2>Ocultar un botón no es proteger</h2>
+  <div class="columnas">
+    <div style="display:grid;gap:2vmin">
+      <div class="tarjeta">
+        <h3>Con la sesión del cliente</h3>
+        <p class="suave">En <code>/docs</code>, <code>GET /usuarios</code> responde <span class="chip chip-late">403</span>. El control lo hace la API, no la pantalla.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Como administrador</h3>
+        <p class="suave">Usuarios pendientes → <b>Ver constancia</b> → <b>Validar</b>, o <b>Pedir otra constancia</b> con un motivo. Filtrar de nuevo para ver el cambio.</p>
+      </div>
+      <p class="suave" style="font-size:0.85em"><b>401</b>: no sé quién sos (sin token o vencido). <b>403</b>: sé quién sos, pero no podés.</p>
+    </div>
+    <div class="figura"><img class="captura" src="../manual/19-admin-usuarios.jpg" alt="Usuarios pendientes con el botón Ver constancia" /></div>
+  </div>
+</section>
+
+<!-- 7. Arquitectura · Santiago y Manuel · 7:30–9:00 -->
+<section class="slide" data-quien="Santiago y Manuel · 7:30–9:00">
+  <span class="kicker">Arquitectura</span>
+  <h2>En capas, como la cátedra</h2>
+  <div class="columnas">
+    <div class="capas">
+      <div class="capa borde"><code>React + TS</code><span>pages, components, <b>useFetch</b>, AuthContext con <b>can()</b></span></div>
+      <div class="capa borde"><code>api/client.ts</code><span>el único <b>fetch</b>: token y errores</span></div>
+      <div class="capa"><code>api/</code><span>router: <b>@protected</b> y <b>permission_check</b></span></div>
+      <div class="capa"><code>services/</code><span>reglas RN y propiedad del recurso (ABC + implementación)</span></div>
+      <div class="capa"><code>reglas_*.py</code><span>funciones puras: fechas, costo, recargo</span></div>
+      <div class="capa"><code>repositories/</code><span>las consultas SQLModel, con <b>FOR UPDATE</b></span></div>
+      <div class="capa"><code>model/</code><span>tablas · PostgreSQL en Docker</span></div>
+    </div>
+    <div class="tarjeta">
+      <h3>Seguimos «confirmar»</h3>
+      <ol style="font-size:0.85em">
+        <li><code>api/transiciones.py</code> recibe el id y exige el permiso.</li>
+        <li><code>services/transiciones.py</code> valida dueño y transición, y rechaza los superpuestos.</li>
+        <li><code>repositories/transiciones.py</code> bloquea y guarda, con el historial de estados.</li>
+        <li><code>test_transiciones.py</code> · <code>test_confirmar_y_entregar</code> lo prueba.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Modelo de datos · Santiago y Manuel -->
+<section class="slide" data-quien="Santiago y Manuel">
+  <span class="kicker">Modelo de datos</span>
+  <h2>1-N, N-N pura y N-N con datos</h2>
+  <div class="columnas tres">
+    <div class="tarjeta"><h3>1-N</h3><p class="suave">Usuario → herramientas, herramienta → fotos. <code>Relationship</code> con <code>back_populates</code>.</p></div>
+    <div class="tarjeta"><h3>N-N pura</h3><p class="suave">Herramienta ↔ carrera, usuario ↔ rol ↔ permiso. Tablas de vínculo con <code>link_model</code>, como <code>UserRole</code>.</p></div>
+    <div class="tarjeta"><h3>N-N con datos</h3><p class="suave">El <b>alquiler</b> une cliente y herramienta, pero tiene fechas, montos y estado: es una entidad, como <code>Membership</code>.</p></div>
+  </div>
+  <p class="suave">Montos en <code>Decimal</code>. Fotos y constancias en la base: funcionan igual en Docker y en Vercel.</p>
+</section>
+
+<!-- 9. Decisiones · Santiago y Manuel -->
+<section class="slide" data-quien="Santiago y Manuel">
+  <span class="kicker">Decisiones técnicas</span>
+  <h2>Dónde nos apartamos de la cátedra, y por qué</h2>
+  <table>
+    <thead><tr><th>En la cátedra</th><th>En el proyecto</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Reglas en el router</td><td>En <code>services/</code>, como funciones puras</td><td>Son 11 reglas y cada una tiene su test</td></tr>
+      <tr><td>Clave del JWT en el código</td><td>En <code>.env</code></td><td>Con la clave, cualquiera firma un token</td></tr>
+      <tr><td>CORS abierto</td><td>Solo el frontend</td><td>RNF-05</td></tr>
+      <tr><td>Montos <code>int</code></td><td><code>Decimal</code></td><td><code>float</code> redondea mal</td></tr>
+      <tr><td>«Hoy» del servidor</td><td>El día de Argentina</td><td>A la noche, UTC ya es mañana</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10. Calidad · Santiago y Manuel -->
+<section class="slide oscura" data-quien="Santiago y Manuel">
+  <span class="kicker">Calidad</span>
+  <h2>Probado en cada pull request</h2>
+  <div class="columnas tres" style="flex:none">
+    <div><div class="numero">324</div><p class="suave">tests con pytest</p></div>
+    <div><div class="numero">98 %</div><p class="suave">de cobertura en services (piden 70 %)</p></div>
+    <div><div class="numero">70</div><p class="suave">pull requests, todos con CI en verde</p></div>
+  </div>
+  <ul class="suave">
+    <li>Un test por regla de negocio y por endpoint: 401, 403, 404, 409 y 422, además del camino feliz.</li>
+    <li>Seguridad: bcrypt, límite de intentos, archivos validados por contenido, constancia privada.</li>
+    <li>Rendimiento: filtros en SQL, paginación y sin N+1.</li>
+  </ul>
+</section>
+
+<!-- 11. Cierre · Fefe y Alan · 9:00–10:00 -->
+<section class="slide" data-quien="Fefe y Alan · 9:00–10:00">
+  <span class="kicker">Cierre</span>
+  <h2>Los tres usuarios, al final del recorrido</h2>
+  <div class="columnas tres">
+    <div class="tarjeta"><h3>Cliente</h3><p class="suave">Ve su alquiler <span class="chip chip-available">Finalizado</span>, lo que pagó y califica al propietario.</p></div>
+    <div class="tarjeta"><h3>Propietario</h3><p class="suave">Ve el ingreso en su historial y la reputación que suma.</p></div>
+    <div class="tarjeta"><h3>Administrador</h3><p class="suave">Una comunidad validada, con cada cambio de estado registrado.</p></div>
+  </div>
+  <p>Cómo trabajamos: un tablero con una tarjeta por tarea, una rama y un pull request por tarjeta, CI obligatorio y la IA guiada por el material de la cátedra. <b>Quien entrega, explica.</b></p>
+</section>
+
+<!-- 12. Preguntas -->
+<section class="slide oscura" data-quien="Todos">
+  <span class="kicker">Herramientas Ya</span>
+  <h1 style="margin-top:auto">¿Preguntas?</h1>
+  <p class="suave" style="margin-bottom:auto">github.com/Alanv3514/HerramientasYa-ProgIV-TPFinal · herramientas-ya.vercel.app</p>
+</section>
+
+<!-- Plan B: capturas por si falla la demo en vivo -->
+<section class="slide" data-quien="Plan B · Cliente">
+  <span class="kicker">Plan B · Cliente</span>
+  <div class="columnas">
+    <div class="figura"><img class="captura" src="../manual/03-detalle.jpg" alt="Detalle de una herramienta" /></div>
+    <div class="figura"><img class="captura" src="../manual/10-mis-alquileres.jpg" alt="Mis alquileres con sus estados" /></div>
+  </div>
+</section>
+<section class="slide" data-quien="Plan B · Propietario">
+  <span class="kicker">Plan B · Propietario</span>
+  <div class="columnas">
+    <div class="figura"><img class="captura" src="../manual/13-entregar.jpg" alt="Registrar la entrega" /></div>
+    <div class="figura"><img class="captura" src="../manual/14-devolver.jpg" alt="Registrar la devolución" /></div>
+  </div>
+</section>
+<section class="slide" data-quien="Plan B · Administración">
+  <span class="kicker">Plan B · Administración</span>
+  <div class="columnas">
+    <div class="figura"><img class="captura" src="../manual/22-admin-categorias.jpg" alt="Administrar categorías" /></div>
+    <div class="figura"><img class="captura" src="../manual/21-admin-moderar.jpg" alt="Moderar publicaciones" /></div>
+  </div>
+</section>
+
+<div class="barra" aria-hidden="true"></div>
+<div class="ayuda">← → para avanzar · F pantalla completa · Ctrl+P para PDF</div>
+
+<script>
+  // Navegación con el teclado. La diapositiva actual queda en la URL (#3), así se puede recargar sin perder el lugar.
+  const slides = [...document.querySelectorAll('.slide')]
+  const barra = document.querySelector('.barra')
+
+  for (const s of slides) {
+    const quien = document.createElement('div')
+    quien.className = 'quien'
+    quien.innerHTML = `<b>${s.dataset.quien}</b> · ${slides.indexOf(s) + 1}/${slides.length}`
+    s.append(quien)
+  }
+
+  function mostrar(n) {
+    const i = Math.max(0, Math.min(slides.length - 1, n))
+    slides.forEach((s, j) => s.classList.toggle('activa', j === i))
+    barra.style.width = `${((i + 1) / slides.length) * 100}%`
+    history.replaceState(null, '', `#${i + 1}`)
+    return i
+  }
+
+  let actual = mostrar((parseInt(location.hash.slice(1), 10) || 1) - 1)
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) actual = mostrar(actual + 1)
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) actual = mostrar(actual - 1)
+    else if (e.key === 'Home') actual = mostrar(0)
+    else if (e.key === 'End') actual = mostrar(slides.length - 1)
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+  })
+  document.addEventListener('click', (e) => { if (e.target.tagName !== 'A') actual = mostrar(actual + (e.clientX > innerWidth / 3 ? 1 : -1)) })
+</script>
+</body>
+</html>
