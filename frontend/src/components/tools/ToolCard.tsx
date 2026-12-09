@@ -19,6 +19,7 @@ export interface ToolCardData {
   deposito: string
   estado: string
   ocupada_hasta?: string | null // fin del alquiler en curso, si hay
+  foto?: string | null // dirección completa de la primera foto (#43); sin foto, la ilustración
   // Sin propietario no se muestran la reputación ni «Publicado por» (en «Mis herramientas» es quien mira).
   propietario?: { nombre: string; reputacion: number | null; calificaciones: number }
 }
@@ -28,7 +29,7 @@ interface Props {
   // La acción junto al precio. Sin ella, la tarjeta no lleva botón ahí.
   actionLabel?: string
   onAction?: () => void
-  drawing?: ToolDrawing // ilustración mientras no haya foto
+  drawing?: ToolDrawing // ilustración de reemplazo cuando no hay foto
   tone?: ToolTone
   children?: ReactNode // contenido extra al pie: avisos y acciones de quien publica
 }
@@ -42,7 +43,7 @@ export function ToolCard({
   return (
     <article className="tool-card">
       <div className="card-media">
-        <ToolArt drawing={drawing} tone={tone} />
+        {h.foto ? <img className="foto" src={h.foto} alt={`Foto de ${h.nombre}`} loading="lazy" /> : <ToolArt drawing={drawing} tone={tone} />}
         <StatusChip
           estado={h.estado}
           label={h.ocupada_hasta ? `En uso hasta ${formatearFecha(h.ocupada_hasta)}` : undefined}

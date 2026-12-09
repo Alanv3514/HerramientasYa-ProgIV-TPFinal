@@ -1,6 +1,10 @@
 // El único lugar del frontend con fetch: URL base, token, errores y 401 (paso 8 de la guía).
 const API_URL = import.meta.env.VITE_API_URL
 
+// La dirección completa de algo que sirve la API, para un <img src>: la imagen la pide el navegador,
+// no un fetch (#43). Las fotos llegan con la ruta relativa, por ejemplo «/fotos/3f2a….jpg».
+export const urlDeApi = (ruta: string) => `${API_URL}${ruta}`
+
 // Un error con el código HTTP: cada pantalla decide qué hacer (403, 409...).
 export class ApiError extends Error {
   status: number
