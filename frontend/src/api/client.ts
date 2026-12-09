@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
 }
 
@@ -41,8 +41,8 @@ function readDetail(text: string, status: number): string {
   return text || `Error ${status}`
 }
 
-// Hace el pedido y devuelve el cuerpo y los encabezados. Las pantallas usan apiFetch o apiFetchPagina.
-async function pedir<T>(path: string, options: RequestOptions): Promise<{ datos: T; headers: Headers }> {
+// Hace el pedido y devuelve la respuesta ya controlada: si no es 2xx, lanza un ApiError.
+async function responder(path: string, options: RequestOptions): Promise<Response> {
   const token = localStorage.getItem('token')
   const headers: Record<string, string> = {}
   // Con FormData (fotos, RF-08) el navegador pone el Content-Type con el boundary.
@@ -64,12 +64,19 @@ async function pedir<T>(path: string, options: RequestOptions): Promise<{ datos:
     throw new ApiError(0, 'No se pudo conectar con el servidor. Probá de nuevo en un momento.')
   }
 
-  const text = await response.text()
   if (!response.ok) {
+    const text = await response.text()
     // Con token, un 401 es una sesión vencida. Sin token, es un login fallido.
     if (response.status === 401 && token) onUnauthorized()
     throw new ApiError(response.status, readDetail(text, response.status))
   }
+  return response
+}
+
+// El cuerpo en JSON y los encabezados. Las pantallas usan apiFetch o apiFetchPagina.
+async function pedir<T>(path: string, options: RequestOptions): Promise<{ datos: T; headers: Headers }> {
+  const response = await responder(path, options)
+  const text = await response.text()
   return { datos: (text ? JSON.parse(text) : null) as T, headers: response.headers }
 }
 
@@ -83,4 +90,10 @@ export async function apiFetchPagina<T>(path: string): Promise<{ items: T[]; tot
   const { datos, headers } = await pedir<T[]>(path, {})
   const total = headers.get('X-Total-Count')
   return { items: datos, total: total === null ? datos.length : Number(total) }
+}
+
+// Un archivo privado, como la constancia (#130): un <img src> o un link no mandan el token,
+// así que se pide con fetch y la pantalla lo muestra con URL.createObjectURL.
+export async function apiFetchArchivo(path: string): Promise<Blob> {
+  return (await responder(path, {})).blob()
 }

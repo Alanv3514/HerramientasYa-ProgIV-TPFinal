@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { registrar } from '../api/auth'
 import { getCarreras } from '../api/carreras'
 import type { RolElegible } from '../api/types'
+import { CertificateInput } from '../components/certificates/CertificateInput'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../context/useAuth'
@@ -26,6 +27,7 @@ export function RegisterPage() {
   const [carreraId, setCarreraId] = useState('')
   const [legajo, setLegajo] = useState('')
   const [roles, setRoles] = useState<RolElegible[]>([])
+  const [constancia, setConstancia] = useState<File | null>(null) // #130: obligatoria
 
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,9 +50,11 @@ export function RegisterPage() {
       setFaltaRol(true)
       return
     }
+    if (!constancia) return // el campo ya muestra por qué no sirve el archivo
     setEnviando(true)
     try {
-      await registrar({ nombre, apellido, email, password, telefono, carrera_id: Number(carreraId), legajo, roles })
+      const datos = { nombre, apellido, email, password, telefono, carrera_id: Number(carreraId), legajo, roles }
+      await registrar(datos, constancia)
       setRegistrado(true)
     } catch (e) {
       // Por ejemplo, 409 «El email ya está registrado».
@@ -68,7 +72,8 @@ export function RegisterPage() {
           <span className="kicker">Cuenta creada</span>
           <h1>Tu cuenta quedó pendiente de validación</h1>
           <p>
-            Un administrador va a verificar tu carrera y tu legajo para confirmar que sos estudiante o egresado.
+            Un administrador va a revisar tu constancia, tu carrera y tu legajo para confirmar que sos estudiante o egresado.
+            Si necesita otra constancia, te lo va a decir en tu perfil.
             Mientras tanto podés ingresar y buscar herramientas, pero todavía no publicar ni pedir alquileres.
           </p>
           <Link to="/login" className="btn btn-primary btn-block">Ingresar</Link>
@@ -82,7 +87,8 @@ export function RegisterPage() {
       <span className="kicker">Herramientas Ya</span>
       <h1>Crear cuenta</h1>
       <p className="text-secondary">
-        Para estudiantes y egresados. Con tu carrera y legajo, un administrador valida que seas parte de la comunidad.
+        Para estudiantes y egresados. Con tu constancia, tu carrera y tu legajo, un administrador valida que seas parte
+        de la comunidad.
       </p>
 
       <form className="card" onSubmit={handleSubmit}>
@@ -135,6 +141,10 @@ export function RegisterPage() {
           </select>
           <ErrorMessage message={carreras.error} />
         </div>
+
+        {/* #130: la constancia es obligatoria; el ADMIN la revisa antes de validar la cuenta (RF-04). */}
+        <CertificateInput id="registro-constancia" label="Constancia de alumno regular o de egreso" required
+          onChange={setConstancia} />
 
         {/* fieldset + legend: el lector de pantalla anuncia la pregunta al entrar en cada opción. */}
         <fieldset className="field" aria-describedby={faltaRol ? 'registro-roles-error' : undefined}>

@@ -27,6 +27,12 @@ export interface Carrera {
 }
 
 // GET /me (#13). Forma acordada en el issue #13: la sesión se arma con este único pedido.
+// #130: la constancia sin el archivo. motivo_rechazo: el ADMIN pidió otra.
+export interface ConstanciaResumen {
+  subida_en: string
+  motivo_rechazo: string | null
+}
+
 export interface Me {
   id: number
   nombre: string
@@ -38,6 +44,7 @@ export interface Me {
   carrera: Carrera
   roles: string[]
   permisos: string[]
+  constancia: ConstanciaResumen | null
 }
 
 // PATCH /me (RF-03): solo estos tres datos se editan. Responde 204.
@@ -218,6 +225,7 @@ export interface UsuarioListado {
   legajo: string
   estado: EstadoUsuario
   carrera: Carrera
+  constancia: ConstanciaResumen | null
 }
 
 // GET /moderacion/herramientas y PATCH /herramientas/{id}/moderacion (RF-23).
