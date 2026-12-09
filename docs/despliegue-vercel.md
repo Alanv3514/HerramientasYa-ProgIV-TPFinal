@@ -20,9 +20,11 @@ El navegador llama a la API en el mismo dominio, así que no hay CORS entre serv
    | `DB_ENGINE` | `postgresql` |
    | `JWT_SECRET_KEY` | Una clave nueva, distinta de la de tu `.env`, como secreto (`--sensitive`) |
    | `VITE_API_URL` | `/api` (se usa al compilar el frontend) |
+   | `ADMIN_EMAIL` | El email del ADMIN de producción |
+   | `ADMIN_PASSWORD` | Su contraseña, como secreto (`--sensitive`). Cambiarla en la variable no cambia la de un ADMIN que ya existe |
 
    `CORS_ORIGIN` no hace falta: la web y la API comparten dominio.
-4. `vercel deploy`. Ojo: el **primer** deploy de un proyecto nuevo va a producción. Al iniciar, la API crea las tablas y carga roles, permisos y carreras. **No configures `SEED_DEMO`:** crearía un ADMIN con una contraseña conocida.
+4. `vercel deploy`. Ojo: el **primer** deploy de un proyecto nuevo va a producción. Al iniciar, la API crea las tablas, carga roles, permisos y carreras, y crea el ADMIN de `ADMIN_EMAIL` si todavía no existe. **No configures `SEED_DEMO`:** crearía un ADMIN con una contraseña conocida.
 5. Probar `https://<proyecto>.vercel.app/api/health` y la web.
 
 **Después:** con el repo conectado, cada push a una rama genera una vista previa, protegida con login de Vercel, y cada merge a `main` publica en producción. `.vercelignore` evita que `vercel deploy` suba el `.env`.

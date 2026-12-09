@@ -35,7 +35,7 @@ Como los tests corren en SQLite y la demo en Postgres, cualquier SQL particular 
    - `web`: el frontend.
    - Las credenciales salen de `.env` (hay un `.env.example`).
 4. **Tablas**: `create_all` al iniciar, como en la cátedra. Solo crea las tablas que faltan, no modifica las que existen. Si una tarjeta cambia columnas de una tabla existente, avisalo en el PR: en desarrollo se recrea con `docker compose down -v`. Si el grupo decide sumar Alembic, va en una tarjeta propia.
-5. **Seed**: los roles, los permisos y las carreras se crean siempre al iniciar (idempotente). Los datos de demo (usuarios de prueba, herramientas, alquileres) solo si `SEED_DEMO=true`.
+5. **Seed**: los roles, los permisos y las carreras se crean siempre al iniciar (idempotente). Los datos de demo (usuarios de prueba, herramientas, alquileres) solo si `SEED_DEMO=true`. El ADMIN por defecto, si están `ADMIN_EMAIL` y `ADMIN_PASSWORD` (#132), sin pisar uno que ya exista.
 6. **Verificar**:
    - `docker compose up --build`;
    - `docker compose exec db psql -U herramientas -d herramientas -c '\dt'` muestra las tablas;
