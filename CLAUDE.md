@@ -62,7 +62,7 @@ Seguimos la forma en que la cátedra enseñó cada tecnología. Cada una tiene s
 
 ## Reglas técnicas no negociables
 
-- Toda ruta protegida lleva `@protected` y declara su permiso con `permission_check("...")`. Las únicas públicas son registro, login, catálogo, detalle, carreras y categorías (lectura).
+- Toda ruta protegida lleva `@protected` y declara su permiso con `permission_check("...")`. Las únicas públicas son registro, login, restablecer la contraseña, catálogo, detalle, carreras y categorías (lectura).
 - Además del permiso, el servicio verifica la propiedad del recurso (`RNF-03`): un propietario solo opera sus herramientas y un cliente solo sus alquileres. Si no es el dueño, 403.
 - Las reglas de negocio (`RN-xx`) van en `services/`, en funciones puras con su test. Los routers no llevan reglas.
 - Los montos son `Decimal`, nunca `float`.

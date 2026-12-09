@@ -22,6 +22,11 @@ El navegador llama a la API en el mismo dominio, así que no hay CORS entre serv
    | `VITE_API_URL` | `/api` (se usa al compilar el frontend) |
    | `ADMIN_EMAIL` | El email del ADMIN de producción |
    | `ADMIN_PASSWORD` | Su contraseña, como secreto (`--sensitive`). Cambiarla en la variable no cambia la de un ADMIN que ya existe |
+   | `WEB_URL` | `https://<proyecto>.vercel.app`: arma el link del email para restablecer la contraseña |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM` | El servidor de email. Con Gmail: `smtp.gmail.com`, `587`, la cuenta y `Herramientas Ya <la cuenta>` |
+   | `SMTP_PASSWORD` | Con Gmail, una contraseña de aplicación (no la de la cuenta), como secreto (`--sensitive`) |
+
+   Sin `SMTP_HOST`, la API no manda el email de restablecer la contraseña y lo avisa en el log.
 
    `CORS_ORIGIN` no hace falta: la web y la API comparten dominio.
 4. `vercel deploy`. Ojo: el **primer** deploy de un proyecto nuevo va a producción. Al iniciar, la API crea las tablas, carga roles, permisos y carreras, y crea el ADMIN de `ADMIN_EMAIL` si todavía no existe. **No configures `SEED_DEMO`:** crearía un ADMIN con una contraseña conocida.

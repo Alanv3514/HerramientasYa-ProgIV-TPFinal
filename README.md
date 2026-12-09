@@ -53,6 +53,7 @@ docker compose up --build
 | --- | --- | --- |
 | `web` | Frontend (build de Vite servido con nginx) | <http://localhost:5174> |
 | `api` | Backend FastAPI | <http://localhost:8000/docs> |
+| `mailpit` | Atrapa los emails que manda la API, como el de restablecer la contraseña | <http://localhost:8025> |
 | `db` | PostgreSQL 16 | Solo dentro de Docker: `docker compose exec db psql -U herramientas` |
 
 ### Usuarios de prueba
@@ -86,11 +87,12 @@ Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan
 | Inicio, catálogo con filtros y detalle con disponibilidad | `/`, `/herramientas`, `/herramientas/:id` | Cualquiera |
 | Reputación de un usuario | `/usuarios/:id` | Cualquiera |
 | Ingresar y registrarse | `/login`, `/registro` | Sin sesión |
+| Restablecer la contraseña: pedir el link y elegir una nueva | `/recuperar-contrasena`, `/restablecer` | Sin sesión |
 | Mis alquileres: cancelar, ver el detalle y calificar | `/mis-alquileres` | Cliente |
 | Mis publicaciones: publicar, editar, fotos y estado | `/mis-herramientas` | Propietario |
 | Solicitudes: confirmar, rechazar, entregar y devolver | `/solicitudes` | Propietario |
 | Historial e ingresos | `/historial` | Cliente y propietario |
-| Mi perfil: datos, sumar un rol y mi reputación | `/perfil` | Con sesión |
+| Mi perfil: datos, constancia, sumar un rol, cambiar la contraseña y mi reputación | `/perfil` | Con sesión |
 | Administración: usuarios, categorías, carreras y publicaciones | `/admin` | ADMIN |
 
 Un usuario sin validar puede buscar y ver, pero en lugar de los botones para alquilar o publicar ve un aviso.
