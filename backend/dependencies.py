@@ -138,3 +138,7 @@ RegistroServiceDep = Annotated[RegistroServiceInterface, Depends(RegistroService
 from services.login import LoginService, LoginServiceInterface  # noqa: E402
 
 LoginServiceDep = Annotated[LoginServiceInterface, Depends(LoginService)]
+
+from services.moderacion import ModeracionService, ModeracionServiceInterface  # noqa: E402
+
+ModeracionServiceDep = Annotated[ModeracionServiceInterface, Depends(ModeracionService)]
