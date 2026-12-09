@@ -9,8 +9,13 @@ from sqlmodel import col, func, select
 from dependencies import SessionDep
 from model.alquileres import OCUPADOS, Alquiler
 from model.carreras import Carrera
-from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase, HerramientaCarrera
+from model.herramientas import EstadoHerramienta, FotoHerramienta, Herramienta, HerramientaBase, HerramientaCarrera
 from model.usuarios import EstadoUsuario, Usuario
+
+# Las fotos se cargan sin sus bytes: para armar la URL alcanza con el id y el nombre del archivo.
+FOTOS_SIN_BYTES = selectinload(Herramienta.fotos).load_only(
+    FotoHerramienta.id, FotoHerramienta.archivo, FotoHerramienta.orden
+)
 
 
 class HerramientaRepository:
@@ -24,6 +29,7 @@ class HerramientaRepository:
             .options(
                 selectinload(Herramienta.categoria),
                 selectinload(Herramienta.carreras),
+                FOTOS_SIN_BYTES,
                 selectinload(Herramienta.propietario),
             )
         )
@@ -77,6 +83,7 @@ class HerramientaRepository:
             .options(
                 selectinload(Herramienta.categoria),
                 selectinload(Herramienta.carreras),
+                FOTOS_SIN_BYTES,
                 selectinload(Herramienta.propietario),
             )
             .order_by(Herramienta.creado_en.desc(), Herramienta.id.desc())
@@ -126,6 +133,7 @@ class HerramientaRepository:
             .options(
                 selectinload(Herramienta.categoria),
                 selectinload(Herramienta.carreras),
+                FOTOS_SIN_BYTES,
             )
             .order_by(Herramienta.creado_en.desc(), Herramienta.id.desc())
             .offset(offset)

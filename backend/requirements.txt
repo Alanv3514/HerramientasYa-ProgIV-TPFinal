@@ -18,3 +18,5 @@ pytest-cov==7.1.0
 httpx==0.28.1
 ruff==0.17.6
 email-validator>=2.2,<3
+# Subida de fotos (multipart/form-data)
+python-multipart==0.0.34
