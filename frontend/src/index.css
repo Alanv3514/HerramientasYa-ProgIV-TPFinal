@@ -2049,6 +2049,16 @@ legend {
   }
 }
 
+/* Los datos fijos de Mi perfil, separados de los campos que se editan. */
+form.card > .summary {
+  margin-bottom: var(--space-4);
+}
+
+/* Una tarjeta debajo de otra en una página angosta (Mi perfil, #36). */
+.pagina-angosta > .card + .card {
+  margin-top: var(--space-6);
+}
+
 /* Fotos (#43). Una foto llena su recuadro sin deformarse: se recorta lo que sobra. */
 .foto {
   width: 100%;

@@ -9,11 +9,13 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { MyToolsPage } from './pages/MyToolsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RentalsPage } from './pages/RentalsPage'
 import { StyleGuidePage } from './pages/StyleGuidePage'
 import { ToolFormPage } from './pages/ToolFormPage'
 import { ToolDetailPage } from './pages/ToolDetailPage'
+import { UserReputationPage } from './pages/UserReputationPage'
 
 // Qué pantalla va en cada URL. Las tarjetas de cada módulo suman sus rutas acá.
 export default function App() {
@@ -29,6 +31,8 @@ export default function App() {
             <Route path="/herramientas" element={<CatalogPage />} />
             {/* Público (RF-14): el detalle también, para que el link se pueda compartir. */}
             <Route path="/herramientas/:id" element={<ToolDetailPage />} />
+            {/* Pública como GET /usuarios/{id}/reputacion (RF-21). */}
+            <Route path="/usuarios/:id" element={<UserReputationPage />} />
             {/* Dentro de Layout para que se vea el aviso «Tu sesión venció» al volver a ingresar. */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />
@@ -48,6 +52,7 @@ export default function App() {
               </Route>
               <Route path="/solicitudes" element={<RentalsPage key="propietario" como="propietario" />} />
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="/perfil" element={<ProfilePage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

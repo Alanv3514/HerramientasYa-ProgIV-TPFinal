@@ -124,7 +124,8 @@ export function ToolDetailPage() {
             <h2>Publicado por</h2>
             <p className="owner-row">
               <span className="owner-avatar" aria-hidden="true">{h.propietario.nombre.slice(0, 1)}</span>
-              <b>{propietario}</b>
+              {/* #36: su reputación completa, en la página pública. */}
+              <Link to={`/usuarios/${h.propietario.id}`}><b>{propietario}</b></Link>
               <RatingSummary {...h.reputacion_propietario} />
             </p>
             {h.reputacion_propietario.cantidad > 0 && <OwnerReviews usuarioId={h.propietario.id} />}

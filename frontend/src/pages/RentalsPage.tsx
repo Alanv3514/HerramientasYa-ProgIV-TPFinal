@@ -115,7 +115,7 @@ export function RentalsPage({ como }: { como: Parte }) {
               <span>
                 <strong>{a.herramienta.nombre}</strong><br />
                 <span className="text-secondary">
-                  {a.otra_parte.nombre} <RatingSummary {...a.reputacion_otra_parte} /> ·{' '}
+                  <Link to={`/usuarios/${a.otra_parte.id}`}>{a.otra_parte.nombre}</Link> <RatingSummary {...a.reputacion_otra_parte} /> ·{' '}
                   {formatearFecha(a.fecha_inicio)} al {formatearFecha(a.fecha_fin)} ·{' '}
                   {formatearMonto(a.costo)}
                 </span>

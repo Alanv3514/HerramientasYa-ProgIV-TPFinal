@@ -43,6 +43,8 @@ export function Navbar() {
         )}
         {can(P.GESTIONAR_SOLICITUDES) && <NavLink to="/solicitudes" onClick={closeMenu}>Solicitudes</NavLink>}
         {can(P.VALIDAR_USUARIOS) && <NavLink to="/admin" onClick={closeMenu}>Administración</NavLink>}
+        {/* En el celular el avatar no se ve: Mi perfil también va en el menú (#36). */}
+        {isAuthenticated && <NavLink to="/perfil" onClick={closeMenu}>Mi perfil</NavLink>}
         {import.meta.env.DEV && <NavLink to="/muestra" onClick={closeMenu}>Muestra de diseño</NavLink>}
         {/* Paso 12: muestra todos los botones para comprobar en la mesa que el backend responde 403. Solo en desarrollo. */}
         {import.meta.env.DEV && isAuthenticated && (
@@ -75,10 +77,11 @@ export function Navbar() {
         {isAuthenticated ? (
           <>
             {user && (
-              <span className="avatar" title={`${user.nombre} ${user.apellido}`}>
+              // El avatar lleva a Mi perfil (#36).
+              <Link to="/perfil" className="avatar" title={`Mi perfil: ${user.nombre} ${user.apellido}`} onClick={closeMenu}>
                 <span aria-hidden="true">{iniciales(user.nombre, user.apellido)}</span>
-                <span className="sr-only">Sesión de {user.nombre} {user.apellido}</span>
-              </span>
+                <span className="sr-only">Mi perfil ({user.nombre} {user.apellido})</span>
+              </Link>
             )}
             <button type="button" className="btn" onClick={salir}>Salir</button>
           </>
