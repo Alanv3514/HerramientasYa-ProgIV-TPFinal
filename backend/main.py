@@ -30,6 +30,7 @@ from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from api.transiciones import router as transiciones_router  # noqa: E402
 from config import get_settings  # noqa: E402
 from repositories.database import create_db_and_tables, engine  # noqa: E402
+from repositories.seed import seed_admin  # noqa: E402
 from seed_demo import cargar_demo  # noqa: E402
 from services.errores import (  # noqa: E402
     ConflictoError,
@@ -45,6 +46,10 @@ from services.errores import (  # noqa: E402
 async def lifespan(app: FastAPI):
     # Al iniciar crea las tablas que falten. Los tests usan TestClient(app) sin `with`, así que no corre.
     create_db_and_tables()
+    with Session(engine) as session:
+        # #132: sin un ADMIN nadie valida usuarios. Sale de ADMIN_EMAIL y ADMIN_PASSWORD del .env.
+        password = settings.admin_password.get_secret_value() if settings.admin_password else None
+        seed_admin(session, settings.admin_email, password)
     if settings.seed_demo:
         with Session(engine) as session:
             cargar_demo(session)
