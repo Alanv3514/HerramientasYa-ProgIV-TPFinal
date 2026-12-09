@@ -27,6 +27,7 @@ export function PhotoManager({ herramientaId, nombre, fotosIniciales }: Props) {
   const [preview, setPreview] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [borrando, setBorrando] = useState<number | null>(null) // el único «Confirmar borrado» abierto
+  const [quitando, setQuitando] = useState<number | null>(null) // la foto que se está borrando
   const [error, setError] = useState<string | null>(null)
   const [mensaje, setMensaje] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -74,12 +75,15 @@ export function PhotoManager({ herramientaId, nombre, fotosIniciales }: Props) {
     setBorrando(null)
     setError(null)
     setMensaje(null)
+    setQuitando(foto.id)
     try {
       await borrarFoto(herramientaId, foto.id)
       setFotos(fotos.filter((f) => f.id !== foto.id))
       setMensaje('Foto borrada.')
     } catch (e) {
       setError((e as Error).message)
+    } finally {
+      setQuitando(null)
     }
   }
 
@@ -96,13 +100,15 @@ export function PhotoManager({ herramientaId, nombre, fotosIniciales }: Props) {
             <li key={f.id}>
               <img className="foto" src={urlDeApi(f.url)} alt={`Foto ${i + 1} de ${nombre}`} />
               <div className="row">
-                <ConfirmButton
-                  label="Borrar"
-                  confirmLabel="Confirmar borrado"
-                  confirming={borrando === f.id}
-                  onConfirmingChange={(abierto) => setBorrando(abierto ? f.id : null)}
-                  onConfirm={() => quitar(f)}
-                />
+                {quitando === f.id ? <button type="button" disabled>Borrando…</button> : (
+                  <ConfirmButton
+                    label="Borrar"
+                    confirmLabel="Confirmar borrado"
+                    confirming={borrando === f.id}
+                    onConfirmingChange={(abierto) => setBorrando(abierto ? f.id : null)}
+                    onConfirm={() => quitar(f)}
+                  />
+                )}
               </div>
             </li>
           ))}

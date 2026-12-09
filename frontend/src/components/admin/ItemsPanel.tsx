@@ -22,13 +22,16 @@ interface Props {
   nombre: string // en singular y minúscula: «categoría», «carrera»
   conDescripcion?: boolean
   maxNombre: number // el mismo límite que el backend: 60 en categorías, 80 en carreras
+  ejemplo: string // el placeholder del nombre, por ejemplo «Ej.: Medición»
   cargar: () => Promise<Item[]>
   crear: (datos: ItemDatos) => Promise<unknown>
   editar: (id: number, datos: ItemDatos) => Promise<unknown>
   borrar: (id: number) => Promise<unknown>
 }
 
-export function ItemsPanel({ nombre, conDescripcion = false, maxNombre, cargar, crear, editar, borrar }: Props) {
+export function ItemsPanel(
+  { nombre, conDescripcion = false, maxNombre, ejemplo, cargar, crear, editar, borrar }: Props,
+) {
   const { data, error, loading, reload } = useFetch(cargar, [])
   const [editando, setEditando] = useState<number | null>(null)
   const [borrando, setBorrando] = useState<number | null>(null) // el único «Confirmar borrado» abierto
@@ -55,6 +58,7 @@ export function ItemsPanel({ nombre, conDescripcion = false, maxNombre, cargar, 
         idBase={`nueva-${nombre}`}
         conDescripcion={conDescripcion}
         maxNombre={maxNombre}
+        ejemplo={ejemplo}
         submitLabel={`Agregar ${nombre}`}
         onSubmit={async (datos) => {
           await crear(datos)
@@ -130,6 +134,7 @@ interface ItemFormProps {
   idBase: string
   conDescripcion: boolean
   maxNombre: number
+  ejemplo?: string // solo en el alta: al editar, el campo ya tiene el nombre
   inicial?: Item
   submitLabel: string
   onSubmit: (datos: ItemDatos) => Promise<void>
@@ -137,7 +142,9 @@ interface ItemFormProps {
 }
 
 // El mismo formulario sirve para el alta y para editar una fila.
-function ItemForm({ idBase, conDescripcion, maxNombre, inicial, submitLabel, onSubmit, onCancel }: ItemFormProps) {
+function ItemForm(
+  { idBase, conDescripcion, maxNombre, ejemplo, inicial, submitLabel, onSubmit, onCancel }: ItemFormProps,
+) {
   const [nombreItem, setNombreItem] = useState(inicial?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -170,13 +177,15 @@ function ItemForm({ idBase, conDescripcion, maxNombre, inicial, submitLabel, onS
           required
           minLength={2}
           maxLength={maxNombre}
+          placeholder={ejemplo}
           onChange={(event) => setNombreItem(event.target.value)}
         />
       </div>
       {conDescripcion && (
         <div className="field">
           <label htmlFor={`${idBase}-descripcion`}>Descripción (opcional)</label>
-          <input id={`${idBase}-descripcion`} value={descripcion} onChange={(event) => setDescripcion(event.target.value)} />
+          <input id={`${idBase}-descripcion`} value={descripcion}
+            placeholder="Ej.: Instrumentos para medir tensión y corriente" onChange={(event) => setDescripcion(event.target.value)} />
         </div>
       )}
       <div className="row">

@@ -61,6 +61,7 @@ export function AdminPage() {
           nombre="categoría"
           conDescripcion
           maxNombre={60}
+          ejemplo="Ej.: Medición"
           cargar={getCategorias}
           crear={crearCategoria}
           editar={editarCategoria}
@@ -72,6 +73,7 @@ export function AdminPage() {
           key="carreras"
           nombre="carrera"
           maxNombre={80}
+          ejemplo="Ej.: Ingeniería Mecánica"
           cargar={getCarreras}
           crear={(datos) => crearCarrera(datos.nombre)}
           editar={(id, datos) => editarCarrera(id, datos.nombre)}
