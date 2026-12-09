@@ -2049,6 +2049,96 @@ legend {
   }
 }
 
+/* Historial (#38). Mobile-first: cada fila es una tarjeta y la celda dice qué es (data-label).
+   Desde 821 px, una tabla común. */
+.tabla {
+  width: 100%;
+  margin-top: var(--space-5);
+  border-collapse: collapse;
+}
+
+.tabla thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tabla tr {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  display: block;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.tabla td {
+  padding: 4px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: right;
+}
+
+.tabla td::before {
+  content: attr(data-label);
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+}
+
+.tabla .numero {
+  font-family: var(--font-mono);
+}
+
+@media (min-width: 821px) {
+  .tabla {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+  }
+
+  .tabla thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .tabla tr {
+    margin: 0;
+    padding: 0;
+    display: table-row;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding: 12px var(--space-4);
+    display: table-cell;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+  }
+
+  .tabla th {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .tabla td::before {
+    content: none;
+  }
+
+  .tabla .numero {
+    text-align: right;
+  }
+}
+
 /* Los datos fijos de Mi perfil, separados de los campos que se editan. */
 form.card > .summary {
   margin-bottom: var(--space-4);

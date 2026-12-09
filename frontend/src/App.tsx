@@ -5,6 +5,7 @@ import { ValidatedRoute } from './components/layout/ValidatedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { AdminPage } from './pages/AdminPage'
 import { CatalogPage } from './pages/CatalogPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { MyToolsPage } from './pages/MyToolsPage'
@@ -53,6 +54,7 @@ export default function App() {
               <Route path="/solicitudes" element={<RentalsPage key="propietario" como="propietario" />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/perfil" element={<ProfilePage />} />
+              <Route path="/historial" element={<HistoryPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
