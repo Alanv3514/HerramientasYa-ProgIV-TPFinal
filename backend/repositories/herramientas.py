@@ -133,6 +133,29 @@ class HerramientaRepository:
         )
         return self.session.exec(statement).all()
 
+    def fetch_para_moderar(self, oculta: bool | None, q: str | None, offset: int, limit: int) -> Sequence[Herramienta]:
+        # RF-23: el ADMIN ve todas, también las ocultas, que el catálogo no muestra.
+        statement = (
+            select(Herramienta)
+            .options(selectinload(Herramienta.propietario), selectinload(Herramienta.categoria))
+            .order_by(Herramienta.creado_en.desc(), Herramienta.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        if oculta is not None:
+            statement = statement.where(Herramienta.oculta.is_(oculta))
+        if q:
+            statement = statement.where(Herramienta.nombre.icontains(q, autoescape=True))
+        return self.session.exec(statement).all()
+
+    def update_moderacion(self, herramienta: Herramienta, oculta: bool, motivo: str | None) -> Herramienta:
+        herramienta.oculta = oculta
+        herramienta.motivo_oculta = motivo
+        self.session.add(herramienta)
+        self.session.commit()
+        self.session.refresh(herramienta)
+        return herramienta
+
     def contar_por_categoria(self, categoria_id: int) -> int:
         statement = select(func.count()).select_from(Herramienta).where(Herramienta.categoria_id == categoria_id)
         return self.session.exec(statement).one()

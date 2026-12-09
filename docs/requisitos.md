@@ -195,7 +195,8 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 | `GET /herramientas/{id}` | Detalle con fechas ocupadas | público |
 | `POST /herramientas`, `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
 | `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Fotos | PROPIETARIO dueño |
-| `PATCH /herramientas/{id}/moderacion` | Ocultar o mostrar | ADMIN |
+| `PATCH /herramientas/{id}/moderacion` | Ocultar (con motivo) o mostrar | ADMIN |
+| `GET /moderacion/herramientas?oculta=&q=&offset=&limit=` | Todas las publicaciones, también las ocultas, para moderarlas | ADMIN |
 | `GET /me/herramientas?offset=&limit=` | Mis herramientas con solicitudes pendientes | PROPIETARIO |
 | `POST /alquileres` | Solicitar | CLIENTE validado |
 | `GET /alquileres?como=cliente\|propietario&estado=` | Mis alquileres | autenticado |
