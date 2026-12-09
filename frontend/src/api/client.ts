@@ -41,7 +41,8 @@ function readDetail(text: string, status: number): string {
   return text || `Error ${status}`
 }
 
-export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+// Hace el pedido y devuelve el cuerpo y los encabezados. Las pantallas usan apiFetch o apiFetchPagina.
+async function pedir<T>(path: string, options: RequestOptions): Promise<{ datos: T; headers: Headers }> {
   const token = localStorage.getItem('token')
   const headers: Record<string, string> = {}
   // Con FormData (fotos, RF-08) el navegador pone el Content-Type con el boundary.
@@ -69,5 +70,17 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     if (response.status === 401 && token) onUnauthorized()
     throw new ApiError(response.status, readDetail(text, response.status))
   }
-  return (text ? JSON.parse(text) : null) as T
+  return { datos: (text ? JSON.parse(text) : null) as T, headers: response.headers }
+}
+
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return (await pedir<T>(path, options)).datos
+}
+
+// Un listado que manda el total de resultados en el encabezado X-Total-Count (#84), para mostrar
+// «N resultados» y las páginas. Sin el encabezado, el total es lo que llegó.
+export async function apiFetchPagina<T>(path: string): Promise<{ items: T[]; total: number }> {
+  const { datos, headers } = await pedir<T[]>(path, {})
+  const total = headers.get('X-Total-Count')
+  return { items: datos, total: total === null ? datos.length : Number(total) }
 }

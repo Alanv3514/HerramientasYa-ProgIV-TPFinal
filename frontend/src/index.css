@@ -1395,7 +1395,22 @@ textarea[aria-invalid='true'] {
   margin: var(--space-5) 0 var(--space-6);
 }
 
-/* Anterior / Página N / Siguiente, centrado abajo de la grilla (RNF-07). */
+/* Seis filtros: en pantallas anchas, dos filas de tres, para que ninguno quede solo en una fila (#85). */
+@media (min-width: 821px) {
+  .filtros .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* «N herramientas» arriba de la grilla del catálogo (#84). */
+.resultados {
+  margin: 0 0 var(--space-4);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Anterior / Página N de M / Siguiente, centrado abajo de la grilla (RNF-07). */
 .paginacion {
   margin-top: var(--space-6);
   display: flex;
