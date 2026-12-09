@@ -40,6 +40,13 @@ export interface Me {
   permisos: string[]
 }
 
+// PATCH /me (RF-03): solo estos tres datos se editan. Responde 204.
+export interface PerfilRequest {
+  nombre: string
+  apellido: string
+  telefono: string
+}
+
 // Roles que se eligen al registrarse (RF-01). ADMIN no se elige: lo asigna otro admin.
 export type RolElegible = 'CLIENTE' | 'PROPIETARIO'
 
@@ -87,6 +94,7 @@ export interface Resena {
 }
 
 export interface Reputacion {
+  usuario: { id: number; nombre: string; apellido: string } // #36: sin email ni teléfono
   como_propietario: Promedio
   como_cliente: Promedio
   resenas: Resena[]

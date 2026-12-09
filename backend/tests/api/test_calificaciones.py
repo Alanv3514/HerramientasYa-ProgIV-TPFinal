@@ -106,6 +106,7 @@ def test_reputacion_promedia_por_rol_y_trae_las_ultimas_cinco(client, alquilar, 
     assert [r["puntaje"] for r in reputacion["resenas"]] == [4, 4, 4, 5, 5]  # de la más nueva a la más vieja
     assert set(reputacion["resenas"][0]) == {"puntaje", "comentario", "fecha", "rol_calificado", "autor"}
     assert reputacion["resenas"][0]["autor"] == "cliente"
+    assert set(reputacion["usuario"]) == {"id", "nombre", "apellido"}  # #36: sin email ni teléfono
 
 
 def test_reputacion_de_un_usuario_inexistente_devuelve_404(client, seed):

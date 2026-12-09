@@ -6,6 +6,7 @@ from dependencies import AlquilerRepositoryDep, CalificacionRepositoryDep
 from model import permisos as P
 from model.alquileres import Alquiler, EstadoAlquiler
 from model.calificaciones import Calificacion, CalificacionBase
+from model.usuarios import Usuario
 from services.errores import ConflictoError, NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
 
 ULTIMAS_RESENAS = 5  # RF-21
@@ -13,6 +14,7 @@ ULTIMAS_RESENAS = 5  # RF-21
 
 @dataclass(frozen=True)
 class Reputacion:
+    usuario: Usuario  # #36: la página pública dice de quién es
     promedios: dict[str, tuple[float, int]]  # rol → (promedio, cantidad)
     resenas: Sequence[tuple[Calificacion, str]]  # cada una con el nombre de su autor
 
@@ -65,9 +67,10 @@ class CalificacionService(CalificacionServiceInterface):
         return creada
 
     def reputacion(self, usuario_id: int) -> Reputacion:
-        if not self.repo.existe_usuario(usuario_id):
+        usuario = self.repo.get_usuario(usuario_id)
+        if usuario is None:
             raise NoEncontradoError("Usuario no encontrado")
-        return Reputacion(self.repo.promedios(usuario_id), self.repo.ultimas(usuario_id, ULTIMAS_RESENAS))
+        return Reputacion(usuario, self.repo.promedios(usuario_id), self.repo.ultimas(usuario_id, ULTIMAS_RESENAS))
 
     def promedios_de(self, usuario_ids: Collection[int], rol: str) -> dict[int, tuple[float, int]]:
         # Los que no tienen calificaciones en ese rol no aparecen en el resultado.

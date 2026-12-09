@@ -33,7 +33,15 @@ class ResenaResponse(BaseModel):
     autor: str  # solo el nombre: la ruta es pública
 
 
+# Solo el nombre: la ruta es pública. Sin email, teléfono ni legajo.
+class UsuarioPublico(BaseModel):
+    id: int
+    nombre: str
+    apellido: str
+
+
 class ReputacionResponse(BaseModel):
+    usuario: UsuarioPublico
     como_propietario: PromedioResponse
     como_cliente: PromedioResponse
     resenas: list[ResenaResponse]
