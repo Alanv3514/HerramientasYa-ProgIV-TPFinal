@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     # #132: el ADMIN por defecto. Sin estas dos, no se crea; SecretStr evita que la contraseña salga en un print.
     admin_email: EmailStr | None = None
     admin_password: SecretStr | None = None
+    # #129: el email para restablecer la contraseña. Sin SMTP_HOST no se envía (queda un aviso en el log).
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True  # Mailpit no usa TLS: SMTP_STARTTLS=false
+    smtp_from: str = "Herramientas Ya <no-responder@herramientasya.local>"
+    web_url: str = "http://localhost:5174"  # dónde está el frontend: arma el link del email
 
 
 @lru_cache

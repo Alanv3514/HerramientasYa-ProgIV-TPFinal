@@ -10,6 +10,7 @@ from model import (  # noqa: F401
     categorias,
     constancias,
     herramientas,
+    restablecimientos,
     usuarios,
 )
 from repositories.seed import seed_carreras, seed_roles_y_permisos

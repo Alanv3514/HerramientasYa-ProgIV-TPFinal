@@ -26,6 +26,7 @@ from api import (  # noqa: E402
     moderacion,
     perfil,
     registro,
+    restablecimientos,
 )
 from api.middlewares.auth import JWTAuthMW  # noqa: E402
 from api.transiciones import router as transiciones_router  # noqa: E402
@@ -101,3 +102,4 @@ app.include_router(historial.router)
 app.include_router(moderacion.router)
 app.include_router(fotos.router)
 app.include_router(constancias.router)
+app.include_router(restablecimientos.router)

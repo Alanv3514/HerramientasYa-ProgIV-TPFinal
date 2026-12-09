@@ -47,6 +47,8 @@ La lista completa, para probarlas, está en <http://localhost:8000/docs>. El con
 | `GET /me/constancia`, `PUT /me/constancia` | Ver la propia constancia y, solo con la cuenta `PENDIENTE`, subir otra (campo `constancia`). Se responde con `Cache-Control: no-store` |
 | `GET /usuarios/{id}/constancia`, `POST /usuarios/{id}/constancia/rechazo` | Solo ADMIN. Pedir otra lleva `{"motivo": "..."}`; la cuenta sigue `PENDIENTE` y el usuario ve el motivo en `GET /me` |
 | `POST /auth/login` | Devuelve el token. En las rutas privadas va en el encabezado `Authorization: Bearer <token>` |
+| `POST /auth/password/olvido`, `POST /auth/password/restablecer` | Públicas (#129). La primera siempre responde 202 con el mismo mensaje y manda el email con el link (`WEB_URL/restablecer?token=...`) por el SMTP del `.env`; 5 pedidos cada 15 minutos por IP. La segunda recibe `{"token", "password"}` y devuelve un token, como el login |
+| `PUT /me/password` | `{"actual", "nueva"}`, 204. Si la actual no coincide, 400 |
 | `GET /me`, `PATCH /me`, `POST /me/roles` | El perfil trae los permisos y `constancia` (fecha y motivo de rechazo, sin el archivo). Solo se editan nombre, apellido y teléfono. Se puede sumar el rol `CLIENTE` o `PROPIETARIO` |
 | `GET /usuarios`, `PATCH /usuarios/{id}/estado` | Solo ADMIN. El motivo es obligatorio al suspender o reactivar. También responden en `/users` |
 | `GET /alquileres?como=cliente\|propietario` | Solo los propios. `calificado` dice si quien mira ya calificó. `reputacion_otra_parte`: el cliente como cliente, o el propietario como propietario |

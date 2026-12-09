@@ -158,3 +158,20 @@ ConstanciaServiceDep = Annotated[ConstanciaServiceInterface, Depends(ConstanciaS
 from services.moderacion import ModeracionService, ModeracionServiceInterface  # noqa: E402
 
 ModeracionServiceDep = Annotated[ModeracionServiceInterface, Depends(ModeracionService)]
+
+from repositories.restablecimientos import RestablecimientoRepository  # noqa: E402
+
+RestablecimientoRepositoryDep = Annotated[RestablecimientoRepository, Depends(RestablecimientoRepository)]
+
+from services.restablecimientos import RestablecimientoService, RestablecimientoServiceInterface  # noqa: E402
+
+RestablecimientoServiceDep = Annotated[RestablecimientoServiceInterface, Depends(RestablecimientoService)]
+
+from utils.email import EnviadorEmail  # noqa: E402
+
+
+def get_enviador() -> EnviadorEmail:
+    return EnviadorEmail(get_settings())
+
+
+EnviadorDep = Annotated[EnviadorEmail, Depends(get_enviador)]  # los tests lo cambian por uno que no envía
