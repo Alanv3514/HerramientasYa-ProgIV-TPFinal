@@ -36,7 +36,8 @@ function aTarjeta(h: HerramientaCatalogo): ToolCardData {
     deposito: h.deposito,
     estado: 'ACTIVA',
     foto: h.fotos[0] ? urlDeApi(h.fotos[0].url) : null, // RF-12: la primera foto
-    propietario: { nombre: `${h.propietario.nombre} ${h.propietario.apellido}`, reputacion: null, calificaciones: 0 },
+    propietario: { nombre: `${h.propietario.nombre} ${h.propietario.apellido}`, reputacion: h.reputacion_propietario.promedio,
+      calificaciones: h.reputacion_propietario.cantidad },
   }
 }
 

@@ -71,6 +71,27 @@ export interface Foto {
   url: string
 }
 
+// Promedio y cantidad de calificaciones en un rol (RF-21). promedio es null si todavía no tiene.
+export interface Promedio {
+  promedio: number | null
+  cantidad: number
+}
+
+// GET /usuarios/{id}/reputacion (RF-21): pública, con las últimas 5 reseñas de cualquier rol.
+export interface Resena {
+  puntaje: number
+  comentario: string | null
+  fecha: string
+  rol_calificado: 'PROPIETARIO' | 'CLIENTE'
+  autor: string // solo el nombre
+}
+
+export interface Reputacion {
+  como_propietario: Promedio
+  como_cliente: Promedio
+  resenas: Resena[]
+}
+
 // GET /herramientas (RF-12). El propietario llega sin email ni teléfono.
 export interface HerramientaCatalogo {
   id: number
@@ -84,6 +105,7 @@ export interface HerramientaCatalogo {
   carreras: Carrera[]
   propietario: { id: number; nombre: string; apellido: string }
   fotos: Foto[] // en orden: la primera es la de portada
+  reputacion_propietario: Promedio // #37
 }
 
 // GET /herramientas/{id} (RF-14): un rango ocupado por un alquiler activo, desde hoy. Fechas "aaaa-mm-dd".
@@ -159,6 +181,7 @@ export interface AlquilerListado {
   herramienta: { id: number; nombre: string }
   otra_parte: { id: number; nombre: string }
   calificado: boolean // si quien mira ya calificó a la otra parte (RN-09)
+  reputacion_otra_parte: Promedio // #37: el cliente como cliente, o el propietario como propietario
 }
 
 // GET /alquileres/{id}. Lo de la devolución llega en null hasta que el alquiler está FINALIZADO (RF-18).

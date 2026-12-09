@@ -10,6 +10,7 @@ import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { RentalDetailModal } from '../components/rentals/RentalDetailModal'
 import { RatingModal } from '../components/reviews/RatingModal'
+import { RatingSummary } from '../components/reviews/RatingSummary'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { StatusChip } from '../components/ui/StatusChip'
 import { useAuth } from '../context/useAuth'
@@ -114,7 +115,8 @@ export function RentalsPage({ como }: { como: Parte }) {
               <span>
                 <strong>{a.herramienta.nombre}</strong><br />
                 <span className="text-secondary">
-                  {a.otra_parte.nombre} · {formatearFecha(a.fecha_inicio)} al {formatearFecha(a.fecha_fin)} ·{' '}
+                  {a.otra_parte.nombre} <RatingSummary {...a.reputacion_otra_parte} /> ·{' '}
+                  {formatearFecha(a.fecha_inicio)} al {formatearFecha(a.fecha_fin)} ·{' '}
                   {formatearMonto(a.costo)}
                 </span>
               </span>
