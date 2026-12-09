@@ -42,6 +42,10 @@ export function Navbar() {
           <NavLink to="/mis-herramientas" onClick={closeMenu}>Mis publicaciones</NavLink>
         )}
         {can(P.GESTIONAR_SOLICITUDES) && <NavLink to="/solicitudes" onClick={closeMenu}>Solicitudes</NavLink>}
+        {/* RF-22: cualquiera con sesión ve su historial; el ADMIN no alquila, así que no lo necesita. */}
+        {(can(P.SOLICITAR_ALQUILERES) || can(P.PUBLICAR_HERRAMIENTAS)) && (
+          <NavLink to="/historial" onClick={closeMenu}>Historial</NavLink>
+        )}
         {can(P.VALIDAR_USUARIOS) && <NavLink to="/admin" onClick={closeMenu}>Administración</NavLink>}
         {/* En el celular el avatar no se ve: Mi perfil también va en el menú (#36). */}
         {isAuthenticated && <NavLink to="/perfil" onClick={closeMenu}>Mi perfil</NavLink>}

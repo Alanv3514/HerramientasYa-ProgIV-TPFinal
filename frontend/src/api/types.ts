@@ -230,3 +230,22 @@ export interface HerramientaModerada {
   categoria: { id: number; nombre: string }
   propietario: { id: number; nombre: string; apellido: string }
 }
+
+// GET /me/historial?como= (RF-22): los alquileres FINALIZADOS. total y cantidad son de todos, no de la página.
+export interface AlquilerFinalizado {
+  id: number
+  fecha_inicio: string
+  fecha_fin: string
+  fecha_devolucion: string
+  dias: number
+  costo: string
+  recargo: string
+  herramienta: { id: number; nombre: string }
+  otra_parte: { id: number; nombre: string }
+}
+
+export interface Historial {
+  total: string // costo más recargo, sin el depósito
+  cantidad: number
+  alquileres: AlquilerFinalizado[]
+}
