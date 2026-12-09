@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
+from api.model.calificaciones import PromedioResponse
 from api.model.herramientas import (
     CreateHerramientaRequest,
     CreateHerramientaResponse,
@@ -16,7 +17,7 @@ from api.model.herramientas import (
     UpdateHerramientaRequest,
 )
 from api.permisos import permission_check, usuario_habilitado
-from dependencies import CurrentUserIdDep, HerramientaServiceDep, OptionalUserDep
+from dependencies import CalificacionServiceDep, CurrentUserIdDep, HerramientaServiceDep, OptionalUserDep
 from model import permisos as P
 from model.herramientas import Herramienta, HerramientaBase
 from services.herramientas import RangoFechas
@@ -50,6 +51,7 @@ RangoFechasDep = Annotated[RangoFechas | None, Depends(rango_disponibilidad)]
 def get_catalogo(
     response: Response,
     service: HerramientaServiceDep,
+    calificaciones: CalificacionServiceDep,
     rango: RangoFechasDep,
     q: str | None = None,
     categoria: int | None = None,
@@ -58,7 +60,7 @@ def get_catalogo(
     precio_max: Annotated[Decimal | None, Query(alias="max")] = None,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> Sequence[Herramienta]:
+) -> list[HerramientaCatalogoResponse]:
     pagina = service.get_catalogo(
         q=q,
         categoria_id=categoria,
@@ -71,16 +73,26 @@ def get_catalogo(
     )
     # #84: el total va en un encabezado para no cambiar el contrato, que sigue siendo una lista.
     response.headers["X-Total-Count"] = str(pagina.total)
-    return pagina.herramientas
+    # #37: la reputación de los propietarios de toda la página, en una sola consulta (RNF-09).
+    reputaciones = calificaciones.promedios_de({h.propietario_id for h in pagina.herramientas}, P.PROPIETARIO)
+    return [
+        HerramientaCatalogoResponse.desde(h, PromedioResponse.desde(reputaciones.get(h.propietario_id)))
+        for h in pagina.herramientas
+    ]
 
 
 # Público (RF-14): detalle con fechas ocupadas. Si está oculta, solo la ve el dueño (RF-23).
 @router.get("/herramientas/{herramienta_id}", response_model=HerramientaDetalleResponse)
 def get_detalle(
-    herramienta_id: int, service: HerramientaServiceDep, usuario: OptionalUserDep
+    herramienta_id: int,
+    service: HerramientaServiceDep,
+    calificaciones: CalificacionServiceDep,
+    usuario: OptionalUserDep,
 ) -> HerramientaDetalleResponse:
     detalle = service.get_detalle(herramienta_id, usuario.id if usuario else None)
-    return HerramientaDetalleResponse.desde(detalle.herramienta, detalle.ocupados)
+    propietario_id = detalle.herramienta.propietario_id
+    reputacion = calificaciones.promedios_de([propietario_id], P.PROPIETARIO).get(propietario_id)
+    return HerramientaDetalleResponse.desde(detalle.herramienta, detalle.ocupados, PromedioResponse.desde(reputacion))
 
 
 # RF-11: las propias, incluidas inactivas y ocultas. Paginado (RNF-07).

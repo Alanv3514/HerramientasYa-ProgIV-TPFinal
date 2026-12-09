@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { EstadoUsuario, Me, UsuarioListado } from './types'
+import type { EstadoUsuario, Me, Reputacion, UsuarioListado } from './types'
 
 export const getMe = () => apiFetch<Me>('/me')
 
@@ -14,3 +14,6 @@ export const getUsuarios = (estado: EstadoUsuario | '', offset: number, limit: n
 // Responde 204, sin cuerpo.
 export const cambiarEstadoUsuario = (id: number, estado: EstadoUsuario, motivo?: string) =>
   apiFetch<null>(`/usuarios/${id}/estado`, { method: 'PATCH', body: { estado, motivo } })
+
+// GET /usuarios/{id}/reputacion: pública (RF-21). 404 si el usuario no existe.
+export const getReputacion = (id: number) => apiFetch<Reputacion>(`/usuarios/${id}/reputacion`)

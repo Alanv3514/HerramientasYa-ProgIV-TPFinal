@@ -228,4 +228,4 @@ def test_catalogo_no_tiene_n_plus_1(client, session, admin, propietario):
     con_una = contar_selects()
     crear(19)
     con_veinte = contar_selects()
-    assert con_una == con_veinte == 6  # total, catálogo, categoría, carreras, propietario y fotos
+    assert con_una == con_veinte == 7  # total, catálogo, categoría, carreras, propietario, fotos y reputación

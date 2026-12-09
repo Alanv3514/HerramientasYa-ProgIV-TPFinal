@@ -11,8 +11,9 @@ from api.model.alquileres import (
     ReferenciaResponse,
     SolicitudAlquiler,
 )
+from api.model.calificaciones import PromedioResponse
 from api.permisos import permission_check, usuario_habilitado
-from dependencies import AlquilerServiceDep, CurrentUserIdDep
+from dependencies import AlquilerServiceDep, CalificacionServiceDep, CurrentUserIdDep
 from model import permisos as P
 from model.alquileres import Alquiler, EstadoAlquiler
 
@@ -36,6 +37,7 @@ def detalle(alquiler_id: int, servicio: AlquilerServiceDep, me: CurrentUserIdDep
 @protected
 def listar(
     servicio: AlquilerServiceDep,
+    calificaciones: CalificacionServiceDep,
     me: CurrentUserIdDep,
     como: Literal["cliente", "propietario"],
     estado: EstadoAlquiler | None = None,
@@ -43,12 +45,16 @@ def listar(
     limit: int = Query(20, ge=1, le=100),
 ):
     filas = servicio.listar_propios(me, como, estado, offset, limit)
+    # #37: la reputación de la otra parte en el rol que cumple: al propietario le importa el cliente como cliente.
+    rol = P.CLIENTE if como == "propietario" else P.PROPIETARIO
+    reputaciones = calificaciones.promedios_de({fila[2] for fila in filas}, rol)
     return [
         AlquilerListado(
             **a.model_dump(),
             herramienta=ReferenciaResponse(id=a.herramienta_id, nombre=h),
             otra_parte=ReferenciaResponse(id=parte_id, nombre=nombre),
             calificado=calificado,
+            reputacion_otra_parte=PromedioResponse.desde(reputaciones.get(parte_id)),
         )
         for a, h, parte_id, nombre, calificado in filas
     ]

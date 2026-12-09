@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from dependencies import AlquilerRepositoryDep, CalificacionRepositoryDep
@@ -35,6 +35,9 @@ class CalificacionServiceInterface(ABC):
     @abstractmethod
     def reputacion(self, usuario_id: int) -> Reputacion: ...
 
+    @abstractmethod
+    def promedios_de(self, usuario_ids: Collection[int], rol: str) -> dict[int, tuple[float, int]]: ...
+
 
 class CalificacionService(CalificacionServiceInterface):
     def __init__(self, repo: CalificacionRepositoryDep, alquileres: AlquilerRepositoryDep):
@@ -65,3 +68,7 @@ class CalificacionService(CalificacionServiceInterface):
         if not self.repo.existe_usuario(usuario_id):
             raise NoEncontradoError("Usuario no encontrado")
         return Reputacion(self.repo.promedios(usuario_id), self.repo.ultimas(usuario_id, ULTIMAS_RESENAS))
+
+    def promedios_de(self, usuario_ids: Collection[int], rol: str) -> dict[int, tuple[float, int]]:
+        # Los que no tienen calificaciones en ese rol no aparecen en el resultado.
+        return self.repo.promedios_de(usuario_ids, rol)

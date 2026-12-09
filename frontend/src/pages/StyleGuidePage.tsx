@@ -86,7 +86,7 @@ function Code({ children }: { children: string }) {
 const EJEMPLO_ALQUILER: AlquilerListado = {
   id: 1, estado: 'FINALIZADO', fecha_inicio: '2026-12-03', fecha_fin: '2026-12-05', dias: 3, costo: '4500.00',
   deposito: '3000.00', herramienta: { id: 1, nombre: 'Multímetro (ejemplo)' }, otra_parte: { id: 2, nombre: 'Cliente de ejemplo' },
-  calificado: false,
+  calificado: false, reputacion_otra_parte: { promedio: 4.5, cantidad: 2 },
 }
 
 export function StyleGuidePage() {

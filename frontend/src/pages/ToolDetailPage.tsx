@@ -1,5 +1,5 @@
 // Detalle público de una herramienta (RF-14): todo lo que hay que saber antes de pedirla.
-// Hay lugares reservados que se completan en otras tarjetas: fotos (#43), y reputación y reseñas (#37).
+// Con las fotos (#43) y la reputación del propietario con sus últimas reseñas (#37).
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { solicitarAlquiler } from '../api/alquileres'
@@ -7,6 +7,7 @@ import { ApiError } from '../api/client'
 import { getHerramienta } from '../api/herramientas'
 import { P } from '../api/permisos'
 import type { HerramientaDetalle, RangoOcupado } from '../api/types'
+import { getReputacion } from '../api/usuarios'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
@@ -15,6 +16,8 @@ import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
 import { PhotoGallery } from '../components/tools/PhotoGallery'
 import { ToolArt } from '../components/tools/ToolArt'
 import { toolArtFor } from '../components/tools/toolArtFor'
+import { RatingSummary } from '../components/reviews/RatingSummary'
+import { ReviewList } from '../components/reviews/ReviewList'
 import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 import { formatearConservacion, formatearFecha, formatearMonto } from '../utils/formato'
@@ -122,9 +125,9 @@ export function ToolDetailPage() {
             <p className="owner-row">
               <span className="owner-avatar" aria-hidden="true">{h.propietario.nombre.slice(0, 1)}</span>
               <b>{propietario}</b>
+              <RatingSummary {...h.reputacion_propietario} />
             </p>
-            {/* #37: reputación y últimas reseñas del propietario (GET /usuarios/{id}/reputacion). */}
-            <p className="text-secondary">Todavía no tiene calificaciones.</p>
+            {h.reputacion_propietario.cantidad > 0 && <OwnerReviews usuarioId={h.propietario.id} />}
           </div>
         </aside>
 
@@ -149,6 +152,20 @@ export function ToolDetailPage() {
         </div>
       </div>
     </section>
+  )
+}
+
+// #37: las últimas reseñas que recibió como propietario. La reputación es pública (RF-21).
+function OwnerReviews({ usuarioId }: { usuarioId: number }) {
+  const { data, error } = useFetch(() => getReputacion(usuarioId), [usuarioId])
+  const resenas = data?.resenas.filter((r) => r.rol_calificado === 'PROPIETARIO') ?? []
+  if (error) return <ErrorMessage message={error} />
+  if (resenas.length === 0) return null
+  return (
+    <>
+      <h3>Últimas reseñas</h3>
+      <ReviewList resenas={resenas} />
+    </>
   )
 }
 

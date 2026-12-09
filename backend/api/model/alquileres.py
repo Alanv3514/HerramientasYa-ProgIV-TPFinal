@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
+from api.model.calificaciones import PromedioResponse
 from model.alquileres import EstadoAlquiler
 
 
@@ -59,3 +60,4 @@ class AlquilerListado(BaseModel):
     herramienta: ReferenciaResponse
     otra_parte: ReferenciaResponse
     calificado: bool  # si quien mira ya calificó a la otra parte (RN-09)
+    reputacion_otra_parte: PromedioResponse  # #37: el cliente como cliente, o el propietario como propietario
