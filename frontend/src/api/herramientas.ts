@@ -4,6 +4,7 @@ import type {
   CreatedResponse,
   HerramientaCatalogo,
   HerramientaDetalle,
+  HerramientaModerada,
   HerramientaRequest,
   MiHerramienta,
 } from './types'
@@ -39,3 +40,15 @@ export const crearHerramienta = (datos: HerramientaRequest) =>
 // 403 si no es el dueño (RNF-03); 400 si RN-11 impide pausar o sacar de servicio.
 export const editarHerramienta = (id: number, datos: HerramientaRequest) =>
   apiFetch<CreatedResponse>(`/herramientas/${id}`, { method: 'PATCH', body: datos })
+
+// GET /moderacion/herramientas: todas las publicaciones, también las ocultas. Solo el ADMIN (RF-23).
+export const getParaModerar = (oculta: '' | 'true' | 'false', q: string, offset: number, limit: number) => {
+  const params = new URLSearchParams({ offset: String(offset), limit: String(limit) })
+  if (oculta) params.set('oculta', oculta)
+  if (q) params.set('q', q)
+  return apiFetch<HerramientaModerada[]>(`/moderacion/herramientas?${params}`)
+}
+
+// PATCH /herramientas/{id}/moderacion: ocultar pide motivo; al mostrarla, el motivo se borra (RF-23).
+export const moderarHerramienta = (id: number, oculta: boolean, motivo?: string) =>
+  apiFetch<HerramientaModerada>(`/herramientas/${id}/moderacion`, { method: 'PATCH', body: { oculta, motivo } })

@@ -3,6 +3,7 @@ import { Layout } from './components/layout/Layout'
 import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { ValidatedRoute } from './components/layout/ValidatedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { AdminPage } from './pages/AdminPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -46,7 +47,7 @@ export default function App() {
                 <Route path="/mis-herramientas/:id/editar" element={<ToolFormPage />} />
               </Route>
               <Route path="/solicitudes" element={<RentalsPage key="propietario" como="propietario" />} />
-              <Route path="/admin" element={<NotFoundPage />} />
+              <Route path="/admin" element={<AdminPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
