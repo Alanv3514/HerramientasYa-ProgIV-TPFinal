@@ -54,8 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token, logout])
 
   async function login(email: string, password: string) {
-    setSessionMessage(null)
     const { token: newToken } = await authApi.login(email, password)
+    loginWithToken(newToken)
+  }
+
+  // También la usa restablecer la contraseña (#129): la API ya devuelve el token y se entra directo.
+  function loginWithToken(newToken: string) {
+    setSessionMessage(null)
     localStorage.setItem('token', newToken)
     setToken(newToken) // cambia el token → corre el useEffect de arriba
   }
@@ -74,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadingSession: token !== null && user === null,
     sessionMessage,
     login,
+    loginWithToken,
     logout,
     refreshSession,
     // Ocultar no es proteger (paso 12): can() es experiencia de usuario, el control real lo hace la API.

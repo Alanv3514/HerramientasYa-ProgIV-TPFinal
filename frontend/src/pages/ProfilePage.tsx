@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Me, RolElegible } from '../api/types'
 import { editarPerfil, getReputacion, sumarRol } from '../api/usuarios'
+import { PasswordCard } from '../components/account/PasswordCard'
 import { CertificateCard } from '../components/certificates/CertificateCard'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
@@ -32,6 +33,7 @@ export function ProfilePage() {
       <ProfileForm key={user.id} user={user} />
       <CertificateCard user={user} />
       <RolesCard user={user} />
+      <PasswordCard />
       <MyReputation usuarioId={user.id} />
     </section>
   )
