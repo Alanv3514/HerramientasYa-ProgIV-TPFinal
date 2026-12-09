@@ -34,7 +34,7 @@ Este documento define qué hace el sistema, con qué reglas y cómo se construye
 | Base de datos | PostgreSQL en Docker. Los tests usan SQLite en memoria |
 | Archivos | Fotos guardadas en la base (columna binaria), servidas por la API en `GET /fotos/{archivo}`. Así funcionan igual en Docker y en Vercel, que no tiene disco persistente |
 | Frontend | React, TypeScript y Vite. Capa `api/` con un único `apiFetch`, hooks (`useFetch`), `pages/` y `components/`. React Router para la navegación |
-| Infraestructura | Docker Compose: `db` (Postgres), `api` (FastAPI) y `web` (frontend). Un solo `docker compose up` levanta todo |
+| Infraestructura | Docker Compose: `db` (Postgres), `api` (FastAPI), `web` (frontend) y `mailpit` (atrapa los emails, `RF-25`). Un solo `docker compose up` levanta todo |
 | CI | GitHub Actions en cada pull request: pytest con cobertura, lint y build del frontend. Si falla, no se puede mergear a `main` |
 
 ```
