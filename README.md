@@ -28,6 +28,7 @@ Un mismo usuario puede ser propietario y cliente. Solo los usuarios validados po
 | Consultas del catálogo y paginación | [`docs/rendimiento.md`](docs/rendimiento.md) |
 | Revisión de usabilidad, accesibilidad y responsive | [`docs/usabilidad.md`](docs/usabilidad.md) |
 | Auditoría de la estructura según la cátedra | [`docs/auditoria-catedra.md`](docs/auditoria-catedra.md) |
+| Informe del proyecto | [`docs/informe.md`](docs/informe.md) |
 | Guion de la defensa | [`docs/defensa.md`](docs/defensa.md) |
 | Cómo desplegarla | [`docs/despliegue-vercel.md`](docs/despliegue-vercel.md) |
 
