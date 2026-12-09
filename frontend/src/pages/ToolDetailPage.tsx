@@ -12,6 +12,7 @@ import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { Icon } from '../components/icons/Icon'
 import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
+import { PhotoGallery } from '../components/tools/PhotoGallery'
 import { ToolArt } from '../components/tools/ToolArt'
 import { toolArtFor } from '../components/tools/toolArtFor'
 import { useAuth } from '../context/useAuth'
@@ -92,9 +93,9 @@ export function ToolDetailPage() {
       {volver}
 
       <div className="detalle">
-        {/* #43: acá van las fotos (de 1 a 3). Mientras no haya, la misma ilustración que en el catálogo. */}
+        {/* RF-14: las fotos (de 1 a 3). Sin fotos, la misma ilustración que en el catálogo. */}
         <div className="detalle-media">
-          <ToolArt {...toolArtFor(h.id)} />
+          <PhotoGallery fotos={h.fotos} nombre={h.nombre} fallback={<ToolArt {...toolArtFor(h.id)} />} />
         </div>
 
         <header className="detalle-cabecera">

@@ -9,6 +9,7 @@ import type { Conservacion, HerramientaDetalle, HerramientaRequest } from '../ap
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
+import { PhotoManager } from '../components/tools/PhotoManager'
 import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 import { formatearConservacion } from '../utils/formato'
@@ -77,7 +78,11 @@ export function ToolFormPage() {
       ) : (
         !loading && !error && (
           // key: si cambia la herramienta, el formulario arranca de nuevo con sus datos.
-          <ToolForm key={id ?? 'nueva'} id={editando ? Number(id) : null} inicial={data ? desdeDetalle(data) : VACIO} />
+          <>
+            <ToolForm key={id ?? 'nueva'} id={editando ? Number(id) : null} inicial={data ? desdeDetalle(data) : VACIO} />
+            {/* Las fotos se suman a una herramienta que ya existe (requisitos §11.7): solo al editar. */}
+            {data && <PhotoManager key={data.id} herramientaId={data.id} nombre={data.nombre} fotosIniciales={data.fotos} />}
+          </>
         )
       )}
     </section>

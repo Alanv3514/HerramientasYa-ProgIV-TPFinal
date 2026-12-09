@@ -1411,7 +1411,7 @@ textarea[aria-invalid='true'] {
 
 /* ---------- 11. Ilustraciones de equipos ---------- */
 
-/* Dibujo de reemplazo mientras la herramienta no tenga foto (las fotos llegan con #42 y #43). */
+/* Dibujo de reemplazo cuando la herramienta no tiene fotos (#43). */
 .tool-art {
   width: 100%;
   height: 100%;
@@ -1931,6 +1931,7 @@ legend {
 .detalle-media {
   grid-area: media;
   height: 240px;
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -2046,6 +2047,72 @@ legend {
   .detalle-media {
     height: 340px;
   }
+}
+
+/* Fotos (#43). Una foto llena su recuadro sin deformarse: se recorta lo que sobra. */
+.foto {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Las miniaturas del detalle flotan abajo de la foto elegida (.detalle-media es relative). */
+.galeria-miniaturas {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.galeria-miniaturas button {
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--bg-card);
+  border-radius: var(--radius-sm);
+}
+
+/* La elegida se marca con el borde, no solo con el color de fondo. */
+.galeria-miniaturas button[aria-pressed='true'] {
+  border-color: var(--brand-text);
+  outline: 2px solid var(--bg-card);
+}
+
+/* Gestor de fotos de Editar herramienta, separado del formulario. */
+.gestor-fotos {
+  margin-top: var(--space-6);
+}
+
+.fotos-grid {
+  margin: var(--space-4) 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.fotos-grid li {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fotos-grid img,
+.foto-preview {
+  height: 120px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.foto-preview {
+  max-width: 240px;
+  height: 160px;
+  margin-bottom: var(--space-3);
 }
 
 /* ---------- 16. Página de muestra ---------- */

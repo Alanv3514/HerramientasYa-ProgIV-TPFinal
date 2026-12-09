@@ -2,6 +2,7 @@ import { apiFetch } from './client'
 import type {
   CatalogoFiltros,
   CreatedResponse,
+  Foto,
   HerramientaCatalogo,
   HerramientaDetalle,
   HerramientaModerada,
@@ -52,3 +53,15 @@ export const getParaModerar = (oculta: '' | 'true' | 'false', q: string, offset:
 // PATCH /herramientas/{id}/moderacion: ocultar pide motivo; al mostrarla, el motivo se borra (RF-23).
 export const moderarHerramienta = (id: number, oculta: boolean, motivo?: string) =>
   apiFetch<HerramientaModerada>(`/herramientas/${id}/moderacion`, { method: 'PATCH', body: { oculta, motivo } })
+
+// POST /herramientas/{id}/fotos (RF-08): multipart con el campo «archivo», solo el dueño.
+// 400 si no es JPG, PNG o WEBP (se mira el contenido), si pasa los 2 MB o si ya tiene 3 (RNF-04).
+export const subirFoto = (herramientaId: number, archivo: File) => {
+  const datos = new FormData()
+  datos.append('archivo', archivo)
+  return apiFetch<Foto>(`/herramientas/${herramientaId}/fotos`, { method: 'POST', body: datos })
+}
+
+// DELETE /herramientas/{id}/fotos/{foto_id}: responde 204, sin cuerpo.
+export const borrarFoto = (herramientaId: number, fotoId: number) =>
+  apiFetch<null>(`/herramientas/${herramientaId}/fotos/${fotoId}`, { method: 'DELETE' })

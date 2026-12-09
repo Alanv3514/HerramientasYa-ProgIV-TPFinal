@@ -4,6 +4,7 @@
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getCarreras } from '../api/carreras'
+import { urlDeApi } from '../api/client'
 import { getCategorias } from '../api/categorias'
 import { getCatalogo } from '../api/herramientas'
 import type { Carrera, Categoria, CatalogoFiltros, HerramientaCatalogo } from '../api/types'
@@ -34,6 +35,7 @@ function aTarjeta(h: HerramientaCatalogo): ToolCardData {
     precio_dia: h.precio_dia,
     deposito: h.deposito,
     estado: 'ACTIVA',
+    foto: h.fotos[0] ? urlDeApi(h.fotos[0].url) : null, // RF-12: la primera foto
     propietario: { nombre: `${h.propietario.nombre} ${h.propietario.apellido}`, reputacion: null, calificaciones: 0 },
   }
 }

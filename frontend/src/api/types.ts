@@ -65,6 +65,12 @@ export interface Categoria {
 // Estado de conservación de una herramienta (backend/model/herramientas.py).
 export type Conservacion = 'NUEVA' | 'MUY_BUENA' | 'BUENA' | 'CON_DETALLES'
 
+// Una foto de una herramienta (RF-08). La url es relativa a la API: se completa con urlDeApi.
+export interface Foto {
+  id: number
+  url: string
+}
+
 // GET /herramientas (RF-12). El propietario llega sin email ni teléfono.
 export interface HerramientaCatalogo {
   id: number
@@ -77,6 +83,7 @@ export interface HerramientaCatalogo {
   categoria: { id: number; nombre: string }
   carreras: Carrera[]
   propietario: { id: number; nombre: string; apellido: string }
+  fotos: Foto[] // en orden: la primera es la de portada
 }
 
 // GET /herramientas/{id} (RF-14): un rango ocupado por un alquiler activo, desde hoy. Fechas "aaaa-mm-dd".
@@ -107,6 +114,7 @@ export interface MiHerramienta {
   motivo_oculta: string | null
   categoria: { id: number; nombre: string }
   carreras: Carrera[]
+  fotos: Foto[]
   solicitudes_pendientes: number
 }
 

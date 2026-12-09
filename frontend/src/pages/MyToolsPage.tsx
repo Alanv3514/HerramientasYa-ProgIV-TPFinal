@@ -2,6 +2,7 @@
 // y las acciones para editarlas o cambiarles el estado (RF-09, RF-10).
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { urlDeApi } from '../api/client'
 import { editarHerramienta, getMisHerramientas } from '../api/herramientas'
 import { P } from '../api/permisos'
 import type { EstadoHerramienta, HerramientaRequest, MiHerramienta } from '../api/types'
@@ -34,6 +35,7 @@ function aTarjeta(h: MiHerramienta): ToolCardData {
     precio_dia: h.precio_dia,
     deposito: h.deposito,
     estado: h.estado,
+    foto: h.fotos[0] ? urlDeApi(h.fotos[0].url) : null,
   }
 }
 
