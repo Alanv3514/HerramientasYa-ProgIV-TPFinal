@@ -23,8 +23,8 @@ class CalificacionRepository:
         self.session.refresh(calificacion)
         return calificacion
 
-    def existe_usuario(self, usuario_id: int) -> bool:
-        return self.session.get(Usuario, usuario_id) is not None
+    def get_usuario(self, usuario_id: int) -> Usuario | None:
+        return self.session.get(Usuario, usuario_id)
 
     def promedios(self, usuario_id: int) -> dict[str, tuple[float, int]]:
         # El promedio y la cantidad los calcula la base, en una consulta para los dos roles (RNF-08).
