@@ -1749,8 +1749,14 @@ textarea[aria-invalid='true'] {
   color: var(--text-secondary);
 }
 
+/* El aviso de fechas reserva su línea aunque esté vacío (#88): nada se mueve al aparecer. */
+.date-error {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+}
+
 .modal .summary {
-  margin: 20px 0 14px;
+  margin: 12px 0 14px; /* el aviso de fechas, arriba, ya deja aire (#88) */
 }
 
 .modal-notice {

@@ -64,6 +64,7 @@ export function RentalRequestModal({ herramienta, ocupados = [], onSubmit, onClo
   const problema = problemaCon(fechaInicio, fechaFin, ocupados)
   const dias = fechaInicio && fechaFin ? diasEntre(fechaInicio, fechaFin) : 0
   const costo = dias * Number(herramienta.precio_dia)
+  const valido = dias >= 1 && dias <= MAX_DIAS // hay un costo para mostrar
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -111,17 +112,23 @@ export function RentalRequestModal({ herramienta, ocupados = [], onSubmit, onClo
               <input id="solicitud-fin" type="date" value={fechaFin} min={fechaInicio} required
                 max={fechaInicio ? sumarDias(fechaInicio, MAX_DIAS - 1) : undefined} aria-invalid={problema !== null} aria-describedby="solicitud-fin-error"
                 onChange={(event) => setFechaFin(event.target.value)} />
-              {problema && <span id="solicitud-fin-error" className="field-error">{problema}</span>}
             </div>
           </div>
+          {/* #88: la línea del aviso está siempre, vacía si no hay problema: al aparecer no mueve los campos. */}
+          <p id="solicitud-fin-error" className="field-error date-error" aria-live="polite">{problema}</p>
 
-          {dias >= 1 && dias <= MAX_DIAS && (
-            <dl className="summary">
-              <div><dt>{dias} {dias === 1 ? 'día' : 'días'} × {formatearMonto(herramienta.precio_dia)}</dt><dd>{formatearMonto(costo)}</dd></div>
-              <div><dt>Depósito en garantía</dt><dd>{formatearMonto(herramienta.deposito)}</dd></div>
-              <div className="total"><dt>Total a acordar</dt><dd>{formatearMonto(costo + Number(herramienta.deposito))}</dd></div>
-            </dl>
-          )}
+          {/* El resumen conserva su lugar: con fechas inválidas dice qué falta en vez de desaparecer. */}
+          <dl className="summary">
+            <div>
+              <dt>{valido ? `${dias} ${dias === 1 ? 'día' : 'días'} × ${formatearMonto(herramienta.precio_dia)}` : 'Elegí fechas válidas para ver el costo'}</dt>
+              <dd>{valido ? formatearMonto(costo) : '—'}</dd>
+            </div>
+            <div><dt>Depósito en garantía</dt><dd>{formatearMonto(herramienta.deposito)}</dd></div>
+            <div className="total">
+              <dt>Total a acordar</dt>
+              <dd>{valido ? formatearMonto(costo + Number(herramienta.deposito)) : '—'}</dd>
+            </div>
+          </dl>
 
           <p className="modal-notice">
             <Icon name="shield" size={18} />
