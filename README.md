@@ -61,12 +61,12 @@ Con `SEED_DEMO=true` (así viene en `.env.example`), la primera vez se cargan 22
 
 | Email | Quién es | Para mostrar |
 | --- | --- | --- |
-| `admin@example.com` | ADMIN | En Administración: validar a `pendiente`, suspender usuarios, ocultar publicaciones, y categorías y carreras |
+| `admin@example.com` | ADMIN | En Administración: abrir la constancia de `pendiente` y validarlo o pedirle otra, suspender usuarios, ocultar publicaciones, y categorías y carreras |
 | `propietario1@example.com` | Propietaria | Un alquiler atrasado para devolver con recargo |
 | `propietario2@example.com` | Propietario | Dos solicitudes superpuestas: al confirmar una, la otra se rechaza |
 | `cliente1@example.com` | Cliente | Un alquiler para calificar y otro para cancelar |
 | `cliente2@example.com` | Cliente | Una devolución con recargo en el historial |
-| `pendiente@example.com` | Cliente sin validar | Puede buscar, pero no alquilar |
+| `pendiente@example.com` | Cliente sin validar | Puede buscar, pero no alquilar. Tiene una constancia ficticia; si el ADMIN pide otra, la sube desde Mi perfil |
 
 Las herramientas de la demo no traen fotos: se ven con una ilustración. Para mostrar las fotos, como `propietario1` entrá a Mis publicaciones → Editar y subí hasta tres (JPG, PNG o WEBP, de 2 MB como máximo).
 

@@ -73,10 +73,10 @@ Además de los permisos por rol, el backend verifica la **propiedad** del recurs
 
 ### Usuarios y autenticación
 
-- **RF-01 Registro.** Nombre, apellido, email único, contraseña (mínimo 8 caracteres), teléfono, carrera (de una lista), legajo y rol o roles elegidos. El usuario queda en estado `PENDIENTE`.
+- **RF-01 Registro.** Nombre, apellido, email único, contraseña (mínimo 8 caracteres), teléfono, carrera (de una lista), legajo, rol o roles elegidos y una constancia obligatoria: certificado de alumno regular o, para egresados, título, título en trámite, analítico o matrícula (`RNF-04`). El usuario queda en estado `PENDIENTE`.
 - **RF-02 Inicio de sesión.** Con email y contraseña. Devuelve un JWT con vencimiento. Un usuario `SUSPENDIDO` no puede entrar.
 - **RF-03 Perfil.** Ver y editar sus datos, ver su reputación y sumar el rol que no tenga.
-- **RF-04 Validación de usuarios.** El ADMIN lista los usuarios pendientes y, después de verificar con la carrera y el legajo que sean estudiantes o egresados, los valida o rechaza. Un usuario `PENDIENTE` puede entrar y buscar, pero no publicar ni alquilar.
+- **RF-04 Validación de usuarios.** El ADMIN lista los usuarios pendientes y, después de verificar con la constancia, la carrera y el legajo que sean estudiantes o egresados, los valida o rechaza. Si la constancia no sirve (ilegible, vencida), pide otra con un motivo: la cuenta sigue `PENDIENTE`, el usuario ve el motivo y sube otra desde su perfil. La constancia solo la ven su dueño y el ADMIN, y se conserva después de validar. Un usuario `PENDIENTE` puede entrar y buscar, pero no publicar ni alquilar.
 - **RF-26 ADMIN por defecto.** Al iniciar, la API crea un ADMIN validado con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de `.env`, si no existe un usuario con ese email. Si ya existe, no lo modifica. Sin las variables, no crea nada.
 - **RF-05 Suspensión.** El ADMIN suspende o reactiva usuarios, indicando el motivo.
 
@@ -154,6 +154,7 @@ Las reglas viven en `services/` y cada una tiene al menos un test con pytest.
 usuario ──< usuario_rol >── rol ──< rol_permiso >── permiso
    │
    ├──> carrera
+   ├──── constancia (una por usuario)
    │
    ├──< herramienta >── categoria
    │        ├──< herramienta_carrera >── carrera
@@ -173,6 +174,7 @@ usuario ──< usuario_rol >── rol ──< rol_permiso >── permiso
 | `herramienta_carrera` | herramienta_id, carrera_id. Relación N-N, como `usuario_rol` en la cátedra |
 | `herramienta` | id, propietario_id, categoria_id, nombre, descripcion, materias (opcional), conservacion, precio_dia, deposito, estado, oculta, motivo_oculta, creado_en |
 | `foto_herramienta` | id, herramienta_id, archivo (nombre generado, único), tipo, orden, datos (bytes de la imagen) |
+| `constancia` | id, usuario_id (único: una por usuario), archivo (nombre generado, único), tipo, datos (bytes), subida_en, motivo_rechazo (el ADMIN pidió otra) |
 | `alquiler` | id, herramienta_id, cliente_id, fecha_inicio, fecha_fin, dias, precio_dia, costo, deposito, estado, fecha_devolucion, dias_atraso, recargo, deposito_devuelto, deuda, creado_en |
 | `historial_estado_alquiler` | id, alquiler_id, estado_anterior, estado_nuevo, usuario_id, fecha |
 | `calificacion` | id, alquiler_id, autor_id, calificado_id, rol_calificado (`PROPIETARIO` o `CLIENTE`), puntaje, comentario, fecha. Única por (alquiler_id, autor_id) |
@@ -185,11 +187,14 @@ Todas las rutas, salvo registro, login y catálogo público, requieren `Authoriz
 
 | Método y ruta | Descripción | Permiso |
 |---|---|---|
-| `POST /auth/register` | Registro | público |
+| `POST /auth/register` | Registro. `multipart/form-data` con los datos y el archivo `constancia` | público |
 | `POST /auth/login` | Login, devuelve JWT | público |
 | `GET /me`, `PATCH /me` | Ver y editar mi perfil | autenticado |
 | `GET /users?estado=PENDIENTE` | Listar usuarios | ADMIN |
 | `PATCH /users/{id}/estado` | Validar, suspender o reactivar | ADMIN |
+| `GET /me/constancia`, `PUT /me/constancia` | Ver mi constancia y subir otra (solo con la cuenta `PENDIENTE`) | autenticado |
+| `GET /usuarios/{id}/constancia` | Ver la constancia de un usuario | ADMIN |
+| `POST /usuarios/{id}/constancia/rechazo` | Pedir otra constancia, con motivo. La cuenta sigue `PENDIENTE` | ADMIN |
 | `GET /carreras`, `POST`, `PATCH`, `DELETE /carreras/{id}` | Carreras | lectura pública, escritura ADMIN |
 | `GET /categorias`, `POST`, `PATCH`, `DELETE /categorias/{id}` | Categorías | lectura pública, escritura ADMIN |
 | `GET /herramientas?categoria=&min=&max=&q=&carrera=&desde=&hasta=&offset=&limit=` | Catálogo con filtros. El total de resultados, sin contar la paginación, va en el encabezado `X-Total-Count` | público |
@@ -236,7 +241,7 @@ La cátedra evalúa principalmente seguridad, rendimiento y usabilidad.
 - **RNF-01** Contraseñas con bcrypt. Nunca se devuelven ni se loguean.
 - **RNF-02** JWT con vencimiento. La clave secreta va en `.env`, que no se sube al repo (hay un `.env.example`).
 - **RNF-03** Toda acción verifica en el backend el permiso del rol y la propiedad del recurso, para evitar que un usuario opere sobre datos ajenos cambiando el id en la URL.
-- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original.
+- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original. La constancia (`RF-01`) sigue las mismas reglas y además acepta PDF.
 - **RNF-05** CORS restringido al origen del frontend. Validación de todos los datos de entrada con Pydantic.
 - **RNF-06** Límite de intentos de login por IP para frenar ataques de fuerza bruta.
 
@@ -275,7 +280,7 @@ Son decisiones de detalle que tomé para poder escribir el documento. Cualquiera
 1. Recargo por atraso igual al precio por día por cada día de atraso (`RN-07`).
 2. Máximo 30 días por alquiler (`RN-03`).
 3. Calificación de 1 a 5 estrellas, sin plazo para calificar (`RF-20`).
-4. Carrera elegida de la lista que mantiene el ADMIN (con un seed inicial); el legajo se guarda como texto y el ADMIN lo verifica a mano. Las materias son texto libre en cada herramienta, no una tabla.
+4. Carrera elegida de la lista que mantiene el ADMIN (con un seed inicial). El legajo se guarda como texto, y el ADMIN lo verifica con la constancia que sube el usuario al registrarse (#130). Las materias son texto libre en cada herramienta, no una tabla.
 5. Un usuario `PENDIENTE` puede navegar y buscar, pero no operar (`RF-04`).
 6. React Router para la navegación del frontend, como en el paso 9 de la guía de React de la cátedra.
 7. Las fotos se suben en un paso aparte de la publicación: primero se crea la herramienta y después se le agregan fotos.
