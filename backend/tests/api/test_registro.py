@@ -1,12 +1,9 @@
 import pytest
-from sqlalchemy.pool import StaticPool
-from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel import select
 
-from main import app
 from model.carreras import Carrera
 from model.constancias import Constancia
 from model.usuarios import EstadoUsuario, Usuario
-from repositories.database import get_session
 from repositories.seed import seed_roles_y_permisos
 from services.reglas_constancias import MAX_BYTES
 from utils.hash import verify_password
@@ -31,15 +28,12 @@ def registrar(client, datos, constancia: bytes | None = PDF, nombre="constancia.
 
 
 @pytest.fixture
-def db(monkeypatch):
-    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
-    SQLModel.metadata.create_all(engine)
-    with Session(engine) as sesion:
-        sesion.add(Carrera(id=1, nombre="Electrónica"))
-        seed_roles_y_permisos(sesion)
-        monkeypatch.setitem(app.dependency_overrides, get_session, lambda: sesion)
-        yield sesion
-    engine.dispose()
+def db(session):
+    # La base en memoria del conftest (testing-guide.md), con una carrera y los roles.
+    session.add(Carrera(id=1, nombre="Electrónica"))
+    seed_roles_y_permisos(session)
+    session.commit()
+    return session
 
 
 def test_registro_y_email_duplicado(client, db):
