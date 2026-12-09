@@ -61,6 +61,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],  # #84: sin esto, el frontend no puede leer el total
 )
 
 # Cada error del dominio se traduce a su código HTTP, con el formato {"detail": "..."} de FastAPI.

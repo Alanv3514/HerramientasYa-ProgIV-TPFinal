@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
@@ -48,6 +48,7 @@ RangoFechasDep = Annotated[RangoFechas | None, Depends(rango_disponibilidad)]
 # Público (RF-12, RF-13): el catálogo que ve cualquiera.
 @router.get("/herramientas", response_model=Sequence[HerramientaCatalogoResponse])
 def get_catalogo(
+    response: Response,
     service: HerramientaServiceDep,
     rango: RangoFechasDep,
     q: str | None = None,
@@ -58,7 +59,7 @@ def get_catalogo(
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Sequence[Herramienta]:
-    return service.get_catalogo(
+    pagina = service.get_catalogo(
         q=q,
         categoria_id=categoria,
         carrera_id=carrera,
@@ -68,6 +69,9 @@ def get_catalogo(
         offset=offset,
         limit=limit,
     )
+    # #84: el total va en un encabezado para no cambiar el contrato, que sigue siendo una lista.
+    response.headers["X-Total-Count"] = str(pagina.total)
+    return pagina.herramientas
 
 
 # Público (RF-14): detalle con fechas ocupadas. Si está oculta, solo la ve el dueño (RF-23).
