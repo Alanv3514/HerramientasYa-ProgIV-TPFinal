@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlmodel import Field, SQLModel
 
 
+# Nivel de base de datos. No tiene Base: lo arma el servicio, nunca llega desde la API.
 class TokenRestablecimiento(SQLModel, table=True):
     """#129: un pedido de restablecer la contraseña (RF-25). Tabla nueva: no hay migraciones."""
 

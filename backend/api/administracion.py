@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
-from api.model.administracion import EstadoRequest, UsuarioListado
+from api.model.administracion import EstadoRequest, GetUsuariosResponse
 from api.model.carreras import GetCarreraResponse
 from api.model.constancias import ConstanciaResumen
 from api.permisos import permission_check, usuario_habilitado
@@ -16,7 +16,7 @@ validar = [Depends(permission_check(P.VALIDAR_USUARIOS))]
 
 
 @router.get("/users", dependencies=ver, include_in_schema=False)
-@router.get("/usuarios", dependencies=ver, response_model=list[UsuarioListado])
+@router.get("/usuarios", dependencies=ver, response_model=list[GetUsuariosResponse])
 @protected
 def listar(
     servicio: AdministracionServiceDep,
@@ -24,12 +24,12 @@ def listar(
     estado: EstadoUsuario | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-) -> list[UsuarioListado]:
+) -> list[GetUsuariosResponse]:
     filas = servicio.listar(estado, offset, limit)
     # #130: la constancia de toda la página en una sola consulta, sin los archivos.
     resumenes = constancias.resumen_de([u.id for u, _ in filas])
     return [
-        UsuarioListado(
+        GetUsuariosResponse(
             **u.model_dump(),
             carrera=GetCarreraResponse(id=c.id, nombre=c.nombre),
             constancia=ConstanciaResumen.desde(resumenes.get(u.id)),

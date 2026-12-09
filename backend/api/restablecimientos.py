@@ -7,7 +7,12 @@ from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
 from api.model.login import LoginResponse
-from api.model.restablecimientos import CambiarPassword, MensajeResponse, PedirRestablecimiento, Restablecer
+from api.model.restablecimientos import (
+    CambiarPasswordRequest,
+    MensajeResponse,
+    PedirRestablecimientoRequest,
+    RestablecerRequest,
+)
 from api.rutas import RutaSinEco
 from dependencies import CurrentUserDep, EnviadorDep, JWTServiceDep, PerfilServiceDep, RestablecimientoServiceDep
 from services.intentos_login import IntentosLogin
@@ -29,7 +34,7 @@ def get_intentos_restablecimiento() -> IntentosLogin:
 @router.post("/auth/password/olvido", status_code=202)
 def pedir_restablecimiento(
     request: Request,
-    datos: PedirRestablecimiento,
+    datos: PedirRestablecimientoRequest,
     intentos: Annotated[IntentosLogin, Depends(get_intentos_restablecimiento)],
     servicio: RestablecimientoServiceDep,
     enviador: EnviadorDep,
@@ -46,7 +51,7 @@ def pedir_restablecimiento(
 
 
 @router.post("/auth/password/restablecer")
-def restablecer(datos: Restablecer, servicio: RestablecimientoServiceDep, jwt: JWTServiceDep) -> LoginResponse:
+def restablecer(datos: RestablecerRequest, servicio: RestablecimientoServiceDep, jwt: JWTServiceDep) -> LoginResponse:
     usuario = servicio.restablecer(datos.token, datos.password.get_secret_value())
     # Entra directo con la contraseña nueva, como después del login (RF-02).
     return LoginResponse(msg="ok", token=jwt.create_access_token({"sub": usuario.email}))
@@ -54,5 +59,5 @@ def restablecer(datos: Restablecer, servicio: RestablecimientoServiceDep, jwt: J
 
 @router.put("/me/password", status_code=204, dependencies=[Depends(HTTPBearer())])
 @protected
-def cambiar_password(datos: CambiarPassword, usuario: CurrentUserDep, servicio: PerfilServiceDep):
+def cambiar_password(datos: CambiarPasswordRequest, usuario: CurrentUserDep, servicio: PerfilServiceDep):
     servicio.cambiar_password(usuario, datos.actual.get_secret_value(), datos.nueva.get_secret_value())

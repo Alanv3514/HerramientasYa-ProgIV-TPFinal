@@ -16,6 +16,7 @@ class EstadoUsuario(str, Enum):
     SUSPENDIDO = "SUSPENDIDO"
 
 
+# Nivel de negocio
 class UsuarioBase(SQLModel):
     nombre: str
     apellido: str
@@ -26,6 +27,7 @@ class UsuarioBase(SQLModel):
     legajo: str
 
 
+# Nivel de base de datos
 class Usuario(UsuarioBase, table=True):
     __tablename__ = "usuario"
 
@@ -36,6 +38,8 @@ class Usuario(UsuarioBase, table=True):
     roles: list[Role] = Relationship(back_populates="usuarios", link_model=UsuarioRol)
     herramientas: list["Herramienta"] = Relationship(back_populates="propietario")
 
+
+# Nivel de base de datos: el historial de validaciones y suspensiones (RF-04, RF-05)
 class CambioEstadoUsuario(SQLModel, table=True):
     __tablename__ = "cambio_estado_usuario"
 

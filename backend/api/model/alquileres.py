@@ -7,13 +7,13 @@ from api.model.calificaciones import PromedioResponse
 from model.alquileres import EstadoAlquiler
 
 
-class SolicitudAlquiler(BaseModel):
+class CreateAlquilerRequest(BaseModel):
     herramienta_id: int
     fecha_inicio: date
     fecha_fin: date
 
 
-class AlquilerCreado(BaseModel):
+class CreateAlquilerResponse(BaseModel):
     id: int
 
 
@@ -49,7 +49,7 @@ class ReferenciaResponse(BaseModel):
     nombre: str
 
 
-class AlquilerListado(BaseModel):
+class GetAlquileresResponse(BaseModel):
     id: int
     estado: EstadoAlquiler
     fecha_inicio: date

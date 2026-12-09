@@ -2,14 +2,12 @@ import jwt
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy.pool import StaticPool
-from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel import select
 
 from api.middlewares.auth import JWTAuthMW
 from api.middlewares.protected import protected
 from api.permisos import permission_check, usuario_habilitado
 from dependencies import CurrentUserIdDep, get_jwt_service
-from main import app
 from model import permisos as P
 from model.roles import Role
 from model.usuarios import EstadoUsuario, Usuario
@@ -21,29 +19,25 @@ EMAIL = "ana@example.org"
 
 
 @pytest.fixture
-def sesion():
-    motor = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    SQLModel.metadata.create_all(motor)
-    with Session(motor) as db:
-        seed_roles_y_permisos(db)
-        usuario = Usuario(
-            nombre="Ana",
-            apellido="Paz",
-            telefono="123",
-            carrera_id=1,
-            legajo="01",
-            email=EMAIL,
-            password_hash=hash_password("prueba123"),
-        )
-        usuario.roles = [db.exec(select(Role).where(Role.name == P.CLIENTE)).one()]
-        db.add(usuario)
-        db.commit()
-        yield db
-    motor.dispose()
+def sesion(session):
+    # La base en memoria del conftest (testing-guide.md), con un cliente PENDIENTE.
+    seed_roles_y_permisos(session)
+    usuario = Usuario(
+        nombre="Ana",
+        apellido="Paz",
+        telefono="123",
+        carrera_id=1,
+        legajo="01",
+        email=EMAIL,
+        password_hash=hash_password("prueba123"),
+    )
+    usuario.roles = [session.exec(select(Role).where(Role.name == P.CLIENTE)).one()]
+    session.add(usuario)
+    session.commit()
+    return session
 
 
-def test_login(client, sesion, monkeypatch):
-    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: sesion)
+def test_login(client, sesion):
     credenciales = {"email": EMAIL, "password": "prueba123"}
     respuesta = client.post("/auth/login", json=credenciales)
     assert respuesta.status_code == 200
