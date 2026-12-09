@@ -4,10 +4,10 @@ Interfaz de Herramientas Ya con React, TypeScript y Vite, como la guía `guia-re
 
 | Carpeta (en `src/`) | Qué va |
 | --- | --- |
-| `api/` | `client.ts` con el único `apiFetch`, `types.ts`, `permisos.ts` y una función por endpoint con su tipo |
+| `api/` | `client.ts` con el único `fetch` (`apiFetch`, y `apiFetchPagina` para leer el total del catálogo), `types.ts`, `permisos.ts` y una función por endpoint con su tipo |
 | `context/` | `AuthContext` con la sesión y `can()` |
 | `hooks/` | `useFetch` y otros hooks |
-| `components/` | Componentes reutilizables, por carpeta: `ui/` (`ConfirmButton`, `Modal`, `StatusChip`), `layout/` (`Layout`, `Navbar`, `Footer`), `feedback/` (`Loading`, `ErrorMessage`, `EmptyState`), `icons/` y una por dominio (`tools/`, `rentals/`) |
+| `components/` | Componentes reutilizables, por carpeta: `ui/` (`ConfirmButton`, `Modal`, `StatusChip`), `layout/` (`Layout`, `Navbar`, `Footer`), `feedback/` (`Loading`, `ErrorMessage`, `EmptyState`), `icons/` y una por dominio (`tools/`, `rentals/`, `reviews/`, `admin/`) |
 | `pages/` | Una pantalla por ruta |
 | `utils/` | `formato.ts`: fechas (dd/mm/aaaa) y montos (ARS), en un solo lugar |
 

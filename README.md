@@ -20,10 +20,14 @@ Un mismo usuario puede ser propietario y cliente. Solo los usuarios validados po
 
 | Qué | Dónde |
 | --- | --- |
-| La aplicación publicada | <https://herramientas-ya.vercel.app> |
+| La aplicación publicada (sin datos de demo: hay que registrarse) | <https://herramientas-ya.vercel.app> |
 | Documentación de la API (Swagger) | <http://localhost:8000/docs>, con el proyecto levantado |
 | Propuesta aprobada | [`docs/propuesta.txt`](docs/propuesta.txt) |
 | Requisitos, reglas de negocio, modelo de datos y API | [`docs/requisitos.md`](docs/requisitos.md) |
+| Qué test cubre cada regla de negocio | [`docs/tests.md`](docs/tests.md) |
+| Consultas del catálogo y paginación | [`docs/rendimiento.md`](docs/rendimiento.md) |
+| Revisión de usabilidad, accesibilidad y responsive | [`docs/usabilidad.md`](docs/usabilidad.md) |
+| Guion de la defensa | [`docs/defensa.md`](docs/defensa.md) |
 | Cómo desplegarla | [`docs/despliegue-vercel.md`](docs/despliegue-vercel.md) |
 
 ## Integrantes
@@ -52,16 +56,18 @@ docker compose up --build
 
 ### Usuarios de prueba
 
-Con `SEED_DEMO=true` (así viene en `.env.example`), la primera vez se cargan 22 herramientas, alquileres en todos los estados y calificaciones. La contraseña de todos es **`demo1234`**:
+Con `SEED_DEMO=true` (así viene en `.env.example`), la primera vez se cargan 22 herramientas, alquileres en todos los estados y calificaciones. El catálogo muestra 21: la última está inactiva y solo la ve su dueño, `propietario2`. La contraseña de todos es **`demo1234`**:
 
 | Email | Quién es | Para mostrar |
 | --- | --- | --- |
-| `admin@example.com` | ADMIN | Validar a `pendiente`, categorías y carreras |
+| `admin@example.com` | ADMIN | En Administración: validar a `pendiente`, suspender usuarios, ocultar publicaciones, y categorías y carreras |
 | `propietario1@example.com` | Propietaria | Un alquiler atrasado para devolver con recargo |
 | `propietario2@example.com` | Propietario | Dos solicitudes superpuestas: al confirmar una, la otra se rechaza |
 | `cliente1@example.com` | Cliente | Un alquiler para calificar y otro para cancelar |
 | `cliente2@example.com` | Cliente | Una devolución con recargo en el historial |
 | `pendiente@example.com` | Cliente sin validar | Puede buscar, pero no alquilar |
+
+Las herramientas de la demo no traen fotos: se ven con una ilustración. Para mostrar las fotos, como `propietario1` entrá a Mis publicaciones → Editar y subí hasta tres (JPG, PNG o WEBP, de 2 MB como máximo).
 
 Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan de nuevo. **No lo actives en un sitio público:** la contraseña del ADMIN está a la vista.
 
@@ -71,6 +77,22 @@ Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan
 - **Empezar con la base vacía:** `docker compose down -v`. Hace falta cuando una tarjeta cambia columnas de una tabla que ya existe, porque las tablas se crean al iniciar pero no se modifican.
 - **Desarrollar sin Docker:** ver [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md).
 - **Puerto 8000 o 5174 ocupado:** si otra app usa el puerto, el navegador le habla a ella y el error que aparece es de CORS. Cerrala antes de levantar.
+
+### Pantallas
+
+| Pantalla | Ruta | Quién |
+| --- | --- | --- |
+| Inicio, catálogo con filtros y detalle con disponibilidad | `/`, `/herramientas`, `/herramientas/:id` | Cualquiera |
+| Reputación de un usuario | `/usuarios/:id` | Cualquiera |
+| Ingresar y registrarse | `/login`, `/registro` | Sin sesión |
+| Mis alquileres: cancelar, ver el detalle y calificar | `/mis-alquileres` | Cliente |
+| Mis publicaciones: publicar, editar, fotos y estado | `/mis-herramientas` | Propietario |
+| Solicitudes: confirmar, rechazar, entregar y devolver | `/solicitudes` | Propietario |
+| Historial e ingresos | `/historial` | Cliente y propietario |
+| Mi perfil: datos, sumar un rol y mi reputación | `/perfil` | Con sesión |
+| Administración: usuarios, categorías, carreras y publicaciones | `/admin` | ADMIN |
+
+Un usuario sin validar puede buscar y ver, pero en lugar de los botones para alquilar o publicar ve un aviso.
 
 ## Arquitectura
 
@@ -106,7 +128,7 @@ BACKEND (FastAPI + SQLModel)
 Por ejemplo, para pedir un alquiler: `ToolDetailPage` llama a `solicitarAlquiler()`, que hace `POST /alquileres`. El router controla el permiso, `AlquilerService` aplica las reglas (fechas, disponibilidad, costo) y `AlquilerRepository` lo guarda.
 
 - **Seguridad:** la interfaz oculta lo que un usuario no puede hacer, pero eso es comodidad. El control lo hace siempre la API: token, permiso del rol y dueño del recurso.
-- **Pruebas:** el backend tiene tests de cada ruta y de cada regla de negocio. En cada pull request, GitHub Actions corre los tests, el lint y el build.
+- **Pruebas:** el backend tiene tests de cada ruta y de cada regla de negocio ([`docs/tests.md`](docs/tests.md)). En cada pull request, GitHub Actions corre los tests, el lint y el build.
 
 ## Decisiones y diferencias con el código de la cátedra
 
