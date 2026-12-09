@@ -48,16 +48,17 @@ export function CatalogPage() {
   const filtros = leerFiltros(searchParams)
   const pagina = Math.max(1, Number(searchParams.get('pagina')) || 1)
 
-  // Se pide uno más de los que se muestran: si llega, hay página siguiente (la API no devuelve el total).
+  // La API manda el total con estos filtros (#84): alcanza para «N resultados» y para saber cuántas páginas hay.
   const { data, error, loading } = useFetch(
-    () => getCatalogo(filtros, (pagina - 1) * POR_PAGINA, POR_PAGINA + 1),
+    () => getCatalogo(filtros, (pagina - 1) * POR_PAGINA, POR_PAGINA),
     [searchParams.toString()],
   )
   const categorias = useFetch(getCategorias, [])
   const carreras = useFetch(getCarreras, [])
 
-  const herramientas = data?.slice(0, POR_PAGINA) ?? []
-  const haySiguiente = (data?.length ?? 0) > POR_PAGINA
+  const herramientas = data?.items ?? []
+  const total = data?.total ?? 0
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA))
   const hayFiltros = FILTROS.some((clave) => filtros[clave])
 
   // Al filtrar se vuelve a la página 1. Solo quedan en la URL los filtros con valor.
@@ -108,6 +109,12 @@ export function CatalogPage() {
         </EmptyState>
       )}
 
+      {!loading && !error && total > 0 && (
+        <p className="resultados" role="status">
+          {total === 1 ? '1 herramienta' : `${total} herramientas`}{hayFiltros ? ' con estos filtros' : ''}
+        </p>
+      )}
+
       {!loading && herramientas.length > 0 && (
         <div className="tool-grid">
           {herramientas.map((h) => (
@@ -117,18 +124,18 @@ export function CatalogPage() {
               actionLabel="Ver detalle"
               // El detalle recibe esta URL, con filtros y página, para que «Volver» la restaure (#30).
               onAction={() => navigate(`/herramientas/${h.id}`, { state: { volverA: location.pathname + location.search } })}
-              // Sin foto todavía (#42): la ilustración varía para que la grilla no se vea repetida.
+              // Sin fotos, la ilustración varía para que la grilla no se vea repetida.
               {...toolArtFor(h.id)}
             />
           ))}
         </div>
       )}
 
-      {!loading && (pagina > 1 || haySiguiente) && (
+      {!loading && (pagina > 1 || paginas > 1) && (
         <nav className="paginacion" aria-label="Páginas del catálogo">
           <button type="button" onClick={() => irAPagina(pagina - 1)} disabled={pagina === 1}>Anterior</button>
-          <span aria-current="page">Página {pagina}</span>
-          <button type="button" onClick={() => irAPagina(pagina + 1)} disabled={!haySiguiente}>Siguiente</button>
+          <span aria-current="page">Página {pagina} de {paginas}</span>
+          <button type="button" onClick={() => irAPagina(pagina + 1)} disabled={pagina >= paginas}>Siguiente</button>
         </nav>
       )}
     </section>

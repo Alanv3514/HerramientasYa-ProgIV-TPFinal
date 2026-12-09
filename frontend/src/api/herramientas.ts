@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiFetch, apiFetchPagina } from './client'
 import type {
   CatalogoFiltros,
   CreatedResponse,
@@ -19,7 +19,8 @@ export const getCatalogo = (filtros: CatalogoFiltros, offset: number, limit: num
   }
   params.set('offset', String(offset))
   params.set('limit', String(limit))
-  return apiFetch<HerramientaCatalogo[]>(`/herramientas?${params}`)
+  // El total con estos filtros llega en X-Total-Count (#84).
+  return apiFetchPagina<HerramientaCatalogo>(`/herramientas?${params}`)
 }
 
 // GET /herramientas/{id}: detalle público con las fechas ocupadas (RF-14).

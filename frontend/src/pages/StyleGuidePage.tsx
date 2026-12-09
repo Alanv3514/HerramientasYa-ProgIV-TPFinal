@@ -3,7 +3,8 @@
 // Los valores de los ejemplos están escritos acá a propósito: son ejemplos de la guía, no datos del sistema.
 import { useState } from 'react'
 import { getHealth } from '../api/health'
-import type { AlquilerListado } from '../api/types'
+import type { AlquilerListado, Resena } from '../api/types'
+import { textosDeCuenta } from '../components/layout/accountTexts'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
@@ -11,6 +12,8 @@ import { Icon } from '../components/icons/Icon'
 import { RentalDetailModal } from '../components/rentals/RentalDetailModal'
 import { RentalRequestModal } from '../components/rentals/RentalRequestModal'
 import { RatingModal } from '../components/reviews/RatingModal'
+import { RatingSummary } from '../components/reviews/RatingSummary'
+import { ReviewList } from '../components/reviews/ReviewList'
 import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
 import { ConfirmButton } from '../components/ui/ConfirmButton'
 import { StatusChip } from '../components/ui/StatusChip'
@@ -34,6 +37,12 @@ const COLORES = [
   ['--status-late-bg', 'Atraso / rechazado'],
   ['--status-inuse-bg', 'En uso / inactivo'],
   ['--hero-bg', 'Hero y pie'],
+]
+
+// Reseñas de ejemplo para ReviewList: escritas acá, no vienen de la API.
+const RESENAS_EJEMPLO: Resena[] = [
+  { puntaje: 5, comentario: 'Impecable y puntual.', fecha: '2026-12-05T15:00:00Z', rol_calificado: 'PROPIETARIO', autor: 'Cliente de ejemplo' },
+  { puntaje: 4, comentario: null, fecha: '2026-11-28T18:30:00Z', rol_calificado: 'CLIENTE', autor: 'Propietario de ejemplo' },
 ]
 
 const ESTADOS = [
@@ -274,6 +283,42 @@ export function StyleGuidePage() {
         <Code>{'<RentalDetailModal alquiler detalle error otraParte onClose />  (components/rentals)'}</Code>
         <button type="button" onClick={() => setCalificarAbierto(true)}>Calificar</button>
         <Code>{'<RatingModal nombre onSubmit onClose />  (components/reviews)'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-reputacion">
+        <h2 id="m-reputacion">Reputación y reseñas</h2>
+        <p><RatingSummary promedio={4.5} cantidad={12} /> · <RatingSummary promedio={null} cantidad={0} /></p>
+        <ReviewList resenas={RESENAS_EJEMPLO} mostrarRol />
+        <Code>{'<RatingSummary promedio cantidad /> · <ReviewList resenas mostrarRol />  (components/reviews). La fecha va con formatearMomento'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-tabla">
+        <h2 id="m-tabla">Tabla que pasa a tarjetas</h2>
+        <p className="text-secondary">Desde 821 px es una tabla; en el celular cada fila es una tarjeta y cada celda lleva su data-label.</p>
+        <table className="tabla">
+          <thead>
+            <tr><th scope="col">Herramienta</th><th scope="col">Período</th><th scope="col" className="numero">Costo</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Herramienta"><strong>Soldador (ejemplo)</strong></td>
+              <td data-label="Período">05/12/2026 al 07/12/2026</td>
+              <td data-label="Costo" className="numero">{formatearMonto('8100.00')}</td>
+            </tr>
+          </tbody>
+        </table>
+        <Code>{'<table className="tabla"> con <td data-label="…">; montos con className="numero"'}</Code>
+      </section>
+
+      <section className="muestra-seccion" aria-labelledby="m-aviso">
+        <h2 id="m-aviso">Aviso de cuenta y resultados</h2>
+        <div className="note">
+          <Icon name="shield" size={18} />
+          <p><strong>{textosDeCuenta('PENDIENTE', 'gestionar tus alquileres').titulo}.</strong> {textosDeCuenta('PENDIENTE', 'gestionar tus alquileres').detalle}</p>
+        </div>
+        <Code>{'<AccountNotice accion="…" />  (components/layout): no dibuja nada si la cuenta está VALIDADO'}</Code>
+        <p className="resultados">24 herramientas con estos filtros</p>
+        <Code>{'<p className="resultados" role="status"> arriba de la grilla, con el total de X-Total-Count'}</Code>
       </section>
 
       <section className="muestra-seccion" aria-labelledby="m-mensajes">

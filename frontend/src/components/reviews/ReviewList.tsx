@@ -1,7 +1,7 @@
 // Reseñas de un usuario (RF-21): puntaje, comentario, quién la escribió y cuándo.
 import type { Resena } from '../../api/types'
 import { formatearMomento } from '../../utils/formato'
-import { RatingSummary } from './RatingSummary'
+import { Icon } from '../icons/Icon'
 
 interface Props {
   resenas: Resena[]
@@ -15,7 +15,12 @@ export function ReviewList({ resenas, mostrarRol = false }: Props) {
         // Las reseñas no traen id: la fecha con el índice alcanza, la lista no se reordena.
         <li key={`${r.fecha}-${i}`}>
           <span>
-            <RatingSummary promedio={r.puntaje} cantidad={1} />{' '}
+            {/* El puntaje de una reseña, sin cantidad: «5.0 (1)» no tendría sentido acá. */}
+            <span className="rating">
+              <Icon name="star" size={15} filled />
+              <span aria-hidden="true">{r.puntaje}</span>
+              <span className="sr-only">Puntaje {r.puntaje} de 5</span>
+            </span>{' '}
             <span className="text-secondary">{r.autor} · {formatearMomento(r.fecha)}
               {mostrarRol && ` · como ${r.rol_calificado === 'PROPIETARIO' ? 'propietario' : 'cliente'}`}</span>
             {r.comentario && <><br />{r.comentario}</>}
