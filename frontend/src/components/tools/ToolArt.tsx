@@ -49,7 +49,6 @@ export function ToolArt({ drawing, tone }: Props) {
           <path d="M91 84h23M88 96h23" className="device-stroke" />
         </svg>
       )}
-      <span className="art-label">EQUIPO VERIFICADO</span>
     </div>
   )
 }
