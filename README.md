@@ -31,6 +31,7 @@ Un mismo usuario puede ser propietario y cliente. Solo los usuarios validados po
 | Manual de usuario, por rol y con capturas | [`docs/manual-usuario.md`](docs/manual-usuario.md) |
 | Informe del proyecto | [`docs/informe.md`](docs/informe.md) |
 | Guion de la defensa | [`docs/defensa.md`](docs/defensa.md) |
+| Documentación de estudio: cada archivo, el recorrido de un pedido y los temas de la cátedra | [`docs/estudio.md`](docs/estudio.md) |
 | Cómo desplegarla | [`docs/despliegue-vercel.md`](docs/despliegue-vercel.md) |
 
 ## Integrantes
