@@ -20,7 +20,7 @@ class PerfilResponse(BaseModel):
     constancia: ConstanciaResumen | None = None  # #130
 
 
-class EditarPerfil(BaseModel):
+class EditarPerfilRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     nombre: Texto | None = None
     apellido: Texto | None = None
@@ -34,5 +34,5 @@ class EditarPerfil(BaseModel):
         return valor
 
 
-class AgregarRol(BaseModel):
+class AgregarRolRequest(BaseModel):
     rol: str

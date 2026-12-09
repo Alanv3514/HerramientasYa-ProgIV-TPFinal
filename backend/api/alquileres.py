@@ -5,11 +5,11 @@ from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
 from api.model.alquileres import (
-    AlquilerCreado,
-    AlquilerListado,
+    CreateAlquilerRequest,
+    CreateAlquilerResponse,
+    GetAlquileresResponse,
     GetAlquilerResponse,
     ReferenciaResponse,
-    SolicitudAlquiler,
 )
 from api.model.calificaciones import PromedioResponse
 from api.permisos import permission_check, usuario_habilitado
@@ -21,9 +21,9 @@ router = APIRouter(prefix="/alquileres", tags=["Alquileres"], dependencies=[Depe
 cliente_habilitado = [Depends(permission_check(P.SOLICITAR_ALQUILERES)), Depends(usuario_habilitado)]
 
 
-@router.post("", response_model=AlquilerCreado, status_code=201, dependencies=cliente_habilitado)
+@router.post("", response_model=CreateAlquilerResponse, status_code=201, dependencies=cliente_habilitado)
 @protected
-def solicitar(datos: SolicitudAlquiler, servicio: AlquilerServiceDep, me: CurrentUserIdDep):
+def solicitar(datos: CreateAlquilerRequest, servicio: AlquilerServiceDep, me: CurrentUserIdDep):
     return servicio.solicitar(datos.herramienta_id, datos.fecha_inicio, datos.fecha_fin, me)
 
 
@@ -33,7 +33,7 @@ def detalle(alquiler_id: int, servicio: AlquilerServiceDep, me: CurrentUserIdDep
     return servicio.detalle(alquiler_id, me)
 
 
-@router.get("", response_model=list[AlquilerListado])
+@router.get("", response_model=list[GetAlquileresResponse])
 @protected
 def listar(
     servicio: AlquilerServiceDep,
@@ -49,7 +49,7 @@ def listar(
     rol = P.CLIENTE if como == "propietario" else P.PROPIETARIO
     reputaciones = calificaciones.promedios_de({fila[2] for fila in filas}, rol)
     return [
-        AlquilerListado(
+        GetAlquileresResponse(
             **a.model_dump(),
             herramienta=ReferenciaResponse(id=a.herramienta_id, nombre=h),
             otra_parte=ReferenciaResponse(id=parte_id, nombre=nombre),

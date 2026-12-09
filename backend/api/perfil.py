@@ -4,7 +4,7 @@ from fastapi.security import HTTPBearer
 from api.middlewares.protected import protected
 from api.model.carreras import GetCarreraResponse
 from api.model.constancias import ConstanciaResumen
-from api.model.perfil import AgregarRol, EditarPerfil, PerfilResponse
+from api.model.perfil import AgregarRolRequest, EditarPerfilRequest, PerfilResponse
 from dependencies import ConstanciaServiceDep, CurrentUserDep, PerfilServiceDep
 
 # Todas las rutas de /me son privadas. HTTPBearer muestra el candado en /docs para probarlas con el token.
@@ -26,11 +26,11 @@ def mi_perfil(usuario: CurrentUserDep, servicio: PerfilServiceDep, constancias: 
 
 @router.patch("/me", status_code=204)
 @protected
-def editar_perfil(datos: EditarPerfil, usuario: CurrentUserDep, servicio: PerfilServiceDep):
+def editar_perfil(datos: EditarPerfilRequest, usuario: CurrentUserDep, servicio: PerfilServiceDep):
     servicio.actualizar(usuario, datos.model_dump(exclude_unset=True))
 
 
 @router.post("/me/roles", status_code=204)
 @protected
-def sumar_rol(datos: AgregarRol, usuario: CurrentUserDep, servicio: PerfilServiceDep):
+def sumar_rol(datos: AgregarRolRequest, usuario: CurrentUserDep, servicio: PerfilServiceDep):
     servicio.agregar_rol(usuario, datos.rol)

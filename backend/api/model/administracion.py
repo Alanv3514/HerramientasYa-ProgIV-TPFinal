@@ -11,7 +11,7 @@ class EstadoRequest(BaseModel):
     motivo: str | None = None
 
 
-class UsuarioListado(BaseModel):
+class GetUsuariosResponse(BaseModel):
     id: int
     nombre: str
     apellido: str
