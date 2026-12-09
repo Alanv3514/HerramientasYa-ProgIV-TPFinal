@@ -697,6 +697,7 @@ textarea[aria-invalid='true'] {
   color: var(--text-on-color);
   font-size: 12px;
   font-weight: 700;
+  text-decoration: none; /* es un link a Mi perfil (#36) */
 }
 
 /* Publicar y Menú, solo con el ícono: los dos tienen aria-label. */
