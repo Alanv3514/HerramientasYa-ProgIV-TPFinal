@@ -77,6 +77,7 @@ Además de los permisos por rol, el backend verifica la **propiedad** del recurs
 - **RF-02 Inicio de sesión.** Con email y contraseña. Devuelve un JWT con vencimiento. Un usuario `SUSPENDIDO` no puede entrar.
 - **RF-03 Perfil.** Ver y editar sus datos, ver su reputación y sumar el rol que no tenga.
 - **RF-04 Validación de usuarios.** El ADMIN lista los usuarios pendientes y, después de verificar con la carrera y el legajo que sean estudiantes o egresados, los valida o rechaza. Un usuario `PENDIENTE` puede entrar y buscar, pero no publicar ni alquilar.
+- **RF-26 ADMIN por defecto.** Al iniciar, la API crea un ADMIN validado con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de `.env`, si no existe un usuario con ese email. Si ya existe, no lo modifica. Sin las variables, no crea nada.
 - **RF-05 Suspensión.** El ADMIN suspende o reactiva usuarios, indicando el motivo.
 
 ### Categorías y carreras

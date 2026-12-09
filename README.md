@@ -43,7 +43,8 @@ Con [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto, d
 
 ```bash
 cp .env.example .env
-# Completá JWT_SECRET_KEY en .env con una clave larga, por ejemplo:
+# Completá JWT_SECRET_KEY en .env con una clave larga, y si querés un ADMIN propio, ADMIN_EMAIL y ADMIN_PASSWORD.
+# Una clave larga se genera, por ejemplo, con:
 #   python -c "import secrets; print(secrets.token_hex(32))"
 docker compose up --build
 ```
