@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Index
+from sqlalchemy import Column, Index, LargeBinary
 from sqlmodel import Field, Relationship, SQLModel
 
 if TYPE_CHECKING:
@@ -63,3 +63,21 @@ class Herramienta(HerramientaBase, table=True):
     categoria: "Categoria" = Relationship(back_populates="herramientas")
     propietario: "Usuario" = Relationship(back_populates="herramientas")
     carreras: list["Carrera"] = Relationship(back_populates="herramientas", link_model=HerramientaCarrera)
+    # Una foto no tiene sentido sin su herramienta: se borra con ella.
+    fotos: list["FotoHerramienta"] = Relationship(
+        back_populates="herramienta", cascade_delete=True, sa_relationship_kwargs={"order_by": "FotoHerramienta.orden"}
+    )
+
+
+# RF-08: de 1 a 3 fotos por herramienta. Se guardan en la base para que funcionen también en Vercel,
+# que no tiene disco. Nunca se usa el nombre original del archivo (RNF-04).
+class FotoHerramienta(SQLModel, table=True):
+    __tablename__ = "foto_herramienta"
+
+    id: int | None = Field(default=None, primary_key=True)
+    herramienta_id: int = Field(foreign_key="herramienta.id", index=True)
+    archivo: str = Field(unique=True, max_length=60)  # uuid + extensión
+    tipo: str = Field(max_length=20)  # image/jpeg, image/png o image/webp
+    orden: int
+    datos: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    herramienta: Herramienta = Relationship(back_populates="fotos")

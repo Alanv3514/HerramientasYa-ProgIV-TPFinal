@@ -139,6 +139,14 @@ from services.login import LoginService, LoginServiceInterface  # noqa: E402
 
 LoginServiceDep = Annotated[LoginServiceInterface, Depends(LoginService)]
 
+from repositories.fotos import FotoRepository  # noqa: E402
+
+FotoRepositoryDep = Annotated[FotoRepository, Depends(FotoRepository)]
+
+from services.fotos import FotoService, FotoServiceInterface  # noqa: E402
+
+FotoServiceDep = Annotated[FotoServiceInterface, Depends(FotoService)]
+
 from services.moderacion import ModeracionService, ModeracionServiceInterface  # noqa: E402
 
 ModeracionServiceDep = Annotated[ModeracionServiceInterface, Depends(ModeracionService)]

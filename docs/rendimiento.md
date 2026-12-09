@@ -2,7 +2,7 @@
 
 ## Consultas por página
 
-El test `backend/tests/api/test_catalogo.py::test_catalogo_no_tiene_n_plus_1` cuenta los SELECT de una petición completa con el evento before_cursor_execute de SQLAlchemy. Se cuentan también las relaciones que necesita la respuesta. Una página de una herramienta y otra de veinte ejecutan cuatro SELECT cada una: catálogo, categoría, carreras y propietario. El contador se quita al terminar cada medición.
+El test `backend/tests/api/test_catalogo.py::test_catalogo_no_tiene_n_plus_1` cuenta los SELECT de una petición completa con el evento before_cursor_execute de SQLAlchemy. Se cuentan también las relaciones que necesita la respuesta. Una página de una herramienta y otra de veinte ejecutan cinco SELECT cada una: catálogo, categoría, carreras, propietario y fotos (sin sus bytes, solo id y nombre). El contador se quita al terminar cada medición.
 
 ## Plan medido en PostgreSQL 16.16
 

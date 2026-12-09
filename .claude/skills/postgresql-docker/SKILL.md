@@ -1,6 +1,6 @@
 ---
 name: postgresql-docker
-description: Cómo conectar el backend de Herramientas Ya a PostgreSQL y levantar todo con Docker Compose, siguiendo postgresql-guide.md de la cátedra (DB_ENGINE y DATABASE_URL, driver psycopg, create_all al iniciar, tests siempre con SQLite en memoria). Usala cuando haya que tocar repositories/database.py, variables de entorno, el docker-compose.yml, los Dockerfile, el volumen de fotos, el seed de demo, o cuando algo "no conecta a la base" o "no levanta".
+description: Cómo conectar el backend de Herramientas Ya a PostgreSQL y levantar todo con Docker Compose, siguiendo postgresql-guide.md de la cátedra (DB_ENGINE y DATABASE_URL, driver psycopg, create_all al iniciar, tests siempre con SQLite en memoria). Usala cuando haya que tocar repositories/database.py, variables de entorno, el docker-compose.yml, los Dockerfile, el seed de demo, o cuando algo "no conecta a la base" o "no levanta".
 ---
 
 # PostgreSQL y Docker, como en la cátedra
@@ -31,7 +31,7 @@ Como los tests corren en SQLite y la demo en Postgres, cualquier SQL particular 
 2. **Driver**: `psycopg[binary]` en `requirements.txt`. La URL lleva el esquema `postgresql+psycopg://`.
 3. **Compose**: tres servicios.
    - `db`: `postgres:16` con un volumen `pgdata` y un `healthcheck`.
-   - `api`: el backend, que depende de `db` sano y monta el volumen `fotos`.
+   - `api`: el backend, que depende de `db` sano.
    - `web`: el frontend.
    - Las credenciales salen de `.env` (hay un `.env.example`).
 4. **Tablas**: `create_all` al iniciar, como en la cátedra. Solo crea las tablas que faltan, no modifica las que existen. Si una tarjeta cambia columnas de una tabla existente, avisalo en el PR: en desarrollo se recrea con `docker compose down -v`. Si el grupo decide sumar Alembic, va en una tarjeta propia.
@@ -46,7 +46,7 @@ Como los tests corren en SQLite y la demo en Postgres, cualquier SQL particular 
 - `DATABASE_URL`, `POSTGRES_PASSWORD` y `JWT_SECRET_KEY` nunca van al repo. `.env` está en `.gitignore`; `.env.example` lleva los nombres con valores de ejemplo.
 - Si la clave tiene caracteres especiales, en la URL van codificados (`@` → `%40`), como dice la guía.
 - El puerto del frontend (5174, el de la cátedra) tiene que coincidir con `CORS_ORIGIN` de la API.
-- Las fotos se guardan en el volumen `fotos` montado en la API, no en la base. La base guarda solo el nombre de archivo generado (`RNF-04`).
+- Las fotos se guardan en la base, en `foto_herramienta.datos` (#42): así funcionan igual en Docker y en Vercel, que no tiene disco. El nombre es generado (`RNF-04`) y la API las sirve en `GET /fotos/{archivo}`.
 
 ## Errores frecuentes
 

@@ -32,7 +32,7 @@ Este documento define qué hace el sistema, con qué reglas y cómo se construye
 | Backend | Python, FastAPI, SQLModel, Pydantic. Escrito desde cero, en capas: `api/` (routers), `services/` (reglas de negocio), `repositories/` (acceso a datos), `model/` (tablas y esquemas) |
 | Autenticación | JWT (`Authorization: Bearer`), contraseñas con bcrypt, permisos por rol |
 | Base de datos | PostgreSQL en Docker. Los tests usan SQLite en memoria |
-| Archivos | Fotos guardadas en disco, en un volumen de Docker, servidas por la API |
+| Archivos | Fotos guardadas en la base (columna binaria), servidas por la API en `GET /fotos/{archivo}`. Así funcionan igual en Docker y en Vercel, que no tiene disco persistente |
 | Frontend | React, TypeScript y Vite. Capa `api/` con un único `apiFetch`, hooks (`useFetch`), `pages/` y `components/`. React Router para la navegación |
 | Infraestructura | Docker Compose: `db` (Postgres), `api` (FastAPI) y `web` (frontend). Un solo `docker compose up` levanta todo |
 | CI | GitHub Actions en cada pull request: pytest con cobertura, lint y build del frontend. Si falla, no se puede mergear a `main` |
@@ -171,7 +171,7 @@ usuario ──< usuario_rol >── rol ──< rol_permiso >── permiso
 | `carrera` | id, nombre (único). Carga inicial por seed; después la gestiona el ADMIN (`RF-24`) |
 | `herramienta_carrera` | herramienta_id, carrera_id. Relación N-N, como `usuario_rol` en la cátedra |
 | `herramienta` | id, propietario_id, categoria_id, nombre, descripcion, materias (opcional), conservacion, precio_dia, deposito, estado, oculta, motivo_oculta, creado_en |
-| `foto_herramienta` | id, herramienta_id, archivo, orden |
+| `foto_herramienta` | id, herramienta_id, archivo (nombre generado, único), tipo, orden, datos (bytes de la imagen) |
 | `alquiler` | id, herramienta_id, cliente_id, fecha_inicio, fecha_fin, dias, precio_dia, costo, deposito, estado, fecha_devolucion, dias_atraso, recargo, deposito_devuelto, deuda, creado_en |
 | `historial_estado_alquiler` | id, alquiler_id, estado_anterior, estado_nuevo, usuario_id, fecha |
 | `calificacion` | id, alquiler_id, autor_id, calificado_id, rol_calificado (`PROPIETARIO` o `CLIENTE`), puntaje, comentario, fecha. Única por (alquiler_id, autor_id) |
@@ -235,7 +235,7 @@ La cátedra evalúa principalmente seguridad, rendimiento y usabilidad.
 - **RNF-01** Contraseñas con bcrypt. Nunca se devuelven ni se loguean.
 - **RNF-02** JWT con vencimiento. La clave secreta va en `.env`, que no se sube al repo (hay un `.env.example`).
 - **RNF-03** Toda acción verifica en el backend el permiso del rol y la propiedad del recurso, para evitar que un usuario opere sobre datos ajenos cambiando el id en la URL.
-- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan con un nombre generado por el sistema, nunca con el nombre original.
+- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original.
 - **RNF-05** CORS restringido al origen del frontend. Validación de todos los datos de entrada con Pydantic.
 - **RNF-06** Límite de intentos de login por IP para frenar ataques de fuerza bruta.
 

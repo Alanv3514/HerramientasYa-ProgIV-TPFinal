@@ -44,6 +44,7 @@ def test_rutas_privadas_marcadas():
         ("GET", "/herramientas"),
         ("GET", "/herramientas/{herramienta_id}"),
         ("GET", "/usuarios/{usuario_id}/reputacion"),
+        ("GET", "/fotos/{archivo}"),
     }
     observadas = set()
     for ruta in rutas_api(app.routes):

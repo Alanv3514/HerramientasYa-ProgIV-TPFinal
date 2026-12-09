@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from model.alquileres import Alquiler
 from model.herramientas import Conservacion, EstadoHerramienta, Herramienta
@@ -30,6 +30,19 @@ class UpdateHerramientaRequest(CreateHerramientaRequest):
 
 class CreateHerramientaResponse(BaseModel):
     id: int
+
+
+# RF-08: una foto, con la dirección desde la que se ve. Los bytes nunca viajan en el listado.
+class FotoResponse(BaseModel):
+    id: int
+    url: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def desde_foto(cls, foto):
+        if isinstance(foto, dict):
+            return foto
+        return {"id": foto.id, "url": f"/fotos/{foto.archivo}"}
 
 
 # RF-12: datos públicos del catálogo. El propietario va sin email ni teléfono.
@@ -68,6 +81,7 @@ class HerramientaCatalogoResponse(BaseModel):
     categoria: CategoriaResumen
     carreras: list[CarreraResumen]
     propietario: PropietarioResumen
+    fotos: list[FotoResponse]  # en orden: la primera es la de portada
 
 
 # RF-14: un rango de fechas ocupado por un alquiler activo.
@@ -103,6 +117,7 @@ class MiHerramientaBase(BaseModel):
     motivo_oculta: str | None
     categoria: CategoriaResumen
     carreras: list[CarreraResumen]
+    fotos: list[FotoResponse]
 
 
 class MiHerramientaResponse(MiHerramientaBase):

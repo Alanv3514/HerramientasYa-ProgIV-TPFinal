@@ -31,5 +31,5 @@ El navegador llama a la API en el mismo dominio, así que no hay CORS entre serv
 
 **Limitaciones de la demo**
 
-- **Fotos:** las funciones de Vercel no tienen disco persistente, así que las fotos no se pueden guardar en la demo. Dónde guardarlas se decide con la #42.
+- **Fotos:** las funciones de Vercel no tienen disco persistente, por eso las fotos se guardan en la base (#42) y la API las sirve en `GET /fotos/{archivo}`.
 - **Swagger:** `/api/docs` no carga, porque busca `/openapi.json` fuera de `/api`. Para ver la documentación de la API, usá Docker.

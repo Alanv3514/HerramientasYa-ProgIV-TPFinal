@@ -50,6 +50,8 @@ La lista completa, para probarlas, está en <http://localhost:8000/docs>. El con
 | `POST /alquileres/{id}/confirmar`, `/rechazar`, `/entregar`, `/devolver` | Las hace el propietario. Devolver no lleva cuerpo: usa la fecha de hoy y responde el recargo, el depósito y la deuda |
 | `POST /alquileres/{id}/cancelar` | La hace el cliente, antes de retirar la herramienta |
 | `POST /alquileres/{id}/calificaciones` | Una vez por parte, con el alquiler `FINALIZADO` |
+| `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Solo el dueño. `multipart/form-data` con el campo `archivo`: JPG, PNG o WEBP (se mira el contenido), hasta 2 MB y 3 por herramienta |
+| `GET /fotos/{archivo}` | Pública. Las fotos se guardan en la base; el catálogo y el detalle traen sus `url` en orden |
 | `PATCH /herramientas/{id}/moderacion`, `GET /moderacion/herramientas` | Solo ADMIN. Ocultar pide motivo; al volver a mostrarla, el motivo se borra |
 | `GET /usuarios/{id}/reputacion` | Pública: promedio por rol y las últimas 5 reseñas |
 | `GET /me/historial?como=cliente\|propietario`, `GET /herramientas/{id}/historial` | El total es costo más recargo, sin el depósito |
