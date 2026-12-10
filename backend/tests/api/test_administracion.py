@@ -3,7 +3,7 @@ from sqlmodel import select
 
 from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.usuarios import CambioEstadoUsuario
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from utils.fechas import fecha_de_hoy
 
 
@@ -25,7 +25,7 @@ def test_listado_y_validacion(client, admin, cliente):
 
 def test_suspension_y_reactivacion(client, session, admin, propietario, cliente):
     categoria, carreras = preparar(client, admin)
-    herramienta = client.post("/herramientas", headers=propietario, json=datos(categoria, carreras)).json()["id"]
+    herramienta = post_herramienta(client, propietario, datos(categoria, carreras)).json()["id"]
     hoy = str(fecha_de_hoy())
     solicitud = client.post(
         "/alquileres", headers=cliente, json={"herramienta_id": herramienta, "fecha_inicio": hoy, "fecha_fin": hoy}

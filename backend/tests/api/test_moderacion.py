@@ -2,13 +2,13 @@ import pytest
 
 from services.errores import ReglaDeNegocioError
 from services.moderacion import motivo_de_moderacion
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 
 
 @pytest.fixture
 def herramienta_id(client, admin, propietario) -> int:
     categoria_id, carreras = preparar(client, admin)
-    return client.post("/herramientas", headers=propietario, json=datos(categoria_id, carreras)).json()["id"]
+    return post_herramienta(client, propietario, datos(categoria_id, carreras)).json()["id"]
 
 
 def moderar(client, headers, herramienta_id, **body):

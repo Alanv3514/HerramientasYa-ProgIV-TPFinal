@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from model import permisos as P
+from tests.api.test_herramientas import post_herramienta
 from tests.conftest import PASSWORD
 from utils.fechas import fecha_de_hoy
 
@@ -41,19 +42,15 @@ def test_flujo_principal(client, seed, admin, propietario, cliente):
     categoria = client.post("/categorias", json={"nombre": "Eléctricas"}, headers=admin)
     assert categoria.status_code == 201, categoria.text
     carrera_id = client.get("/carreras").json()[0]["id"]
-    publicada = client.post(
-        "/herramientas",
-        json={
-            "nombre": "Taladro",
-            "descripcion": "Taladro de 750 W",
-            "conservacion": "BUENA",
-            "precio_dia": "1500.00",
-            "deposito": "3000.00",
-            "categoria_id": categoria.json()["id"],
-            "carreras": [carrera_id],
-        },
-        headers=propietario,
-    )
+    publicada = post_herramienta(client, propietario, {
+        "nombre": "Taladro",
+        "descripcion": "Taladro de 750 W",
+        "conservacion": "BUENA",
+        "precio_dia": "1500.00",
+        "deposito": "3000.00",
+        "categoria_id": categoria.json()["id"],
+        "carreras": [carrera_id],
+    })
     assert publicada.status_code == 201, publicada.text
 
     hoy = str(fecha_de_hoy())

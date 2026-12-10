@@ -1,13 +1,9 @@
 from abc import ABC, abstractmethod
-from uuid import uuid4
 
 from dependencies import FotoRepositoryDep, HerramientaRepositoryDep
 from model.herramientas import FotoHerramienta
-from services.archivos import tipo_de_imagen  # el tipo por el contenido, compartido con la constancia (#130)
 from services.errores import NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
-
-MAX_BYTES = 2 * 1024 * 1024  # RNF-04: 2 MB por foto
-MAX_FOTOS = 3  # RF-08
+from services.reglas_fotos import MAX_FOTOS, nueva_foto, validar_borrado
 
 
 class FotoServiceInterface(ABC):
@@ -35,29 +31,18 @@ class FotoService(FotoServiceInterface):
 
     def subir(self, herramienta_id: int, usuario_id: int, datos: bytes) -> FotoHerramienta:
         self._validar_duenio(herramienta_id, usuario_id)
-        if len(datos) > MAX_BYTES:
-            raise ReglaDeNegocioError("La foto supera los 2 MB")
-        tipo = tipo_de_imagen(datos)
-        if tipo is None:
-            raise ReglaDeNegocioError("Solo se aceptan fotos JPG, PNG o WEBP")
+        foto = nueva_foto(datos, self.repo.siguiente_orden(herramienta_id))  # RNF-04: tamaño y tipo
         if self.repo.contar(herramienta_id) >= MAX_FOTOS:
             raise ReglaDeNegocioError(f"Una herramienta puede tener hasta {MAX_FOTOS} fotos")
-        mime, extension = tipo
-        return self.repo.create_foto(
-            FotoHerramienta(
-                herramienta_id=herramienta_id,
-                archivo=f"{uuid4().hex}.{extension}",  # nunca el nombre que mandó el usuario
-                tipo=mime,
-                orden=self.repo.siguiente_orden(herramienta_id),
-                datos=datos,
-            )
-        )
+        foto.herramienta_id = herramienta_id
+        return self.repo.create_foto(foto)
 
     def borrar(self, herramienta_id: int, foto_id: int, usuario_id: int) -> None:
         self._validar_duenio(herramienta_id, usuario_id)
         foto = self.repo.get_by_id(foto_id)
         if foto is None or foto.herramienta_id != herramienta_id:
             raise NoEncontradoError("Foto no encontrada")
+        validar_borrado(self.repo.contar(herramienta_id))  # #143: nunca la única
         self.repo.delete_foto(foto)
 
     def obtener(self, archivo: str) -> FotoHerramienta:

@@ -2,6 +2,7 @@ import pytest
 from sqlmodel import Session
 
 from model.categorias import Categoria
+from tests.api.test_herramientas import post_herramienta
 
 
 def crear_categoria(client, admin, nombre: str, descripcion: str | None = None) -> int:
@@ -91,19 +92,15 @@ def test_no_se_borra_una_categoria_con_herramientas(client, admin, propietario):
     # RF-06: el control llegó con la #19, que crea la tabla `herramienta`.
     categoria_id = crear_categoria(client, admin, "Eléctricas")
     carrera_id = client.get("/carreras").json()[0]["id"]
-    publicada = client.post(
-        "/herramientas",
-        json={
-            "nombre": "Taladro",
-            "descripcion": "Taladro de 750 W",
-            "conservacion": "BUENA",
-            "precio_dia": "1500.00",
-            "deposito": "3000.00",
-            "categoria_id": categoria_id,
-            "carreras": [carrera_id],
-        },
-        headers=propietario,
-    )
+    publicada = post_herramienta(client, propietario, {
+        "nombre": "Taladro",
+        "descripcion": "Taladro de 750 W",
+        "conservacion": "BUENA",
+        "precio_dia": "1500.00",
+        "deposito": "3000.00",
+        "categoria_id": categoria_id,
+        "carreras": [carrera_id],
+    })
     assert publicada.status_code == 201
 
     respuesta = client.delete(f"/categorias/{categoria_id}", headers=admin)

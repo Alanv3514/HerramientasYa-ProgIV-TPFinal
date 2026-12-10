@@ -89,7 +89,7 @@ Además de los permisos por rol, el backend verifica la **propiedad** del recurs
 ### Herramientas
 
 - **RF-07 Publicar.** Nombre, descripción, categoría, carreras en las que se usa (una o más), materias para las que sirve (texto libre opcional, por ejemplo «Electrónica I, Taller de soldadura»), estado de conservación (`NUEVA`, `MUY_BUENA`, `BUENA`, `CON_DETALLES`), precio por día y depósito en garantía.
-- **RF-08 Fotos.** De 1 a 3 fotos por herramienta, con las validaciones de `RNF-04`.
+- **RF-08 Fotos.** De 1 a 3 fotos por herramienta, con las validaciones de `RNF-04`. Se publica con al menos una, que viaja con el alta; desde la edición se suman otras o se borran, pero nunca la única (#143).
 - **RF-09 Editar y cambiar estado.** El propietario edita su herramienta y la pasa a `ACTIVA`, `INACTIVA` o `FUERA_DE_SERVICIO`.
 - **RF-10 Baja.** Lógica (pasa a `INACTIVA`), nunca física, para no perder el historial.
 - **RF-11 Mis herramientas.** El propietario ve sus publicaciones con las solicitudes pendientes de cada una.
@@ -205,7 +205,7 @@ Todas las rutas, salvo registro, login, restablecer la contraseña y catálogo p
 | `GET /categorias`, `POST`, `PATCH`, `DELETE /categorias/{id}` | Categorías | lectura pública, escritura ADMIN |
 | `GET /herramientas?categoria=&min=&max=&q=&carrera=&desde=&hasta=&offset=&limit=` | Catálogo con filtros. El total de resultados, sin contar la paginación, va en el encabezado `X-Total-Count` | público |
 | `GET /herramientas/{id}` | Detalle con fechas ocupadas | público |
-| `POST /herramientas`, `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
+| `POST /herramientas` (`multipart/form-data`, con 1 a 3 fotos), `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
 | `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Fotos | PROPIETARIO dueño |
 | `PATCH /herramientas/{id}/moderacion` | Ocultar (con motivo) o mostrar | ADMIN |
 | `GET /moderacion/herramientas?oculta=&q=&offset=&limit=` | Todas las publicaciones, también las ocultas, para moderarlas | ADMIN |
@@ -289,7 +289,7 @@ Son decisiones de detalle que tomé para poder escribir el documento. Cualquiera
 4. Carrera elegida de la lista que mantiene el ADMIN (con un seed inicial). El legajo se guarda como texto, y el ADMIN lo verifica con la constancia que sube el usuario al registrarse (#130). Las materias son texto libre en cada herramienta, no una tabla.
 5. Un usuario `PENDIENTE` puede navegar y buscar, pero no operar (`RF-04`).
 6. React Router para la navegación del frontend, como en el paso 9 de la guía de React de la cátedra.
-7. Las fotos se suben en un paso aparte de la publicación: primero se crea la herramienta y después se le agregan fotos.
+7. La herramienta se publica con sus fotos, de 1 a 3, en un solo paso (#143). Las que ya existían sin fotos, como las del seed de demo, siguen siendo válidas.
 
 ## 12. Próximos pasos
 

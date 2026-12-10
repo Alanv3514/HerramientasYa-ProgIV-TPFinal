@@ -5,7 +5,7 @@ from model import permisos as P
 from model.alquileres import Alquiler, EstadoAlquiler
 from model.calificaciones import Calificacion
 from services.calificaciones import a_quien_califica
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from utils.fechas import fecha_de_hoy
 
 
@@ -13,7 +13,7 @@ from utils.fechas import fecha_de_hoy
 def alquilar(client, admin, propietario, cliente):
     """Devuelve una función que crea un alquiler y lo lleva hasta la acción pedida."""
     categoria_id, carreras = preparar(client, admin)
-    herramienta_id = client.post("/herramientas", headers=propietario, json=datos(categoria_id, carreras)).json()["id"]
+    herramienta_id = post_herramienta(client, propietario, datos(categoria_id, carreras)).json()["id"]
 
     def crear(*acciones) -> str:
         hoy = str(fecha_de_hoy())

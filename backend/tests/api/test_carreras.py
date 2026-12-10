@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 
 from model.carreras import Carrera
 from repositories.seed import CARRERAS_INICIALES, seed_carreras
+from tests.api.test_herramientas import post_herramienta
 
 
 def id_de(session: Session, nombre: str) -> int:
@@ -100,19 +101,15 @@ def test_no_se_borra_una_carrera_con_herramientas(client, admin, propietario):
     # RF-24: la carrera se crea sin usuarios para que el rechazo venga de las herramientas.
     carrera = client.post("/carreras", json={"nombre": "Mecatrónica"}, headers=admin).json()
     categoria = client.post("/categorias", json={"nombre": "Eléctricas"}, headers=admin).json()
-    publicada = client.post(
-        "/herramientas",
-        json={
-            "nombre": "Taladro",
-            "descripcion": "Taladro de 750 W",
-            "conservacion": "BUENA",
-            "precio_dia": "1500.00",
-            "deposito": "3000.00",
-            "categoria_id": categoria["id"],
-            "carreras": [carrera["id"]],
-        },
-        headers=propietario,
-    )
+    publicada = post_herramienta(client, propietario, {
+        "nombre": "Taladro",
+        "descripcion": "Taladro de 750 W",
+        "conservacion": "BUENA",
+        "precio_dia": "1500.00",
+        "deposito": "3000.00",
+        "categoria_id": categoria["id"],
+        "carreras": [carrera["id"]],
+    })
     assert publicada.status_code == 201
 
     respuesta = client.delete(f"/carreras/{carrera['id']}", headers=admin)
