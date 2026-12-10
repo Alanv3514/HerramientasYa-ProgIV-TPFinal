@@ -2,6 +2,8 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
+import { Icon } from '../components/icons/Icon'
+import { RUTA_PUBLICAR } from '../components/layout/Navbar'
 import { useAuth } from '../context/useAuth'
 
 const CATALOGO = '/herramientas'
@@ -39,6 +41,13 @@ export function LoginPage() {
       <span className="kicker">Herramientas Ya</span>
       <h1>Ingresar</h1>
       <p className="text-secondary">Entrá con el email y la contraseña con los que te registraste.</p>
+      {/* #142: si llegó desde «Publicar herramienta», le explica por qué está acá. Al ingresar vuelve al formulario. */}
+      {destino === RUTA_PUBLICAR && (
+        <div className="note" role="status">
+          <Icon name="shield" size={18} />
+          <p><strong>Ingresá para publicar tu herramienta.</strong> Después de ingresar seguís con el formulario.</p>
+        </div>
+      )}
 
       <form className="card" onSubmit={handleSubmit}>
         <div className="field">
