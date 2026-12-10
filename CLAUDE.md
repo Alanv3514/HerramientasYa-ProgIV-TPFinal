@@ -51,7 +51,7 @@ Seguimos la forma en que la cátedra enseñó cada tecnología. Cada una tiene s
 ## Git
 
 - `main` es la única rama fija y está protegida: nadie (ni el admin) commitea ni pushea directo en ella. Solo recibe pull requests de otras ramas, con 1 aprobación, conversaciones resueltas e historial lineal; no se permite force push ni borrarla.
-- Excepción: las tarjetas de estructura (#3 a #8 y el PR #51) y, por decisión de Alan, las de la recta final (hasta las #124 a #132), las integra Alan sin aprobación, con `enforce_admins` desactivado. Al terminarlas, la #8 lo vuelve a activar y suma los checks `backend` y `frontend` del CI como obligatorios; desde ahí no hay más excepciones. Ver la regla 2 de `docs/gestion/como-trabajamos.md`.
+- Excepción: las tarjetas de estructura (#3 a #8 y el PR #51) y, por decisión de Alan, las de la recta final (las #124 a #132 y las #141 a #144), las integra Alan sin aprobación, con `enforce_admins` desactivado. Al terminarlas, la #8 lo vuelve a activar y suma los checks `backend` y `frontend` del CI como obligatorios; desde ahí no hay más excepciones. Ver la regla 2 de `docs/gestion/como-trabajamos.md`.
 - Toda funcionalidad nueva se desarrolla en una rama nueva. Al integrar el pull request, GitHub borra la rama remota automáticamente; la local la limpia `/tarjeta-cerrar`.
 - Una rama por tarjeta, que sale de `main`: `tipo/NN-descripcion-corta` (tipos: feat, fix, refactor, test, docs, chore).
 - Conventional Commits: `tipo(módulo): descripción en presente`, con `Refs: #NN, RF-xx` en el cuerpo.
