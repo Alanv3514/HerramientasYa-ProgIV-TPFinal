@@ -10,6 +10,7 @@ import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
 import { PhotoManager } from '../components/tools/PhotoManager'
+import { PhotoPicker } from '../components/tools/PhotoPicker'
 import { useAuth } from '../context/useAuth'
 import { useFetch } from '../hooks/useFetch'
 import { formatearConservacion } from '../utils/formato'
@@ -81,7 +82,7 @@ export function ToolFormPage() {
           <>
             <ToolForm key={id ?? 'nueva'} id={editando ? Number(id) : null} inicial={data ? desdeDetalle(data) : VACIO} />
             {/* Las fotos se suman a una herramienta que ya existe (requisitos §11.7): solo al editar. */}
-            {data && <PhotoManager key={data.id} herramientaId={data.id} nombre={data.nombre} fotosIniciales={data.fotos} />}
+            {data && <PhotoManager key={`fotos-${data.id}`} herramientaId={data.id} nombre={data.nombre} fotosIniciales={data.fotos} />}
           </>
         )
       )}
@@ -103,6 +104,9 @@ function ToolForm({ id, inicial }: FormProps) {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [faltaCarrera, setFaltaCarrera] = useState(false)
+  // #143: al publicar, las fotos viajan con el alta. Al editar se manejan aparte (PhotoManager).
+  const [fotos, setFotos] = useState<File[]>([])
+  const [faltaFoto, setFaltaFoto] = useState(false)
 
   const cambiar = (clave: keyof Valores) =>
     (event: { target: { value: string } }) => setV({ ...v, [clave]: event.target.value })
@@ -123,6 +127,11 @@ function ToolForm({ id, inicial }: FormProps) {
       setFaltaCarrera(true)
       return
     }
+    // RF-08: se publica con al menos una foto (la API también lo exige).
+    if (id === null && fotos.length === 0) {
+      setFaltaFoto(true)
+      return
+    }
     const datos: HerramientaRequest = {
       nombre: v.nombre,
       descripcion: v.descripcion,
@@ -136,7 +145,7 @@ function ToolForm({ id, inicial }: FormProps) {
     setEnviando(true)
     try {
       // Al editar no se manda estado: el backend conserva el que tiene. El estado se cambia desde la lista.
-      if (id === null) await crearHerramienta(datos)
+      if (id === null) await crearHerramienta(datos, fotos)
       else await editarHerramienta(id, datos)
       const mensaje = id === null ? `Publicaste «${v.nombre}».` : `Guardaste los cambios de «${v.nombre}».`
       navigate('/mis-herramientas', { state: { mensaje } })
@@ -215,6 +224,14 @@ function ToolForm({ id, inicial }: FormProps) {
         <input id="herramienta-materias" value={v.materias} onChange={cambiar('materias')}
           placeholder="Ej.: Electrónica I, Taller de soldadura" />
       </div>
+
+      {id === null && (
+        <PhotoPicker
+          fotos={fotos}
+          onChange={(elegidas) => { setFotos(elegidas); setFaltaFoto(false) }}
+          error={faltaFoto ? 'Agregá al menos una foto de la herramienta.' : null}
+        />
+      )}
 
       <ErrorMessage message={error} />
       <div className="row">

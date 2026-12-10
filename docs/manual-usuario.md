@@ -109,15 +109,16 @@ En **Historial** ves los alquileres terminados y el total que gastaste (costo m�
 
 1. Tocá **Publicar herramienta**.
 2. Completá nombre, descripción, categoría, estado de conservación, precio por día, depósito en garantía, las carreras para las que sirve y, si querés, las materias.
-3. Tocá **Publicar herramienta**.
+3. En **Fotos**, arrastrá de 1 a 3 imágenes JPG, PNG o WEBP de hasta 2 MB, o hacé clic para elegirlas. Ves cómo quedan y podés quitar alguna antes de publicar. La primera es la que aparece en el catálogo.
+4. Tocá **Publicar herramienta**.
 
 ![Publicar](manual/16-publicar.jpg)
 
-**Agregar fotos**
+**Cambiar las fotos**
 
 1. En **Mis publicaciones**, tocá **Editar** en la herramienta.
-2. En **Fotos**, elegí una imagen JPG, PNG o WEBP de hasta 2 MB. Antes de subirla ves cómo queda.
-3. Tocá **Subir foto**. Podés tener hasta 3; la primera es la que aparece en el catálogo. Para quitar una, tocá **Borrar** y confirmá.
+2. En **Fotos**, arrastrá una imagen o hacé clic para elegirla: se sube apenas la elegís. Podés tener hasta 3.
+3. Para quitar una, tocá **Borrar** y confirmá. La herramienta tiene que tener al menos una foto: para cambiar la única, subí otra primero.
 
 ![Fotos](manual/17-fotos.jpg)
 

@@ -24,7 +24,7 @@ La fuente de verdad es el código, no esta skill:
 
 ```
 src/components/
-├── ui/         piezas reutilizables por cualquier pantalla: ConfirmButton, Modal, DocumentModal, StatusChip
+├── ui/         piezas reutilizables por cualquier pantalla: ConfirmButton, Modal, DocumentModal, Dropzone, StatusChip
 ├── layout/     estructura de la app: Layout (barra + <main> + pie), Navbar, Footer
 ├── feedback/   estados de una pantalla: Loading, ErrorMessage, EmptyState
 ├── icons/      Icon (SVG dibujados a mano, sin librería)
@@ -38,6 +38,7 @@ src/components/
 | `ui/ConfirmButton` | Acciones irreversibles: pide un segundo clic (`RNF-11`) | `<ConfirmButton label="Rechazar" onConfirm={...} />` |
 | `ui/Modal` | Toda ventana modal. Ya resuelve Escape, clic afuera, la X, `role="dialog"` y devolver el foco al cerrar | `<Modal titleId="x-titulo" onClose={...}>…<h2 id="x-titulo">` |
 | `ui/DocumentModal` | Ver un archivo privado de la API (PDF o imagen), como una constancia. Lo pide con el token y lo muestra en un `Modal` ancho | `<DocumentModal title="Constancia" load={() => getConstancia(id)} onClose={...} />` |
+| `ui/Dropzone` | Elegir archivos arrastrándolos o con un clic. Avisa tipo, tamaño y cantidad antes de enviar; por dentro es un `<input type="file">`, así que anda con teclado y con `required` (#143) | `<Dropzone id label help accept typeError maxBytes onFiles={...} />` |
 | `ui/StatusChip` | El estado de un usuario, herramienta o alquiler, con su color | `<StatusChip estado={a.estado} />` |
 | `feedback/Loading` | «Cargando…» con su indicador | `{loading && <Loading />}` |
 | `feedback/ErrorMessage` | El error de la API, tal cual | `<ErrorMessage message={error} />` |

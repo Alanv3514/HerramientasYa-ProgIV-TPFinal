@@ -35,8 +35,16 @@ export const getMisHerramientas = (offset: number, limit: number) => {
 }
 
 // POST /herramientas: publica una herramienta (RF-07). Responde 201 con el id.
-export const crearHerramienta = (datos: HerramientaRequest) =>
-  apiFetch<CreatedResponse>('/herramientas', { method: 'POST', body: datos })
+// #143: es un formulario con archivos, porque se publica con sus fotos: de 1 a 3 (RF-08).
+export function crearHerramienta(datos: HerramientaRequest, fotos: File[]) {
+  const form = new FormData()
+  for (const [campo, valor] of Object.entries(datos)) {
+    if (campo !== 'carreras' && valor !== null && valor !== undefined) form.append(campo, String(valor))
+  }
+  for (const carrera of datos.carreras) form.append('carreras', String(carrera)) // un campo por carrera: así llega la lista
+  for (const foto of fotos) form.append('fotos', foto)
+  return apiFetch<CreatedResponse>('/herramientas', { method: 'POST', body: form })
+}
 
 // PATCH /herramientas/{id}: edita y cambia el estado (RF-09, RF-10). Pide el cuerpo completo.
 // 403 si no es el dueño (RNF-03); 400 si RN-11 impide pausar o sacar de servicio.
