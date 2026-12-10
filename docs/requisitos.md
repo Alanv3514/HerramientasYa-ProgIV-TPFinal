@@ -97,7 +97,7 @@ Además de los permisos por rol, el backend verifica la **propiedad** del recurs
 ### Búsqueda
 
 - **RF-12 Catálogo.** Lista paginada de herramientas `ACTIVA` de usuarios validados, con foto, precio por día, carreras, materias y reputación del propietario.
-- **RF-13 Filtros.** Por categoría, rango de precio, palabra clave (nombre, descripción o materias), carrera y disponibilidad entre dos fechas (por ejemplo, la semana de una entrega). Los filtros se combinan.
+- **RF-13 Filtros.** Por categoría, rango de precio, palabra clave (nombre, descripción o materias), carrera, disponibilidad entre dos fechas (por ejemplo, la semana de una entrega) y propietario, para ver lo que publica una persona desde su perfil público (#144). Los filtros se combinan.
 - **RF-14 Detalle.** Datos completos, fotos, calendario de fechas ocupadas, reputación y últimas reseñas del propietario.
 
 ### Alquileres
@@ -203,7 +203,7 @@ Todas las rutas, salvo registro, login, restablecer la contraseña y catálogo p
 | `POST /usuarios/{id}/constancia/rechazo` | Pedir otra constancia, con motivo. La cuenta sigue `PENDIENTE` | ADMIN |
 | `GET /carreras`, `POST`, `PATCH`, `DELETE /carreras/{id}` | Carreras | lectura pública, escritura ADMIN |
 | `GET /categorias`, `POST`, `PATCH`, `DELETE /categorias/{id}` | Categorías | lectura pública, escritura ADMIN |
-| `GET /herramientas?categoria=&min=&max=&q=&carrera=&desde=&hasta=&offset=&limit=` | Catálogo con filtros. El total de resultados, sin contar la paginación, va en el encabezado `X-Total-Count` | público |
+| `GET /herramientas?categoria=&min=&max=&q=&carrera=&propietario=&desde=&hasta=&offset=&limit=` | Catálogo con filtros. El total de resultados, sin contar la paginación, va en el encabezado `X-Total-Count` | público |
 | `GET /herramientas/{id}` | Detalle con fechas ocupadas | público |
 | `POST /herramientas` (`multipart/form-data`, con 1 a 3 fotos), `PATCH /herramientas/{id}` | Publicar y editar | PROPIETARIO dueño |
 | `POST /herramientas/{id}/fotos`, `DELETE /herramientas/{id}/fotos/{foto_id}` | Fotos | PROPIETARIO dueño |

@@ -42,7 +42,7 @@ La lista completa, para probarlas, está en <http://localhost:8000/docs>. El con
 | Ruta | A tener en cuenta |
 | --- | --- |
 | `GET /health` | Responde `{"status": "ok"}` cuando la API está arriba |
-| `GET /herramientas` | Pública. El total de resultados con esos filtros va en el encabezado `X-Total-Count`, expuesto en CORS. Cada herramienta trae `reputacion_propietario` (también el detalle) |
+| `GET /herramientas` | Pública. Con `propietario=<id>`, lo que publica esa persona, con las mismas reglas del catálogo (#144). El total de resultados con esos filtros va en el encabezado `X-Total-Count`, expuesto en CORS. Cada herramienta trae `reputacion_propietario` (también el detalle) |
 | `POST /auth/register` | `multipart/form-data`: los datos y el archivo `constancia` (PDF, JPG, PNG o WEBP, hasta 2 MB), que es obligatorio. El usuario queda `PENDIENTE` hasta que lo valida el ADMIN |
 | `GET /me/constancia`, `PUT /me/constancia` | Ver la propia constancia y, solo con la cuenta `PENDIENTE`, subir otra (campo `constancia`). Se responde con `Cache-Control: no-store` |
 | `GET /usuarios/{id}/constancia`, `POST /usuarios/{id}/constancia/rechazo` | Solo ADMIN. Pedir otra lleva `{"motivo": "..."}`; la cuenta sigue `PENDIENTE` y el usuario ve el motivo en `GET /me` |
