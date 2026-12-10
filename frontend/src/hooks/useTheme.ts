@@ -1,5 +1,6 @@
 // Tema claro u oscuro. Arranca con la preferencia del sistema operativo, recuerda la elección
 // del usuario en este navegador y la aplica con data-theme en <html> (ver index.css).
+// La primera vez la aplica un script de index.html, antes de dibujar (#141): si cambia STORAGE_KEY, cambiarla ahí.
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'

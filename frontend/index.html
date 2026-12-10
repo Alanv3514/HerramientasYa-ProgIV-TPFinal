@@ -12,6 +12,19 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap"
     />
     <title>Herramientas Ya</title>
+    <!-- #141: aplica el tema antes de dibujar, para que el modo oscuro no destelle en claro al recargar.
+         Misma clave y misma regla que hooks/useTheme.ts, que después lo maneja React. -->
+    <script>
+      try {
+        var tema = localStorage.getItem('herramientasya-tema')
+        if (tema !== 'light' && tema !== 'dark') {
+          tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = tema
+      } catch (e) {
+        // Sin localStorage, useTheme usa la preferencia del sistema al montar.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

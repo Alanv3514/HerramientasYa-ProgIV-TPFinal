@@ -68,9 +68,10 @@ src/components/
 | Marca (20 %) | `--brand-primary` (fondos), `--brand-text` (texto y links), `--brand-primary-soft` | Categoría activa, links, botones normales, foco |
 | Acento (10 %) | `--accent-cta`, `--accent-soft` | **Solo** la acción principal de la pantalla |
 | Estados | `--status-available-*`, `--status-pending-*`, `--status-late-*`, `--status-inuse-*` | Chips y mensajes |
-| Hero y pie | `--hero-*`, `--footer-bg` | Siempre oscuros, en los dos temas |
+| Hero | `--hero-*` | Siempre oscuro, en los dos temas |
+| Pie | `--footer-bg`, `--footer-border`, `--footer-text`, `--footer-title` | Sigue el tema (#141): blanco con borde en el claro, casi negro en el oscuro |
 
-El tema oscuro redefine estas variables en `:root[data-theme='dark']`, y lo activa el botón de la luna (`hooks/useTheme.ts`). Por eso un componente que usa variables funciona en los dos temas sin hacer nada extra.
+El tema oscuro redefine estas variables en `:root[data-theme='dark']`, y lo activa el botón de la luna (`hooks/useTheme.ts`). Un script corto en `index.html` aplica el tema guardado antes de que React dibuje, para que el modo oscuro no destelle en claro al recargar (#141). Por eso un componente que usa variables funciona en los dos temas sin hacer nada extra.
 
 **Por qué el naranja es tan escaso:** es la señal de «esto es lo que venís a hacer acá» (Publicar herramienta, Solicitar alquiler). Si hay tres botones naranjas, ninguno se destaca. Una acción naranja por pantalla, o una por tarjeta en una grilla cuando cada tarjeta es independiente.
 
