@@ -1,11 +1,14 @@
 // Barra superior: marca, menú, tema claro/oscuro, la acción principal y la sesión.
 // La parte visual es de la #15; la #16 filtra los links con can() y suma Ingresar o Salir y el avatar.
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { P } from '../../api/permisos'
 import { useAuth } from '../../context/useAuth'
 import { useTheme } from '../../hooks/useTheme'
 import { Icon } from '../icons/Icon'
+
+// La ruta del formulario de publicar: el login la usa para explicar por qué pide ingresar (#142).
+export const RUTA_PUBLICAR = '/mis-herramientas/nueva'
 
 // "Ana Paz" → "AP", para el avatar.
 function iniciales(nombre: string, apellido: string) {
@@ -16,6 +19,8 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme()
   const { user, isAuthenticated, can, logout, showAllButtons, setShowAllButtons } = useAuth()
   const navigate = useNavigate()
+  // #142: un botón que lleva a la pantalla en la que ya estás no hace nada; en esa pantalla no se muestra.
+  const { pathname } = useLocation()
   // Por debajo de 1100 px el menú no entra en la barra y pasa a un desplegable (RNF-12).
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
@@ -72,9 +77,9 @@ export function Navbar() {
         >
           <Icon name={theme === 'light' ? 'moon' : 'sun'} size={18} />
         </button>
-        {/* Sin sesión también se muestra: invita a publicar, y la ruta privada lleva al login. */}
-        {(!isAuthenticated || can(P.PUBLICAR_HERRAMIENTAS)) && (
-          <Link to="/mis-herramientas/nueva" className="btn btn-cta publish-button" aria-label="Publicar herramienta">
+        {/* Sin sesión también se muestra: invita a publicar, y la ruta privada lleva al login, que explica por qué. */}
+        {(!isAuthenticated || can(P.PUBLICAR_HERRAMIENTAS)) && pathname !== RUTA_PUBLICAR && (
+          <Link to={RUTA_PUBLICAR} className="btn btn-cta publish-button" aria-label="Publicar herramienta">
             <span>Publicar herramienta</span><Icon name="arrow" size={17} />
           </Link>
         )}
@@ -90,7 +95,7 @@ export function Navbar() {
             <button type="button" className="btn" onClick={salir}>Salir</button>
           </>
         ) : (
-          <Link to="/login" className="btn btn-primary" onClick={closeMenu}>Ingresar</Link>
+          pathname !== '/login' && <Link to="/login" className="btn btn-primary" onClick={closeMenu}>Ingresar</Link>
         )}
         <button
           type="button"
