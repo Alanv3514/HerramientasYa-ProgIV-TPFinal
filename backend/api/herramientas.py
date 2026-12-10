@@ -57,6 +57,8 @@ def get_catalogo(
     q: str | None = None,
     categoria: int | None = None,
     carrera: int | None = None,
+    # #144: las publicaciones de una persona. Las mismas condiciones del catálogo: solo lo que cualquiera puede ver.
+    propietario: int | None = None,
     precio_min: Annotated[Decimal | None, Query(alias="min")] = None,
     precio_max: Annotated[Decimal | None, Query(alias="max")] = None,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -66,6 +68,7 @@ def get_catalogo(
         q=q,
         categoria_id=categoria,
         carrera_id=carrera,
+        propietario_id=propietario,
         precio_min=precio_min,
         precio_max=precio_max,
         rango=rango,

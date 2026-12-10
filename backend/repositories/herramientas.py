@@ -25,6 +25,7 @@ class FiltrosCatalogo:
     q: str | None = None
     categoria_id: int | None = None
     carrera_id: int | None = None
+    propietario_id: int | None = None  # #144: las publicaciones de una persona, en su perfil público
     precio_min: Decimal | None = None
     precio_max: Decimal | None = None
     desde: date | None = None
@@ -53,6 +54,8 @@ def condiciones_catalogo(filtros: FiltrosCatalogo) -> list:
     if filtros.carrera_id is not None:
         # EXISTS: la relación N-N no duplica filas (RNF-08).
         condiciones.append(Herramienta.carreras.any(Carrera.id == filtros.carrera_id))
+    if filtros.propietario_id is not None:
+        condiciones.append(Herramienta.propietario_id == filtros.propietario_id)
     if filtros.precio_min is not None:
         condiciones.append(Herramienta.precio_dia >= filtros.precio_min)
     if filtros.precio_max is not None:

@@ -4,15 +4,15 @@
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getCarreras } from '../api/carreras'
-import { urlDeApi } from '../api/client'
 import { getCategorias } from '../api/categorias'
 import { getCatalogo } from '../api/herramientas'
-import type { Carrera, Categoria, CatalogoFiltros, HerramientaCatalogo } from '../api/types'
+import type { Carrera, Categoria, CatalogoFiltros } from '../api/types'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { ErrorMessage } from '../components/feedback/ErrorMessage'
 import { Loading } from '../components/feedback/Loading'
+import { catalogoATarjeta } from '../components/tools/catalogCard'
 import { toolArtFor } from '../components/tools/toolArtFor'
-import { ToolCard, type ToolCardData } from '../components/tools/ToolCard'
+import { ToolCard } from '../components/tools/ToolCard'
 import { useFetch } from '../hooks/useFetch'
 
 const POR_PAGINA = 20 // RNF-07
@@ -21,24 +21,6 @@ const FILTROS: (keyof CatalogoFiltros)[] = ['q', 'categoria', 'carrera', 'min', 
 // Lee los filtros de la URL. Lo que no está queda como texto vacío (= sin filtro).
 function leerFiltros(params: URLSearchParams): CatalogoFiltros {
   return Object.fromEntries(FILTROS.map((clave) => [clave, params.get(clave) ?? '']))
-}
-
-// La API no trae foto, estado ni reputación en el catálogo: solo lista herramientas ACTIVA (RN-02),
-// y la reputación llega con la #37.
-function aTarjeta(h: HerramientaCatalogo): ToolCardData {
-  return {
-    nombre: h.nombre,
-    descripcion: h.descripcion,
-    categoria: h.categoria.nombre,
-    carreras: h.carreras.map((c) => c.nombre),
-    conservacion: h.conservacion,
-    precio_dia: h.precio_dia,
-    deposito: h.deposito,
-    estado: 'ACTIVA',
-    foto: h.fotos[0] ? urlDeApi(h.fotos[0].url) : null, // RF-12: la primera foto
-    propietario: { nombre: `${h.propietario.nombre} ${h.propietario.apellido}`, reputacion: h.reputacion_propietario.promedio,
-      calificaciones: h.reputacion_propietario.cantidad },
-  }
 }
 
 export function CatalogPage() {
@@ -120,7 +102,7 @@ export function CatalogPage() {
           {herramientas.map((h) => (
             <ToolCard
               key={h.id}
-              herramienta={aTarjeta(h)}
+              herramienta={catalogoATarjeta(h)}
               actionLabel="Ver detalle"
               // El detalle recibe esta URL, con filtros y página, para que «Volver» la restaure (#30).
               onAction={() => navigate(`/herramientas/${h.id}`, { state: { volverA: location.pathname + location.search } })}

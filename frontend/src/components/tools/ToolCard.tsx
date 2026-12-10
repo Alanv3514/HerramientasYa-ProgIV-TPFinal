@@ -3,6 +3,7 @@
 // el objeto a partir de GET /herramientas y le pasa la acción (Solicitar, Editar…).
 // En «Mis herramientas» (#31) no hay propietario (es quien mira) y las acciones llegan como children.
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { formatearConservacion, formatearFecha, formatearMonto } from '../../utils/formato'
 import { Icon } from '../icons/Icon'
 import { StatusChip } from '../ui/StatusChip'
@@ -21,7 +22,8 @@ export interface ToolCardData {
   ocupada_hasta?: string | null // fin del alquiler en curso, si hay
   foto?: string | null // dirección completa de la primera foto (#43); sin foto, la ilustración
   // Sin propietario no se muestran la reputación ni «Publicado por» (en «Mis herramientas» es quien mira).
-  propietario?: { nombre: string; reputacion: number | null; calificaciones: number }
+  // Con id, el nombre lleva a su perfil público, con su reputación y sus publicaciones (#144).
+  propietario?: { id?: number; nombre: string; reputacion: number | null; calificaciones: number }
 }
 
 interface Props {
@@ -71,7 +73,9 @@ export function ToolCard({
         {propietario && (
           <div className="owner-row">
             <span className="owner-avatar" aria-hidden="true">{propietario.nombre.slice(0, 1)}</span>
-            <span>Publicado por <b>{propietario.nombre}</b></span>
+            <span>Publicado por {propietario.id === undefined
+              ? <b>{propietario.nombre}</b>
+              : <Link to={`/usuarios/${propietario.id}`}><b>{propietario.nombre}</b></Link>}</span>
             <span className="verified" title="Usuario validado"><Icon name="check" size={12} /></span>
           </div>
         )}

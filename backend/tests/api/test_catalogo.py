@@ -132,6 +132,58 @@ def test_catalogo_filtra_por_carrera(client, admin, propietario):
     assert ids(client.get("/herramientas", params={"carrera": carreras[0]})) == [en_uno]
 
 
+def id_de(session, usuario: str) -> int:
+    return session.exec(select(Usuario).where(Usuario.email == USUARIOS[usuario][0])).one().id
+
+
+def test_catalogo_filtra_por_propietario(client, session, admin, propietario, otro_propietario):
+    # #144: las publicaciones de una persona, para su perfil público.
+    categoria_id, carreras = preparar(client, admin)
+    mia = publicar(client, propietario, categoria_id, carreras, nombre="Mía")
+    publicar(client, otro_propietario, categoria_id, carreras, nombre="De otro")
+
+    respuesta = client.get("/herramientas", params={"propietario": id_de(session, "propietario")})
+    assert ids(respuesta) == [mia]
+    assert respuesta.headers["X-Total-Count"] == "1"
+
+
+def test_filtro_por_propietario_respeta_las_reglas_del_catalogo(client, session, admin, propietario):
+    # #144: solo lo que cualquiera puede ver en el catálogo: ni inactivas ni ocultas (RF-12, RF-23).
+    categoria_id, carreras = preparar(client, admin)
+    activa = publicar(client, propietario, categoria_id, carreras, nombre="Activa")
+    inactiva = publicar(client, propietario, categoria_id, carreras, nombre="Inactiva")
+    oculta = publicar(client, propietario, categoria_id, carreras, nombre="Oculta")
+    cambios = datos(categoria_id, carreras, nombre="Inactiva", estado="INACTIVA")
+    assert client.patch(f"/herramientas/{inactiva}", json=cambios, headers=propietario).status_code == 200
+    session.expire_all()
+    session.get(Herramienta, oculta).oculta = True
+    session.commit()
+
+    assert ids(client.get("/herramientas", params={"propietario": id_de(session, "propietario")})) == [activa]
+
+
+def test_filtro_por_propietario_no_validado_no_muestra_nada(client, session, admin):
+    # RN-02: un propietario PENDIENTE no aparece en el catálogo, tampoco filtrando por él.
+    categoria_id, _ = preparar(client, admin)
+    pendiente_id = id_de(session, "propietario_pendiente")
+    session.add(Herramienta(
+        nombre="De pendiente", descripcion="No debe aparecer", conservacion=Conservacion.BUENA,
+        precio_dia=Decimal("100.00"), deposito=Decimal("0.00"), categoria_id=categoria_id, propietario_id=pendiente_id,
+    ))
+    session.commit()
+
+    assert ids(client.get("/herramientas", params={"propietario": pendiente_id})) == []
+
+
+def test_filtro_por_propietario_se_combina(client, session, admin, propietario):
+    categoria_id, carreras = preparar(client, admin)
+    taladro = publicar(client, propietario, categoria_id, carreras, nombre="Taladro")
+    publicar(client, propietario, categoria_id, carreras, nombre="Soldador", descripcion="Estación de 60 W")
+
+    params = {"propietario": id_de(session, "propietario"), "q": "taladro"}
+    assert ids(client.get("/herramientas", params=params)) == [taladro]
+
+
 def test_catalogo_filtra_por_precio(client, admin, propietario):
     categoria_id, carreras = preparar(client, admin)
     barata = publicar(client, propietario, categoria_id, carreras, nombre="Barata", precio_dia="100.00")

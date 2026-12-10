@@ -179,6 +179,7 @@ export interface CatalogoFiltros {
   q?: string
   categoria?: string
   carrera?: string
+  propietario?: string // #144: id de quien publica, para su perfil público
   min?: string
   max?: string
   desde?: string

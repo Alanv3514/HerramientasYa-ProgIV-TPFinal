@@ -90,7 +90,7 @@ Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan
 | Pantalla | Ruta | Quién |
 | --- | --- | --- |
 | Inicio, catálogo con filtros y detalle con disponibilidad | `/`, `/herramientas`, `/herramientas/:id` | Cualquiera |
-| Reputación de un usuario | `/usuarios/:id` | Cualquiera |
+| Perfil público de un usuario: reputación y publicaciones | `/usuarios/:id` | Cualquiera |
 | Ingresar y registrarse | `/login`, `/registro` | Sin sesión |
 | Restablecer la contraseña: pedir el link y elegir una nueva | `/recuperar-contrasena`, `/restablecer` | Sin sesión |
 | Mis alquileres: cancelar, ver el detalle y calificar | `/mis-alquileres` | Cliente |

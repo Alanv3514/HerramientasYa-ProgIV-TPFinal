@@ -1967,6 +1967,11 @@ textarea[aria-invalid='true'] {
   margin-top: var(--space-5);
 }
 
+/* #144: las publicaciones del perfil público, a todo el ancho debajo de la reputación. */
+.publicaciones-perfil {
+  margin-top: var(--space-7);
+}
+
 /* Dos campos por fila en pantallas anchas (nombre y apellido); en el celular, uno abajo del otro. */
 .form-grid {
   display: grid;
