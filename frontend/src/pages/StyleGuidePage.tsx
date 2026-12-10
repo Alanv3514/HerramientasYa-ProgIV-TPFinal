@@ -38,7 +38,8 @@ const COLORES = [
   ['--status-pending-bg', 'Pendiente'],
   ['--status-late-bg', 'Atraso / rechazado'],
   ['--status-inuse-bg', 'En uso / inactivo'],
-  ['--hero-bg', 'Hero y pie'],
+  ['--hero-bg', 'Hero'],
+  ['--footer-bg', 'Pie (sigue el tema)'],
 ]
 
 // Reseñas de ejemplo para ReviewList: escritas acá, no vienen de la API.

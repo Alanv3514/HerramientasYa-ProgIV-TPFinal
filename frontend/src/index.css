@@ -48,7 +48,7 @@
   --status-inuse-text: #334155;
   --status-inuse-bg: #e2e8f0;
 
-  /* Hero y pie: siempre oscuros, en los dos temas */
+  /* Hero: siempre oscuro, en los dos temas */
   --hero-bg: #0b2440;
   --hero-grid: rgba(125, 211, 252, 0.1);
   --hero-text: #f1f5f9;
@@ -56,7 +56,12 @@
   --hero-text-muted: #9fb0c5;
   --hero-kicker: #7dd3fc;
   --hero-accent: #fb923c;
-  --footer-bg: #0b1a2e;
+
+  /* Pie: sigue el tema (#141). En el claro, superficie blanca con borde y texto slate (7,6:1). */
+  --footer-bg: #ffffff;
+  --footer-border: #e2e8f0;
+  --footer-text: #475569;
+  --footer-title: #0f172a;
 
   --focus: #0f4c81;
   --shadow: 0 20px 55px rgba(15, 23, 42, 0.1);
@@ -118,6 +123,9 @@
 
   --hero-bg: #071629;
   --footer-bg: #060e1a;
+  --footer-border: #060e1a;
+  --footer-text: #94a3b8;
+  --footer-title: #f1f5f9;
   --focus: #7db9f0;
   --shadow: 0 22px 65px rgba(0, 0, 0, 0.35);
   --topbar-bg: rgba(17, 26, 46, 0.92);
@@ -144,6 +152,18 @@ body {
   background: var(--bg-app);
   color: var(--text-primary);
   transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* #141: barra, contenido y pie en columna. El contenido estira lo que sobra y el pie queda al fondo
+   de la ventana aunque la pantalla tenga poco. */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root > main {
+  flex: 1 0 auto;
 }
 
 h1,
@@ -1689,8 +1709,9 @@ textarea[aria-invalid='true'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 40px;
+  border-top: 1px solid var(--footer-border);
   background: var(--footer-bg);
-  color: #94a3b8;
+  color: var(--footer-text);
   font-size: 12px;
 }
 
@@ -1706,7 +1727,7 @@ textarea[aria-invalid='true'] {
 }
 
 .footer-brand b {
-  color: #f1f5f9;
+  color: var(--footer-title);
   font-size: 14px;
 }
 
