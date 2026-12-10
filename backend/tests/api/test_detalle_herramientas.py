@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 
 from model.herramientas import Conservacion, Herramienta
 from model.usuarios import Usuario
+from tests.api.test_herramientas import post_herramienta
 from tests.conftest import USUARIOS
 
 
@@ -30,7 +31,7 @@ def datos(categoria_id: int, carreras: list[int], **cambios) -> dict:
 
 
 def publicar(client, propietario, categoria_id: int, carreras: list[int], **cambios) -> int:
-    respuesta = client.post("/herramientas", json=datos(categoria_id, carreras, **cambios), headers=propietario)
+    respuesta = post_herramienta(client, propietario, datos(categoria_id, carreras, **cambios))
     assert respuesta.status_code == 201, respuesta.text
     return respuesta.json()["id"]
 

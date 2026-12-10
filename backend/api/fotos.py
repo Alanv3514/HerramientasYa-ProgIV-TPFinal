@@ -7,7 +7,7 @@ from api.permisos import permission_check, usuario_habilitado
 from dependencies import CurrentUserIdDep, FotoServiceDep
 from model import permisos as P
 from model.herramientas import FotoHerramienta
-from services.fotos import MAX_BYTES
+from services.reglas_fotos import MAX_BYTES
 
 router = APIRouter(tags=["Fotos"])
 propietario_habilitado = [

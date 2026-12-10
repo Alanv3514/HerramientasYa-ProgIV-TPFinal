@@ -90,9 +90,12 @@ class HerramientaRepository:
         return self.session.exec(statement).first()
 
     def create_herramienta(
-        self, base: HerramientaBase, propietario_id: int, carreras: Sequence[Carrera]
+        self, base: HerramientaBase, propietario_id: int, carreras: Sequence[Carrera], fotos: Sequence[FotoHerramienta]
     ) -> Herramienta:
-        herramienta = Herramienta(**base.model_dump(), propietario_id=propietario_id, carreras=list(carreras))
+        # #143: la herramienta y sus fotos en un solo commit: o se guarda todo, o nada.
+        herramienta = Herramienta(
+            **base.model_dump(), propietario_id=propietario_id, carreras=list(carreras), fotos=list(fotos)
+        )
         self.session.add(herramienta)
         self.session.commit()
         self.session.refresh(herramienta)

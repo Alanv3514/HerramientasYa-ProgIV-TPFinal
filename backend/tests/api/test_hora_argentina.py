@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from model.alquileres import Alquiler
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from utils import fechas
 
 HOY = date(2026, 12, 4)
@@ -29,7 +29,7 @@ def test_de_noche_se_puede_pedir_para_hoy_y_devolver_sin_recargo(
     a_las_21_30, client, session, admin, propietario, cliente
 ):
     categoria_id, carreras = preparar(client, admin)
-    publicada = client.post("/herramientas", headers=propietario, json=datos(categoria_id, carreras)).json()["id"]
+    publicada = post_herramienta(client, propietario, datos(categoria_id, carreras)).json()["id"]
     body = {"herramienta_id": publicada, "fecha_inicio": str(HOY), "fecha_fin": str(HOY)}
 
     pedido = client.post("/alquileres", headers=cliente, json=body)

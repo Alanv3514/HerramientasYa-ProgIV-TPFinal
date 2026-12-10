@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.security import HTTPBearer
 
 from api.middlewares.protected import protected
@@ -21,6 +21,7 @@ from dependencies import CalificacionServiceDep, CurrentUserIdDep, HerramientaSe
 from model import permisos as P
 from model.herramientas import Herramienta, HerramientaBase
 from services.herramientas import RangoFechas
+from services.reglas_fotos import MAX_BYTES, MAX_FOTOS, MIN_FOTOS
 
 router = APIRouter(tags=["Herramientas"])
 # Publicar y editar exige rol PROPIETARIO y cuenta validada (RN-10, RNF-03).
@@ -117,10 +118,15 @@ def get_mis_herramientas(
 )
 @protected
 def crear_herramienta(
-    req: CreateHerramientaRequest, service: HerramientaServiceDep, me_id: CurrentUserIdDep
+    req: Annotated[CreateHerramientaRequest, Form()],
+    # #143: multipart/form-data, porque se publica con sus fotos: de 1 a 3 (RF-08), si no, 422.
+    fotos: Annotated[list[UploadFile], File(min_length=MIN_FOTOS, max_length=MAX_FOTOS)],
+    service: HerramientaServiceDep,
+    me_id: CurrentUserIdDep,
 ) -> Herramienta:
     base = HerramientaBase(**req.model_dump(exclude={"carreras"}))
-    return service.crear(base, me_id, req.carreras)
+    # Lee un byte más que el máximo: alcanza para saber si se pasa, sin cargar un archivo enorme.
+    return service.crear(base, me_id, req.carreras, [foto.file.read(MAX_BYTES + 1) for foto in fotos])
 
 
 @router.patch(

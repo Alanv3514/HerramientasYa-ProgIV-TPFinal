@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 export type IconName =
   | 'search' | 'sun' | 'moon' | 'star' | 'calendar' | 'arrow' | 'shield' | 'clock'
-  | 'close' | 'check' | 'tool' | 'user' | 'chevron' | 'menu' | 'cap'
+  | 'close' | 'check' | 'tool' | 'user' | 'chevron' | 'menu' | 'cap' | 'upload'
 
 const paths: Record<IconName, ReactNode> = {
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
@@ -33,6 +33,8 @@ const paths: Record<IconName, ReactNode> = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   // Birrete: las carreras en las que se usa la herramienta (RF-07).
   cap: <><path d="m2 9 10-5 10 5-10 5Z" /><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5" /></>,
+  // Nube con flecha: la zona para arrastrar archivos (#143).
+  upload: <><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9" /><path d="M12 12v9M8.5 15.5 12 12l3.5 3.5" /></>,
 }
 
 interface Props {

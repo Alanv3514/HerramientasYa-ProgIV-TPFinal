@@ -1,7 +1,8 @@
 import pytest
 
-from services.fotos import MAX_BYTES, tipo_de_imagen
-from tests.api.test_herramientas import datos, preparar
+from services.archivos import tipo_de_imagen
+from services.reglas_fotos import MAX_BYTES
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 
 # Basta con la firma del formato: el servicio mira los primeros bytes, no si la imagen se puede dibujar.
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 100
@@ -12,7 +13,7 @@ WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"0" * 100
 @pytest.fixture
 def herramienta_id(client, admin, propietario) -> int:
     categoria_id, carreras = preparar(client, admin)
-    return client.post("/herramientas", headers=propietario, json=datos(categoria_id, carreras)).json()["id"]
+    return post_herramienta(client, propietario, datos(categoria_id, carreras)).json()["id"]
 
 
 def subir(client, headers, herramienta_id, contenido=JPG, nombre="foto.jpg"):
@@ -41,8 +42,16 @@ def test_subir_y_ver_una_foto(client, propietario, herramienta_id, contenido, ti
     assert foto.headers["content-type"] == tipo
 
 
+def urls_de(client, herramienta_id) -> list[str]:
+    return [f["url"] for f in client.get(f"/herramientas/{herramienta_id}").json()["fotos"]]
+
+
 def test_las_fotos_aparecen_en_catalogo_detalle_y_mis_herramientas(client, propietario, herramienta_id):
-    urls = [subir(client, propietario, herramienta_id).json()["url"] for _ in range(2)]
+    # #143: la primera llegó con el alta; las otras se suman desde la edición.
+    nuevas = [subir(client, propietario, herramienta_id).json()["url"] for _ in range(2)]
+    urls = urls_de(client, herramienta_id)
+    assert urls[1:] == nuevas
+    assert len(urls) == 3
     assert [f["url"] for f in client.get("/herramientas").json()[0]["fotos"]] == urls  # en el orden en que se subieron
     assert [f["url"] for f in client.get(f"/herramientas/{herramienta_id}").json()["fotos"]] == urls
     assert [f["url"] for f in client.get("/me/herramientas", headers=propietario).json()[0]["fotos"]] == urls
@@ -61,7 +70,7 @@ def test_una_foto_de_mas_de_2_mb_se_rechaza(client, propietario, herramienta_id)
 
 
 def test_la_cuarta_foto_se_rechaza(client, propietario, herramienta_id):
-    for _ in range(3):
+    for _ in range(2):  # más la del alta, 3
         assert subir(client, propietario, herramienta_id).status_code == 201
     respuesta = subir(client, propietario, herramienta_id)
     assert respuesta.status_code == 400
@@ -78,11 +87,21 @@ def test_solo_el_duenio_cambia_las_fotos(client, propietario, otro_propietario, 
 
 
 def test_borrar_una_foto(client, propietario, herramienta_id):
+    [primera] = urls_de(client, herramienta_id)
     foto = subir(client, propietario, herramienta_id).json()
     assert client.delete(f"/herramientas/{herramienta_id}/fotos/{foto['id']}", headers=propietario).status_code == 204
     assert client.get(foto["url"]).status_code == 404
-    assert client.get(f"/herramientas/{herramienta_id}").json()["fotos"] == []
+    assert urls_de(client, herramienta_id) == [primera]
     assert client.delete(f"/herramientas/{herramienta_id}/fotos/{foto['id']}", headers=propietario).status_code == 404
+
+
+def test_no_se_borra_la_unica_foto(client, propietario, herramienta_id):
+    # #143: RF-08, al menos una. Para cambiarla, primero se sube otra.
+    [unica] = client.get(f"/herramientas/{herramienta_id}").json()["fotos"]
+    respuesta = client.delete(f"/herramientas/{herramienta_id}/fotos/{unica['id']}", headers=propietario)
+    assert respuesta.status_code == 409
+    assert respuesta.json()["detail"].startswith("La herramienta tiene que tener al menos una foto")
+    assert urls_de(client, herramienta_id) == [unica["url"]]
 
 
 def test_herramienta_inexistente_devuelve_404(client, propietario, seed):

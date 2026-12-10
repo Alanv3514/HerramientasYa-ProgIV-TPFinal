@@ -379,7 +379,8 @@ button:disabled:hover {
   gap: var(--space-1);
 }
 
-label {
+label,
+.field-label {
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
@@ -440,6 +441,56 @@ textarea[aria-invalid='true'] {
   color: var(--status-late-text);
   font-size: 12px;
   font-weight: 700;
+}
+
+/* #143: zona para arrastrar archivos (components/ui/Dropzone). Es un <label> con el input escondido adentro:
+   el clic abre el selector y el foco del input dibuja el marco de toda la zona. */
+.dropzone {
+  min-height: 112px;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--border-input);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--brand-text);
+  font-weight: 400;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone.arrastrando {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+}
+
+.dropzone:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dropzone.con-error {
+  border-color: var(--status-late-text);
+}
+
+.dropzone.deshabilitada {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.dropzone-texto {
+  color: var(--text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dropzone-texto b {
+  color: var(--text-primary);
 }
 
 .check {
@@ -2280,18 +2331,11 @@ form.card > .summary {
   gap: var(--space-2);
 }
 
-.fotos-grid img,
-.foto-preview {
+.fotos-grid img {
   height: 120px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-}
-
-.foto-preview {
-  max-width: 240px;
-  height: 160px;
-  margin-bottom: var(--space-3);
 }
 
 /* ---------- 16. Página de muestra ---------- */

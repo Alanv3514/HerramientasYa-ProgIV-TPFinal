@@ -6,14 +6,14 @@ from sqlmodel import select
 
 from model.alquileres import Alquiler, HistorialEstadoAlquiler
 from model.alquileres import EstadoAlquiler as E
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from utils.fechas import fecha_de_hoy
 
 
 @pytest.fixture
 def pedir(client, admin, propietario, cliente):
     categoria, carreras = preparar(client, admin)
-    publicada = client.post("/herramientas", headers=propietario, json=datos(categoria, carreras))
+    publicada = post_herramienta(client, propietario, datos(categoria, carreras))
     assert publicada.status_code == 201
 
     def solicitud(inicio=0, fin=2):

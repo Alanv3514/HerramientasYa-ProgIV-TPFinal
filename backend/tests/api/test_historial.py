@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from model.alquileres import Alquiler
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from utils.fechas import fecha_de_hoy
 
 
@@ -14,7 +14,7 @@ def publicar(client, admin, propietario):
 
     def crear(nombre="Taladro") -> int:
         body = datos(categoria_id, carreras, nombre=nombre)  # $ 1500 por día, depósito $ 3000
-        return client.post("/herramientas", headers=propietario, json=body).json()["id"]
+        return post_herramienta(client, propietario, body).json()["id"]
 
     return crear
 

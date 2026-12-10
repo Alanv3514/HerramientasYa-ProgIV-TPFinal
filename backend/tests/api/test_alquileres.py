@@ -7,7 +7,7 @@ from sqlmodel import select
 from model.alquileres import Alquiler, EstadoAlquiler, HistorialEstadoAlquiler
 from model.herramientas import EstadoHerramienta, Herramienta
 from model.usuarios import EstadoUsuario, Usuario
-from tests.api.test_herramientas import datos, preparar
+from tests.api.test_herramientas import datos, post_herramienta, preparar
 from tests.conftest import USUARIOS, login
 from utils.fechas import fecha_de_hoy
 
@@ -15,7 +15,7 @@ from utils.fechas import fecha_de_hoy
 @pytest.fixture
 def solicitud(client, admin, propietario):
     categoria, carreras = preparar(client, admin)
-    creada = client.post("/herramientas", headers=propietario, json=datos(categoria, carreras))
+    creada = post_herramienta(client, propietario, datos(categoria, carreras))
     assert creada.status_code == 201
     hoy = fecha_de_hoy()
     return {"herramienta_id": creada.json()["id"], "fecha_inicio": str(hoy), "fecha_fin": str(hoy + timedelta(days=2))}

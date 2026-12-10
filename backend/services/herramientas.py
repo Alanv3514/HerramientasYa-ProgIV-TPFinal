@@ -15,6 +15,7 @@ from model.carreras import Carrera
 from model.herramientas import EstadoHerramienta, Herramienta, HerramientaBase
 from repositories.herramientas import FiltrosCatalogo
 from services.errores import NoEncontradoError, NoEsDuenioError, ReglaDeNegocioError
+from services.reglas_fotos import fotos_para_publicar
 from utils.fechas import fecha_de_hoy
 
 # RN-11: pasar a estos estados exige que la herramienta no tenga alquileres activos.
@@ -73,7 +74,7 @@ class HerramientaServiceInterface(ABC):
 
     @abstractmethod
     def crear(
-        self, base: HerramientaBase, propietario_id: int, carreras_ids: Sequence[int]
+        self, base: HerramientaBase, propietario_id: int, carreras_ids: Sequence[int], fotos: Sequence[bytes]
     ) -> Herramienta: ...
 
     @abstractmethod
@@ -161,10 +162,13 @@ class HerramientaService(HerramientaServiceInterface):
             raise NoEncontradoError("Alguna de las carreras indicadas no existe")
         return [carrera for carrera in carreras if carrera is not None]
 
-    def crear(self, base: HerramientaBase, propietario_id: int, carreras_ids: Sequence[int]) -> Herramienta:
+    def crear(
+        self, base: HerramientaBase, propietario_id: int, carreras_ids: Sequence[int], fotos: Sequence[bytes]
+    ) -> Herramienta:
         self._validar_categoria(base.categoria_id)
         carreras = self._validar_carreras(carreras_ids)
-        return self.repo.create_herramienta(base, propietario_id, carreras)
+        # #143: se publica con sus fotos. Se validan todas antes de guardar: si una falla, no se crea nada.
+        return self.repo.create_herramienta(base, propietario_id, carreras, fotos_para_publicar(fotos))
 
     def editar(
         self,
