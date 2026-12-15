@@ -3,7 +3,7 @@
 // La API igual los controla por el contenido (RNF-04).
 import { Dropzone } from '../ui/Dropzone'
 
-const MAX_BYTES = 2 * 1024 * 1024 // el mismo límite que la API
+const MAX_BYTES = 10 * 1024 * 1024 // el mismo límite que la API
 const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 
 interface Props {
@@ -25,7 +25,7 @@ export function CertificateInput({ id, label, required = false, onChange }: Prop
       onFiles={(archivos) => onChange(archivos[0] ?? null)}
       help={<>
         Certificado de alumno regular o, si te recibiste, título, título en trámite, analítico o matrícula.
-        PDF o imagen de hasta 2 MB. Solo lo ve el administrador.
+        PDF o imagen de hasta 10 MB. Solo lo ve el administrador.
       </>}
     />
   )

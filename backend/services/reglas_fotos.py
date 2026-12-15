@@ -6,7 +6,7 @@ from model.herramientas import FotoHerramienta
 from services.archivos import tipo_de_imagen
 from services.errores import ConflictoError, ReglaDeNegocioError
 
-MAX_BYTES = 2 * 1024 * 1024  # RNF-04: 2 MB por foto
+MAX_BYTES = 10 * 1024 * 1024  # RNF-04: 10 MB por foto
 MIN_FOTOS = 1  # RF-08: se publica con al menos una (#143)
 MAX_FOTOS = 3  # RF-08
 
@@ -14,7 +14,7 @@ MAX_FOTOS = 3  # RF-08
 def nueva_foto(datos: bytes, orden: int) -> FotoHerramienta:
     """Valida el archivo y arma la foto, todavía sin herramienta. La usan el alta y la carga desde la edición."""
     if len(datos) > MAX_BYTES:
-        raise ReglaDeNegocioError("La foto supera los 2 MB")
+        raise ReglaDeNegocioError("La foto supera los 10 MB")
     tipo = tipo_de_imagen(datos)  # por el contenido, no por la extensión
     if tipo is None:
         raise ReglaDeNegocioError("Solo se aceptan fotos JPG, PNG o WEBP")

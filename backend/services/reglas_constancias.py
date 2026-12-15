@@ -5,7 +5,7 @@ from model.constancias import Constancia
 from services.archivos import tipo_de_documento
 from services.errores import ReglaDeNegocioError
 
-MAX_BYTES = 2 * 1024 * 1024  # el mismo límite que las fotos (RNF-04)
+MAX_BYTES = 10 * 1024 * 1024  # el mismo límite que las fotos (RNF-04)
 
 
 def nueva_constancia(usuario_id: int | None, datos: bytes) -> Constancia:
@@ -13,7 +13,7 @@ def nueva_constancia(usuario_id: int | None, datos: bytes) -> Constancia:
     if not datos:
         raise ReglaDeNegocioError("Subí la constancia de alumno regular o de egreso")
     if len(datos) > MAX_BYTES:
-        raise ReglaDeNegocioError("La constancia supera los 2 MB")
+        raise ReglaDeNegocioError("La constancia supera los 10 MB")
     tipo = tipo_de_documento(datos)
     if tipo is None:
         raise ReglaDeNegocioError("La constancia tiene que ser un PDF o una imagen JPG, PNG o WEBP")

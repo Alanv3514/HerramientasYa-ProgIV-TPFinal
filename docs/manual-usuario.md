@@ -45,7 +45,7 @@ Tocá una herramienta para ver su descripción, sus fotos, el precio por día, e
 1. Tocá **Ingresar**, arriba a la derecha, y después **Registrate**.
 2. Completá nombre, apellido, email, contraseña (8 caracteres como mínimo), teléfono, carrera y legajo.
 3. Elegí qué querés hacer: pedir herramientas (cliente), publicar las tuyas (propietario) o las dos cosas.
-4. Subí tu **constancia**: el certificado de alumno regular o, si te recibiste, el título, el título en trámite, el analítico o la matrícula. Puede ser un PDF o una foto (JPG, PNG o WEBP) de hasta 2 MB. Solo la ve el administrador.
+4. Subí tu **constancia**: el certificado de alumno regular o, si te recibiste, el título, el título en trámite, el analítico o la matrícula. Puede ser un PDF o una foto (JPG, PNG o WEBP) de hasta 10 MB. Solo la ve el administrador.
 5. Tocá **Crear cuenta**. La cuenta queda **pendiente** hasta que el administrador la valida.
 
 ![Registro](manual/04-registro.jpg)
@@ -109,7 +109,7 @@ En **Historial** ves los alquileres terminados y el total que gastaste (costo m�
 
 1. Tocá **Publicar herramienta**.
 2. Completá nombre, descripción, categoría, estado de conservación, precio por día, depósito en garantía, las carreras para las que sirve y, si querés, las materias.
-3. En **Fotos**, arrastrá de 1 a 3 imágenes JPG, PNG o WEBP de hasta 2 MB, o hacé clic para elegirlas. Ves cómo quedan y podés quitar alguna antes de publicar. La primera es la que aparece en el catálogo.
+3. En **Fotos**, arrastrá de 1 a 3 imágenes JPG, PNG o WEBP de hasta 10 MB, o hacé clic para elegirlas. Ves cómo quedan y podés quitar alguna antes de publicar. La primera es la que aparece en el catálogo.
 4. Tocá **Publicar herramienta**.
 
 ![Publicar](manual/16-publicar.jpg)
@@ -246,7 +246,7 @@ El botón del sol o la luna, arriba a la derecha, cambia entre el tema claro y e
 | Demasiados intentos de login | Fallaste varias veces seguidas. Esperá 15 minutos |
 | Tu cuenta está suspendida | El administrador la suspendió. Consultalo con la administración |
 | El email ya está registrado | Ya hay una cuenta con ese email: ingresá o restablecé la contraseña |
-| La constancia supera los 2 MB / tiene que ser un PDF o una imagen | Achicá el archivo o sacale una foto en JPG o PNG |
+| La constancia supera los 10 MB / tiene que ser un PDF o una imagen | Achicá el archivo o sacale una foto en JPG o PNG |
 | Ya existe un alquiler que ocupa esas fechas | Alguien ya la tiene en esos días. Mirá las fechas ocupadas en el detalle y elegí otras |
 | La fecha de inicio no puede ser anterior a hoy / El alquiler no puede superar los 30 días | Elegí fechas de hoy en adelante, de 30 días como máximo |
 | No podés alquilar tu propia herramienta | La herramienta es tuya |

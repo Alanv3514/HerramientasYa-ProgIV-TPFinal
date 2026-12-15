@@ -19,7 +19,7 @@ def test_nueva_foto_genera_el_nombre_y_guarda_el_tipo():
     ("datos", "mensaje"),
     [
         (b"no soy una foto", "Solo se aceptan fotos JPG, PNG o WEBP"),
-        (JPG + b"0" * MAX_BYTES, "La foto supera los 2 MB"),
+        (JPG + b"0" * MAX_BYTES, "La foto supera los 10 MB"),
     ],
 )
 def test_nueva_foto_rechaza(datos, mensaje):

@@ -44,7 +44,7 @@ export function PhotoPicker({ fotos, onChange, error }: Props) {
           maxFiles={quedan}
           clearAfterSelect
           onFiles={(nuevas) => nuevas.length > 0 && onChange([...fotos, ...nuevas])}
-          help="JPG, PNG o WEBP de hasta 2 MB cada una. La primera es la que se ve en el catálogo."
+          help="JPG, PNG o WEBP de hasta 10 MB cada una. La primera es la que se ve en el catálogo."
         />
       ) : (
         <p className="field-help">Ya elegiste {MAX_FOTOS} fotos: quitá una para cambiarla.</p>

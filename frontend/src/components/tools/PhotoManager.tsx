@@ -61,7 +61,7 @@ export function PhotoManager({ herramientaId, nombre, fotosIniciales }: Props) {
     <section className="card gestor-fotos" aria-labelledby="fotos-titulo">
       <h2 id="fotos-titulo">Fotos</h2>
       <p className="text-secondary">
-        Hasta {MAX_FOTOS} fotos JPG, PNG o WEBP de 2 MB como máximo. La primera es la que se ve en el catálogo.
+        Hasta {MAX_FOTOS} fotos JPG, PNG o WEBP de 10 MB como máximo. La primera es la que se ve en el catálogo.
       </p>
 
       {fotos.length > 0 && (
@@ -99,7 +99,7 @@ export function PhotoManager({ herramientaId, nombre, fotosIniciales }: Props) {
           disabled={enviando}
           clearAfterSelect
           onFiles={subir}
-          help="Máximo 2 MB. Se sube apenas la elegís."
+          help="Máximo 10 MB. Se sube apenas la elegís."
         />
       ) : (
         <p className="text-secondary">Ya tiene {MAX_FOTOS} fotos: borrá una para subir otra.</p>

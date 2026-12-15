@@ -82,7 +82,7 @@ def test_registro_invalido(client, db, cambio, estado):
         (None, 422, None),  # sin constancia no se crea la cuenta
         (b"", 400, "Subí la constancia"),
         (b"un texto renombrado a .pdf", 400, "tiene que ser un PDF"),
-        (b"%PDF-" + b"x" * MAX_BYTES, 400, "supera los 2 MB"),
+        (b"%PDF-" + b"x" * MAX_BYTES, 400, "supera los 10 MB"),
     ],
 )
 def test_registro_sin_constancia_valida_no_crea_la_cuenta(client, db, constancia, estado, mensaje):
