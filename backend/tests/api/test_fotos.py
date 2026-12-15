@@ -66,7 +66,7 @@ def test_un_texto_con_extension_jpg_se_rechaza(client, propietario, herramienta_
 def test_una_foto_de_mas_de_2_mb_se_rechaza(client, propietario, herramienta_id):
     respuesta = subir(client, propietario, herramienta_id, JPG + b"0" * MAX_BYTES)
     assert respuesta.status_code == 400
-    assert respuesta.json() == {"detail": "La foto supera los 2 MB"}
+    assert respuesta.json() == {"detail": "La foto supera los 10 MB"}
 
 
 def test_la_cuarta_foto_se_rechaza(client, propietario, herramienta_id):

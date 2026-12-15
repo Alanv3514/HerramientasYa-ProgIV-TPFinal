@@ -64,7 +64,7 @@ export const moderarHerramienta = (id: number, oculta: boolean, motivo?: string)
   apiFetch<HerramientaModerada>(`/herramientas/${id}/moderacion`, { method: 'PATCH', body: { oculta, motivo } })
 
 // POST /herramientas/{id}/fotos (RF-08): multipart con el campo «archivo», solo el dueño.
-// 400 si no es JPG, PNG o WEBP (se mira el contenido), si pasa los 2 MB o si ya tiene 3 (RNF-04).
+// 400 si no es JPG, PNG o WEBP (se mira el contenido), si pasa los 10 MB o si ya tiene 3 (RNF-04).
 export const subirFoto = (herramientaId: number, archivo: File) => {
   const datos = new FormData()
   datos.append('archivo', archivo)

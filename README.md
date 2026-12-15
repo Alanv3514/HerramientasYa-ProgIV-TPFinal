@@ -74,7 +74,7 @@ Con `SEED_DEMO=true` (así viene en `.env.example`), la primera vez se cargan 22
 | `cliente2@example.com` | Cliente | Una devolución con recargo en el historial |
 | `pendiente@example.com` | Cliente sin validar | Puede buscar, pero no alquilar. Tiene una constancia ficticia; si el ADMIN pide otra, la sube desde Mi perfil |
 
-Las herramientas de la demo no traen fotos: se ven con una ilustración. Para mostrar las fotos, como `propietario1` entrá a Mis publicaciones → Editar y subí hasta tres (JPG, PNG o WEBP, de 2 MB como máximo).
+Las herramientas de la demo no traen fotos: se ven con una ilustración. Para mostrar las fotos, como `propietario1` entrá a Mis publicaciones → Editar y subí hasta tres (JPG, PNG o WEBP, de 10 MB como máximo).
 
 Si la base ya existía, `docker compose down -v` la vacía y los datos se cargan de nuevo. **No lo actives en un sitio público:** la contraseña del ADMIN está a la vista.
 

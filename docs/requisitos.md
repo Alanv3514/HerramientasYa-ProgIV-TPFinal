@@ -247,7 +247,7 @@ La cátedra evalúa principalmente seguridad, rendimiento y usabilidad.
 - **RNF-01** Contraseñas con bcrypt. Nunca se devuelven ni se loguean.
 - **RNF-02** JWT con vencimiento. La clave secreta va en `.env`, que no se sube al repo (hay un `.env.example`).
 - **RNF-03** Toda acción verifica en el backend el permiso del rol y la propiedad del recurso, para evitar que un usuario opere sobre datos ajenos cambiando el id en la URL.
-- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 2 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original. La constancia (`RF-01`) sigue las mismas reglas y además acepta PDF.
+- **RNF-04** Fotos: solo JPG, PNG o WEBP, validando el contenido real del archivo y no solo la extensión. Máximo 10 MB por foto y 3 por herramienta. Se guardan en la base con un nombre generado por el sistema, nunca con el nombre original. La constancia (`RF-01`) sigue las mismas reglas y además acepta PDF.
 - **RNF-05** CORS restringido al origen del frontend. Validación de todos los datos de entrada con Pydantic.
 - **RNF-06** Límite de intentos de login por IP para frenar ataques de fuerza bruta. Los pedidos para restablecer la contraseña tienen su propio límite, igual al del login (`RF-25`).
 

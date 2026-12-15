@@ -76,7 +76,7 @@ Ejemplo: **cliente1 pide el «Calibre digital» del 10 al 12**. Es el flujo con 
 | `api/registro.py`, `services/registro.py`, `repositories/registro.py` | Registro multipart con la constancia. El usuario y su constancia se guardan en una sola transacción; el email repetido lo detecta la restricción única de la base | ¿Qué pasa si dos personas se registran con el mismo email a la vez? |
 | `api/rutas.py` | `RutaSinEco`: en un 422 no devuelve lo que llegó, para no repetir una contraseña | ¿Por qué un error de validación podría filtrar la contraseña? |
 | `api/perfil.py`, `services/perfil.py` | `GET /me` con permisos y constancia, editar datos, sumar un rol y cambiar la contraseña con la actual | ¿Por qué no se puede editar el legajo? (lo verificó el ADMIN) |
-| `constancias` (model, repositorio, servicio, api) y `services/reglas_constancias.py` | La constancia del registro: PDF o imagen detectada por los primeros bytes (`services/archivos.py`), hasta 2 MB, solo para el dueño y el ADMIN | ¿Cómo saben que un `.pdf` es de verdad un PDF? |
+| `constancias` (model, repositorio, servicio, api) y `services/reglas_constancias.py` | La constancia del registro: PDF o imagen detectada por los primeros bytes (`services/archivos.py`), hasta 10 MB, solo para el dueño y el ADMIN | ¿Cómo saben que un `.pdf` es de verdad un PDF? |
 | `restablecimientos` (model, repositorio, servicio, api), `reglas_restablecimiento.py` y `utils/email.py` | Link por email con token de un solo uso, que vence a los 30 minutos y se guarda hasheado | ¿Por qué SHA-256 y no bcrypt para el token? ¿Cómo evitan que dos pedidos usen el mismo link? |
 
 ### Herramientas y catálogo
@@ -87,7 +87,7 @@ Ejemplo: **cliente1 pide el «Calibre digital» del 10 al 12**. Es el flujo con 
 | `services/herramientas.py` | Publicar, editar y cambiar de estado. Solo el dueño (403); RN-11 impide pausar con alquileres activos | ¿Dónde se controla que solo el dueño edite? |
 | `repositories/herramientas.py` | El catálogo en una consulta: filtros, texto con `%` y `_` escapados, fechas libres con `NOT EXISTS` y paginación. `selectinload` para categoría, carreras, propietario y fotos sin bytes | ¿Cómo filtran por fechas libres sin traer todos los alquileres? |
 | `api/herramientas.py` | Catálogo y detalle públicos (`X-Total-Count` con el total), y publicar y editar con permiso y cuenta validada | ¿Por qué el total va en un encabezado? |
-| `fotos` (servicio, repositorio, api) | Hasta 3 fotos de 2 MB, validadas por contenido, con nombre generado (`uuid`). `GET /fotos/{archivo}` es público | ¿Qué pasa si subo un `.exe` renombrado a `.jpg`? |
+| `fotos` (servicio, repositorio, api) | Hasta 3 fotos de 10 MB, validadas por contenido, con nombre generado (`uuid`). `GET /fotos/{archivo}` es público | ¿Qué pasa si subo un `.exe` renombrado a `.jpg`? |
 | `moderacion` (servicio, api) | El ADMIN oculta con motivo; el dueño la sigue viendo | ¿Por qué no se borra? |
 | `categorias`, `carreras` | ABM del ADMIN. No se borra si tiene herramientas o usuarios (el conteo lo hace la base) | ¿Qué devuelve borrar una categoría con herramientas? (400) |
 
